@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
@@ -21,6 +22,10 @@ public final class VisualEffects {
     private static World lastWorld;
 
     private VisualEffects() { }
+
+    private static ParticleEffect greenDust(float size) {
+        return new DustParticleEffect(0x8CFF38, size);
+    }
 
     private static void emit(MinecraftClient mc, ParticleEffect type, double x, double y, double z,
                              double vx, double vy, double vz) {
@@ -75,7 +80,7 @@ public final class VisualEffects {
             if (Config.on("Aurora") && ticks % (lowFps ? 12 : 5) == 0) {
                 for (int i = 0; i < 4; i++) {
                     double a = ticks * .018 + i * .72;
-                    emit(mc, ParticleTypes.WAX_ON, x + Math.cos(a) * 13, y + 15 + Math.sin(a * 1.7) * 2,
+                    emit(mc, greenDust(.8f), x + Math.cos(a) * 13, y + 15 + Math.sin(a * 1.7) * 2,
                             z + Math.sin(a) * 13, -Math.sin(a) * .012, .002, Math.cos(a) * .012);
                 }
             }
@@ -99,7 +104,7 @@ public final class VisualEffects {
                 double phase = ticks * .01;
                 for (int i = 0; i < 8; i++) {
                     double a = phase + i * Math.PI / 4.0;
-                    emit(mc, ParticleTypes.WAX_ON, x + Math.cos(a) * 4, y + 20, z + Math.sin(a) * 4, 0, 0, 0);
+                    emit(mc, greenDust(.65f), x + Math.cos(a) * 4, y + 20, z + Math.sin(a) * 4, 0, 0, 0);
                 }
             }
             if (Config.on("Nebula") && ticks % (lowFps ? 14 : 8) == 0)
@@ -168,7 +173,7 @@ public final class VisualEffects {
                     z - Math.sin(a) * 1.05, 0, .01, 0);
         }
         if (Config.on("PulseAura") && ticks % 24 == 0)
-            ring(mc, ParticleTypes.WAX_ON, x, y + .08, z, .75, 12);
+            ring(mc, greenDust(.65f), x, y + .08, z, .75, 12);
         if (Config.on("SprintBurst") && p.isSprinting() && p.getVelocity().horizontalLengthSquared() > .02 && ticks % 4 == 0) {
             double len = Math.sqrt(dx * dx + dz * dz);
             if (len > .001) {
@@ -192,7 +197,7 @@ public final class VisualEffects {
         // The skull burst is tied exclusively to the fifth (skull) totem skin.
         if (Config.on("TotemSoul") && Config.totem == 4 && totemUntil > System.currentTimeMillis()
                 && totemWorld == mc.world && ticks % 3 == 0) {
-            emit(mc, ParticleTypes.SOUL_FIRE_FLAME, x + random.nextDouble() * .8 - .4, y + .8,
+            emit(mc, greenDust(1.05f), x + random.nextDouble() * .8 - .4, y + .8,
                     z + random.nextDouble() * .8 - .4, 0, .035, 0);
             emit(mc, ParticleTypes.ELECTRIC_SPARK, x + random.nextDouble() * .8 - .4, y + 1.1,
                     z + random.nextDouble() * .8 - .4, 0, .025, 0);
