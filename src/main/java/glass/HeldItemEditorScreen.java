@@ -23,7 +23,7 @@ public final class HeldItemEditorScreen extends Screen {
         this.parent = parent;
     }
 
-    static boolean isEditable(ItemStack stack) {
+    public static boolean isEditable(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         return !stack.isIn(ItemTags.SWORDS)
                 && !stack.isIn(ItemTags.AXES)
