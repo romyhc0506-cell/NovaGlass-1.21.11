@@ -2,6 +2,7 @@ package glass.mixin;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.screen.SplashTextRenderer;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -14,14 +15,14 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Locale;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
     @Shadow
     private SplashTextRenderer splashText;
-
-    @Shadow
-    public abstract java.util.List<? extends Element> children();
 
     @Shadow
     @Final
@@ -39,12 +40,22 @@ public abstract class TitleScreenMixin {
         this.splashText = null;
     }
 
+    @Inject(method = "isRealmsNotificationsGuiDisplayed", at = @At("HEAD"), cancellable = true)
+    private void novaglass$disableRealmsNotifications(CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(false);
+    }
+
     @Inject(method = "init", at = @At("TAIL"))
-    private void novaglass$renameQuitButton(CallbackInfo ci) {
-        for (Element element : this.children()) {
+    private void novaglass$customizeTitleButtons(CallbackInfo ci) {
+        for (Element element : ((ParentElement) (Object) this).children()) {
             if (!(element instanceof ButtonWidget button)) continue;
 
-            String label = button.getMessage().getString().toLowerCase(java.util.Locale.ROOT);
+            String label = button.getMessage().getString().toLowerCase(Locale.ROOT);
+            if (label.contains("realms")) {
+                button.visible = false;
+                continue;
+            }
+
             if (label.contains("quit") || label.contains("выйти") || label.contains("ливнуть")) {
                 button.setMessage(Text.literal("Хочешь ливнуть?").formatted(Formatting.RED));
             }

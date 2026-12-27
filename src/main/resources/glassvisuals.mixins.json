@@ -23,7 +23,8 @@
     "TintIds",
     "TotemPopMixin",
     "TitleScreenMixin",
-    "LanguageManagerMixin"
+    "LanguageManagerMixin",
+    "SplashOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
