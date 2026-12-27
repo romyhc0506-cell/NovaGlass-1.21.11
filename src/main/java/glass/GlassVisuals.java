@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -45,6 +47,13 @@ public class GlassVisuals implements ClientModInitializer {
         pearl = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals PER", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
         freecam = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Free Camera", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
         Freecam.init();
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
+            if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
+                @SuppressWarnings({"rawtypes", "unchecked"})
+                var feature = new NovaWingsFeatureRenderer(playerRenderer, context);
+                helper.register(feature);
+            }
+        });
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (screen instanceof GameMenuScreen) {
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))

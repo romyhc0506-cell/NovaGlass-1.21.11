@@ -134,7 +134,7 @@ public class Menu extends Screen {
             return out;
         }
         return tab != 2 ? new String[0] : new String[]{Config.t("Переместить", "Move"), Config.t("Бинды", "Binds"), Config.t("Лёгкая графика", "Light graphics"), Config.t("Тема: ", "Theme: ") + Config.t(new String[]{"фиолет", "лёд", "роза", "мята", "янтарь", "моно"}[Config.color], new String[]{"violet", "ice", "rose", "mint", "amber", "mono"}[Config.color]),
-                Config.t("Прозрачнее", "Clearer"), Config.t("Плотнее", "Denser"), new String[]{"Пацанский", "Русский", "English"}[Config.lang], Config.t("FPS профиль: " + (Config.performanceMode ? "ВКЛ" : "ВЫКЛ"), "FPS profile: " + (Config.performanceMode ? "ON" : "OFF")), Config.t("Удар: " + Fun.SWINGS[Config.swing], "Swing: " + Fun.SWINGS[Config.swing]), textRenderer.trimToWidth(Config.t("Звук: ", "Sound: ") + switch (Config.sound) { case "Выкл" -> Config.t("Выкл", "Off"); case "Колокол" -> Config.t("Колокол", "Bell"); case "Наковальня" -> Config.t("Наковальня", "Anvil"); case "Опыт" -> Config.t("Опыт", "XP"); default -> Config.sound; }, 126), Config.t("Папка звуков", "Sound folder"), Config.t("Сброс позиций", "Reset positions")};
+                Config.t("Прозрачнее", "Clearer"), Config.t("Плотнее", "Denser"), new String[]{"Пацанский", "Русский", "English"}[Config.lang], Config.t("Оптимизация: " + (Config.performanceMode ? "ВКЛ" : "ВЫКЛ"), "Optimization: " + (Config.performanceMode ? "ON" : "OFF")), Config.t("Удар: " + Fun.SWINGS[Config.swing], "Swing: " + Fun.SWINGS[Config.swing]), textRenderer.trimToWidth(Config.t("Звук: ", "Sound: ") + switch (Config.sound) { case "Выкл" -> Config.t("Выкл", "Off"); case "Колокол" -> Config.t("Колокол", "Bell"); case "Наковальня" -> Config.t("Наковальня", "Anvil"); case "Опыт" -> Config.t("Опыт", "XP"); default -> Config.sound; }, 126), Config.t("Папка звуков", "Sound folder"), Config.t("Сброс позиций", "Reset positions")};
     }
 
     @Override public void render(DrawContext c, int mx, int my, float d) {
@@ -245,8 +245,8 @@ public class Menu extends Screen {
             } else {
                 Config.MODS.put(m, !Config.configured(m));
                 String state = Config.configured(m) ? Config.t("вкл", "on") : Config.t("выкл", "off");
-                if (Config.performanceMode && Config.configured(m) && !Config.on(m))
-                    state += Config.t(" (ограничено FPS-профилем)", " (limited by FPS profile)");
+                if (Config.off && Config.configured(m))
+                    state += Config.t(" (NovaGlass выключен)", " (NovaGlass disabled)");
                 Hud.toast(name + ": " + state);
             }
             client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK, 1.3f));

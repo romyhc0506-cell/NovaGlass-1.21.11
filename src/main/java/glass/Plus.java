@@ -36,6 +36,7 @@ public final class Plus {
     static {
         opt("SwingTune", "speed,Скорость %,100,150,60", "amount,Размах %,100,160,50");
         opt("Wings", "size,Размер %,100,140,70");
+        opt("Footsteps", "style,Стиль,Частицы,Кольца,Крылья,Следы");
         opt("Aura", "radius,Радиус %,100,150,70", "count,Шариков,3,6,10", "speed,Скорость,2,4,1", "first,От 1-го лица,нет,да");
         opt("SwordTrail", "count,Густота,6,12,3", "radius,Радиус %,100,140,70");
         opt("TargetRing", "time,Секунд,3,6,10", "count,Точек,16,32,8");
@@ -51,7 +52,7 @@ public final class Plus {
                 + "Nether=Пересчёт координат в Незер|Death=Где ты умер|Totems=Сколько тотемов|AutoTotem=Сам кладёт тотем в левую руку|AutoPearl=Кидает перку по клавише G|NameTags=Таблички с бронёй и HP|HurtFlash=Красные края при уроне|LowFire=Огонь не закрывает обзор|"
                 + "TargetRing=Кольцо вокруг того, кого ударил|LowShield=Щит опущен ниже|MyF3=Свой экран F3|FpsGraph=График FPS, CPU и TPS|Shadow=Тени под окнами|SwordTrail=Частицы по дуге при взмахе меча|ChinaHat=Конус над головой (F5)|"
                 + "Aura=Шарики летают вокруг тебя. Обычно видны только в F5|Hearts=Сердечки при ударе|LandWave=Волна при приземлении|LowHpSmoke=Дым при малом HP (F5)|Vignette=Тёмные края экрана|Cinema=Чёрные полосы как в кино|DeathPoint=Счётчик и место смерти|BreakRemind=Напомнит отдохнуть через час|"
-                + "BgLimit=15 FPS, когда окно свёрнуто|HideFar=Не рисует дальний мусор|ArrayList=Список включённого справа|Hitboxes=Рамки вокруг игроков и мобов|WarmFilter=Тёплый оттенок экрана|Sakura=Падающие лепестки|Fireflies=Огоньки ночью|CritStars=Звёзды при ударе|Footsteps=Следы за тобой|ElytraTrail=След на элитрах|"
+                + "BgLimit=15 FPS, когда окно свёрнуто|HideFar=Не рисует дальний мусор|ArrayList=Список включённого справа|Hitboxes=Рамки вокруг игроков и мобов|WarmFilter=Тёплый оттенок экрана|Sakura=Падающие лепестки|Fireflies=Огоньки ночью|CritStars=Звёзды при ударе|Footsteps=След при ходьбе: частицы, кольца, 3D-крылья или следы|ElytraTrail=След на элитрах|"
                 + "ArmorWarn=Предупредит о сломанной броне|LowHpWarn=Предупредит о малом HP").split("\\|")) {
             String[] a = s.split("=", 2);
             INFO.put(a[0], a[1]);
@@ -112,7 +113,7 @@ public final class Plus {
                 + " | frame " + String.format(Locale.ROOT, "%.2f ms", Hud.frameTimeMs())
                 + " | peak " + String.format(Locale.ROOT, "%.2f ms", Hud.peakFrameTimeMs())
                 + " | cap " + mc.options.getMaxFps().getValue()
-                + " | Nova FPS " + (Config.performanceMode ? "ON" : "OFF")
+                + " | Optimization " + (Config.performanceMode ? "ON" : "OFF")
                 + " | RD " + mc.options.getViewDistance().getValue()
                 + " | SD " + mc.options.getSimulationDistance().getValue()
                 + " | VSync " + (mc.options.getEnableVsync().getValue() ? "ON" : "OFF");

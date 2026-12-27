@@ -1,4 +1,4 @@
-# NovaGlass 16.2.0 — Minecraft 1.21.11
+# NovaGlass 16.2.1 — Minecraft 1.21.11
 
 Клиентский Fabric-мод с HUD, косметическими эффектами, настройками интерфейса и игровыми командами.
 
@@ -36,3 +36,6 @@ Java 21 · Gradle 9.2.1 · Fabric. Каждый push в `main` запускае�
 - Free Camera: F6.
 - Graphics page: NovaGlass menu → Управление → Лёгкая графика.
 - Pause menu: NovaGlass menu and ON/OFF.
+
+## v16.2.1
+Профиль оптимизации больше не выключает включённые функции. Для следа при ходьбе открой настройки **Footsteps** правой кнопкой мыши и выбери частицы, кольца, 3D-крылья или следы. Подробности — [FOOTSTEPS-RU.md](FOOTSTEPS-RU.md).

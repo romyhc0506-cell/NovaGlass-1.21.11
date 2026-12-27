@@ -12,13 +12,7 @@ public final class Config {
     public static boolean applied = false, off = false;
     // Enabled by default for a lighter out-of-the-box HUD. Can be toggled in-menu or with /nova perf.
     public static boolean performanceMode = true;
-    private static final Set<String> PERFORMANCE_DISABLED = Set.of(
-            "Shadow", "TargetHUD", "NameTags", "TabList", "HitParticles", "JumpCircle", "Halo", "TargetRing",
-            "MyF3", "FpsGraph", "SwordTrail", "ChinaHat", "Aura", "LandWave", "LowHpSmoke", "Nearby",
-            "Snow", "MenuBlur", "GlassButtons", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx",
-            "BreakSparks", "ShootingStars", "CaveDust", "Bubbles", "Leaves", "Wings", "Tail", "Ears", "Companion",
-            "Sakura", "Fireflies", "Footsteps", "ElytraTrail", "Hitboxes", "Entities", "Hostiles",
-            "HurtFlash", "Vignette", "Cinema", "WarmFilter", "CineFilter");
+    // Legacy compatibility setting: optimization profile must never suppress configured features.
     public static final Map<String, Integer> OPT = new HashMap<>();
     public static int sword = 0, size = 0, swordColor = 0, sky = 0, dust = 0, time = 0;
     public static String hex = "FFFFFF";
@@ -62,7 +56,7 @@ public final class Config {
     public static boolean configured(String name) { return MODS.getOrDefault(name, false); }
 
     public static boolean on(String name) {
-        return !off && configured(name) && (!performanceMode || !PERFORMANCE_DISABLED.contains(name));
+        return !off && configured(name);
     }
 
     public static int accent() {
