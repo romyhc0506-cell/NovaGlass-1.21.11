@@ -40,6 +40,7 @@ public class GlassVisuals implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.of("glassvisuals", "solo_tab"), (ctx, counter) -> {
             var mc = MinecraftClient.getInstance();
             if (Config.on("TabList") && mc.options.playerListKey.isPressed() && mc.isInSingleplayer() && mc.world != null
+                    && mc.player != null && mc.player.networkHandler != null
                     && mc.player.networkHandler.getListedPlayerListEntries().size() <= 1
                     && mc.world.getScoreboard().getObjectiveForSlot(net.minecraft.scoreboard.ScoreboardDisplaySlot.LIST) == null)
                 mc.inGameHud.getPlayerListHud().render(ctx, ctx.getScaledWindowWidth(), mc.world.getScoreboard(), null);
