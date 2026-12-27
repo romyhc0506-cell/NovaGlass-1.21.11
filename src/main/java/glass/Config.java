@@ -49,6 +49,9 @@ public final class Config {
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
     public static int bg() { return BG[Math.floorMod(color, BG.length)]; }
     public static final Map<String, Float> SCALE = new HashMap<>();
+    // Visual-only offsets for ordinary (non-combat) held items: main hand and offhand.
+    public static final float[][] HELD_ITEM_POS = new float[2][3];
+    public static final float[] HELD_ITEM_SCALE = {1.0f, 1.0f};
 
     public static String t(String ru, String en) { return lang == 2 ? en : ru; }
 
@@ -106,10 +109,25 @@ public final class Config {
                     if (Float.isFinite(scale)) SCALE.put(k.substring(5), Math.max(.5f, Math.min(2.0f, scale)));
                 } catch (NumberFormatException ignored) { }
             }
+            for (int i = 0; i < HELD_ITEM_POS.length; i++) {
+                HELD_ITEM_POS[i][0] = boundedFloat(p, "heldItem." + i + ".x", 0.0f, -1.0f, 1.0f);
+                HELD_ITEM_POS[i][1] = boundedFloat(p, "heldItem." + i + ".y", 0.0f, -1.0f, 1.0f);
+                HELD_ITEM_POS[i][2] = boundedFloat(p, "heldItem." + i + ".z", 0.0f, -0.6f, 0.6f);
+                HELD_ITEM_SCALE[i] = boundedFloat(p, "heldItem." + i + ".scale", 1.0f, 0.65f, 1.4f);
+            }
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
             performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
             off = Boolean.parseBoolean(p.getProperty("modOff", "false"));
         } catch (IOException | IllegalArgumentException ignored) { }
+    }
+
+    private static float boundedFloat(Properties p, String key, float fallback, float min, float max) {
+        try {
+            float value = Float.parseFloat(p.getProperty(key, Float.toString(fallback)).trim());
+            return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     private static int num(Properties p, String key, int fallback) {
@@ -139,6 +157,12 @@ public final class Config {
         for (int i = 0; i < 5; i++) { p.setProperty("cmd" + i, cmds[i]); p.setProperty("key" + i, "" + keys[i]); }
         POS.forEach((k, v) -> p.setProperty("pos." + k, v[0] + "," + v[1]));
         SCALE.forEach((k, v) -> p.setProperty("size." + k, "" + v));
+        for (int i = 0; i < HELD_ITEM_POS.length; i++) {
+            p.setProperty("heldItem." + i + ".x", Float.toString(HELD_ITEM_POS[i][0]));
+            p.setProperty("heldItem." + i + ".y", Float.toString(HELD_ITEM_POS[i][1]));
+            p.setProperty("heldItem." + i + ".z", Float.toString(HELD_ITEM_POS[i][2]));
+            p.setProperty("heldItem." + i + ".scale", Float.toString(HELD_ITEM_SCALE[i]));
+        }
         p.setProperty("color", "" + color);
         p.setProperty("applied2", "" + applied);
         p.setProperty("performanceMode", "" + performanceMode);
