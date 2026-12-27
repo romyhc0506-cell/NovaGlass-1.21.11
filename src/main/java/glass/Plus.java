@@ -140,6 +140,7 @@ public final class Plus {
 
     static void toggle() {
         Config.off = !Config.off;
+        Config.save();
         var p = MinecraftClient.getInstance().player;
         if (p != null) p.sendMessage(Text.literal(Config.off ? "Nova выключен, обычный Minecraft" : "Nova включён"), true);
     }
