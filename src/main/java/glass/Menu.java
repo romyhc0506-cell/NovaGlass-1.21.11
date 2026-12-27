@@ -1,0 +1,296 @@
+package glass;
+
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+import java.util.*;
+
+public class Menu extends Screen {
+    private static final String[][] TABS = {
+        {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "GlassButtons", "MenuBlur", "Snow", "GlassChat"},
+        {"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList"},
+        {"Zoom", "ToggleSprint", "LowMemory"},
+        {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"}, {}, {}, {}, {}};
+    private static final Map<String, String[]> NAMES = new HashMap<>();
+    static {
+        for (String s : ("Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
+                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;GlassButtons:Кнопки:Кнопочки;MenuBlur:Блюр:Муть;"
+                + "Watermark:Верхняя плашка:Шапка;FPS:ФПС:Фэпэсы;Ping:Пинг:Лаги;Coordinates:Координаты:Где я;Direction:Сторона:Куда смотрю;"
+                + "Speed:Скорость:Газ;Clock:Часы:Котлы;CPS:Клики:Тыки;Keystrokes:Клавиши:Клавы;ArmorHUD:Броня:Доспех;PotionHUD:Зелья:Бафы;"
+                + "TargetHUD:Цель:Кто это;GlassHotbar:Хотбар:Панелька;InvText:Текст инв.:Подпись;Zoom:Зум:Бинокль;"
+                + "ToggleSprint:Автобег:Гонки;Durability:Прочность:Износ;Memory:Память:Оператива;Session:Сессия:Залип;Nether:Незер:Ад;Death:Место смерти:Где помер;Totems:Тотемы:Обереги;LowMemory:Эконом:Жмот;TabList:Таб игроков:Кто тут;Snow:Снег:Снежок;GlassChat:Чат:Базар").split(";")) {
+            String[] p = s.split(":");
+            NAMES.put(p[0], new String[]{p[2], p[1], p[0]});
+        }
+    }
+    static {
+        for (String s : "AutoTotem:TOT;AutoPearl:PER;NameTags:Таблички;HurtFlash:Вспышка урона;LowFire:Низкий огонь;TargetRing:Кольцо цели;LowShield:Низкий щит;MyF3:Свой F3;FpsGraph:График FPS;Shadow:Тени окон;SwordTrail:След меча;ChinaHat:Шляпа;Aura:Аура;Hearts:Сердечки;LandWave:Волна;LowHpSmoke:Дым при HP;Vignette:Виньетка;Cinema:Кинополосы;DeathPoint:Точка смерти;BreakRemind:Перерыв;BgLimit:FPS в фоне;HideFar:Скрыть дальнее;ArrayList:Список функций;Biome:Биом;Light:Свет;Chunk:Чанк;DayCount:День;WorldTime:Время мира;ArmorPoints:Защита;Food:Сытость;Level:Уровень;Arrows:Стрелы;Gapples:Гэпплы;Pearls:Перки;FreeSlots:Слоты;HeldDur:Прочность руки;Server:Сервер;Air:Воздух;Stopwatch:Секундомер;Distance:Пройдено;Jumps:Прыжки;InHand:Кол-во в руке;WarmFilter:Тёплый фильтр;Sakura:Сакура;Fireflies:Светлячки;CritStars:Звёзды удара;Footsteps:Следы;ElytraTrail:След элитр;ArmorWarn:Треск брони;LowHpWarn:Мало HP".split(";")) {
+            String[] p = s.split(":");
+            NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
+        }
+    }
+    private static final String[][] TAB_NAMES = {{"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Модели", "Стиль", "Анимации", "КФГ"}, {"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Модели", "Стиль", "Анимации", "КФГ"}, {"Visuals", "HUD", "Controls", "Info", "Combat", "Screen", "Misc", "Alerts", "World", "Player", "Effects+", "Looks", "Models", "Style", "Swing", "Config"}};
+    private static int tab;
+    private final Map<String, Float> knobs = new HashMap<>();
+    private float anim, sel = tab, cards;
+    private String query = "";
+    private static final String SIZED = " FPS Ping Coordinates Direction Speed Clock CPS Memory Session Nether Totems Death ";
+
+    private String[] mods() {
+        if (query.isEmpty()) return TABS[tab];
+        String q = query.toLowerCase();
+        return Arrays.stream(TABS).flatMap(Arrays::stream)
+                .filter(m -> String.join(" ", NAMES.get(m)).toLowerCase().contains(q)).limit(16).toArray(String[]::new);
+    }
+
+    @Override public boolean charTyped(CharInput input) {
+        if (query.length() < 12 && input.isValidChar()) query += input.asString();
+        return true;
+    }
+
+    @Override public boolean keyPressed(KeyInput input) {
+        if (input.key() == 259 && !query.isEmpty()) { query = query.substring(0, query.length() - 1); return true; }
+        return super.keyPressed(input);
+    }
+    private static final Map<String, net.minecraft.item.Item> ICONS = new HashMap<>();
+    static {
+        String[] ids = ("Crosshair:spectral_arrow,HitParticles:blaze_powder,JumpCircle:slime_ball,Trail:feather,Halo:gold_ingot,AlwaysDay:sunflower,"
+                + "Rainbow:prismarine_crystals,GlassButtons:glass,MenuBlur:glass_pane,Watermark:name_tag,FPS:redstone,Ping:ender_pearl,Coordinates:map,"
+                + "Direction:compass,Speed:sugar,Clock:clock,CPS:wooden_sword,Keystrokes:lever,ArmorHUD:iron_chestplate,PotionHUD:potion,"
+                + "TargetHUD:player_head,GlassHotbar:chest,InvText:writable_book,TabList:paper,Zoom:spyglass,ToggleSprint:leather_boots,LowMemory:hopper,Durability:anvil,Memory:repeater,Session:recovery_compass,Nether:obsidian,Death:skeleton_skull,Totems:totem_of_undying,Snow:snowball,GlassChat:oak_sign").split(",");
+        for (String s : ids) {
+            String[] p = s.split(":");
+            ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[1])));
+        }
+    }
+
+    static {
+        for (String s : "AutoTotem:totem_of_undying;AutoPearl:ender_pearl;NameTags:name_tag;HurtFlash:red_dye;LowFire:campfire;TargetRing:target;LowShield:shield;MyF3:book;FpsGraph:redstone;Shadow:black_dye;SwordTrail:diamond_sword;ChinaHat:bamboo;Aura:blaze_powder;Hearts:poppy;LandWave:water_bucket;LowHpSmoke:gunpowder;Vignette:ink_sac;Cinema:painting;DeathPoint:bone;BreakRemind:cookie;BgLimit:hopper;HideFar:item_frame;ArrayList:paper;Biome:map;Light:torch;Chunk:grass_block;DayCount:clock;WorldTime:sunflower;ArmorPoints:shield;Food:bread;Level:experience_bottle;Arrows:arrow;Gapples:golden_apple;Pearls:ender_pearl;FreeSlots:chest;HeldDur:anvil;Server:beacon;Air:pufferfish;Stopwatch:repeater;Distance:leather_boots;Jumps:rabbit_foot;InHand:bundle;WarmFilter:orange_dye;Sakura:cherry_sapling;Fireflies:glowstone_dust;CritStars:nether_star;Footsteps:feather;ElytraTrail:elytra;ArmorWarn:iron_chestplate;LowHpWarn:redstone".split(";")) {
+            String[] p = s.split(":");
+            ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[1])));
+        }
+    }
+
+    static {
+        NAMES.put("Hitboxes", new String[]{"Хитбоксы", "Хитбоксы", "Hitboxes"});
+        ICONS.put("Hitboxes", net.minecraft.item.Items.GLASS);
+    }
+
+    static {
+        for (String s : "Nearby:Игроки рядом:player_head;Welcome:Приветствие:bell;AutoClean:Очистка ОЗУ:sponge;Date:Дата:paper;Weekday:День недели:map;Angles:Углы взгляда:compass;Compass:Компас:recovery_compass;GameMode:Режим игры:grass_block;Online:Онлайн:ender_eye;Entities:Существа рядом:egg;Hostiles:Враги рядом:zombie_head;Height:Высота над землёй:ladder;Gold:Золото:gold_ingot;Blocks:Всего блоков:bricks;FoodCount:Еды в инвентаре:cooked_beef;XpPercent:Опыт %:experience_bottle;Health:Здоровье:apple;Fall:Высота падения:feather;Weather:Погода:water_bucket;Moon:Фаза луны:clock;LookBlock:Блок в прицеле:spyglass;LookDist:Дистанция до блока:arrow;Offhand:Левая рука:shield;PearlCd:Кулдаун перки:ender_pearl;Vertical:Скорость вверх:rabbit_foot;TopSpeed:Рекорд скорости:sugar;SunTimer:До ночи и утра:sunflower".split(";")) {
+            String[] p = s.split(":");
+            NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
+            ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[2])));
+        }
+    }
+
+    private static final String[] ROWS = {"Тотем бессмертия", "Алмазный и незеритовый меч"};
+    private static final String[][] SKINS = {{"Обычный", "Мандарин", "Старый", "Тёмный"}, {"Обычный", "Неон", "Радуга", "Свой"}};
+    private static final net.minecraft.util.Identifier[][] PICS = {
+        {pic("minecraft", "totem_of_undying"), pic("glassvisuals", "totem_orange"), pic("glassvisuals", "totem_old"), pic("glassvisuals", "totem_dark")},
+        {pic("minecraft", "diamond_sword"), pic("glassvisuals", "sword_neon"), pic("glassvisuals", "sword_rainbow"), pic("glassvisuals", "sword_tile")}};
+    private static net.minecraft.util.Identifier pic(String ns, String name) {
+        return net.minecraft.util.Identifier.of(ns, "textures/item/" + name + ".png");
+    }
+
+    static {
+        for (String s : "SwingTune:Настройка удара:iron_sword;HideHand:Скрыть руку:leather;ArrowTrail:След стрелы:arrow;PearlTrail:След перки:ender_pearl;TridentTrail:След трезубца:trident;EatFx:Эффект еды:cooked_beef;LevelFx:Новый уровень:experience_bottle;BreakSparks:Искры блоков:iron_pickaxe;DamageNumbers:Цифры урона:redstone;ShootingStars:Падающие звёзды:nether_star;CaveDust:Пыль в пещерах:gravel;Bubbles:Пузыри:water_bucket;Leaves:Листопад:oak_leaves;Wings:Крылья:elytra;Tail:Хвост:string;Ears:Ушки:pink_dye;Companion:Спутник:allay_spawn_egg;CineFilter:Фильтр кино:painting;MenuFps:FPS в меню:hopper;DeathArrow:К месту смерти:compass;SneakToggle:Присед без удержания:leather_boots;HideNick:Скрыть ник:name_tag;DeathPhrase:Фраза смерти:skeleton_skull;Tree:Ёлка в меню:spruce_sapling".split(";")) {
+            String[] p = s.split(":");
+            NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
+            ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[2])));
+        }
+    }
+
+    private static final Map<net.minecraft.item.Item, net.minecraft.item.ItemStack> STACKS = new HashMap<>();
+
+    public Menu() { super(Text.literal("Nova Glass")); }
+
+    @Override public void renderBackground(DrawContext c, int mx, int my, float d) {
+        if (Config.on("MenuBlur")) applyBlur(c);
+        c.fill(0, 0, width, height, 0x60000000);
+        Fun.snow(c, width, height);
+        Fifteen.tree(c, width, height);
+    }
+
+    private int left() { return width >= 500 ? width / 2 - 248 : width / 2 - 190; }
+    private int top() { return height / 2 - 120; }
+
+    private String[] extra() {
+        if (tab == TABS.length - 3) return new String[]{"Клинок: " + Config.PICK_NAMES[Config.swordColor], "Небо: " + Config.PICK_NAMES[Config.sky],
+                "Искры: " + Config.PICK_NAMES[Config.dust], "Время: " + new String[]{"день", "закат", "ночь"}[Config.time]};
+        if (tab == TABS.length - 2) return new String[]{"Удар: " + Fun.SWINGS[Config.swing], "Меч: " + Config.SWORD_NAMES[Config.sword],
+                "Предмет: " + new String[]{"обычный", "мелкий", "крупный"}[Config.size],
+                "Щит: " + (Config.on("LowShield") ? "низкий" : "обычный"), "Огонь: " + (Config.on("LowFire") ? "низкий" : "обычный")};
+        if (tab == TABS.length - 1) {
+            String[] out = new String[6];
+            for (int n = 1; n <= 3; n++) {
+                out[n * 2 - 2] = "Сохранить в слот " + n;
+                out[n * 2 - 1] = java.nio.file.Files.exists(Config.slot(n)) ? "Загрузить слот " + n : "Слот " + n + " пустой";
+            }
+            return out;
+        }
+        return tab != 2 ? new String[0] : new String[]{Config.t("Переместить", "Move"), Config.t("Бинды", "Binds"), Config.t("Мои настройки", "My settings"), Config.t("Тема: ", "Theme: ") + Config.t(new String[]{"фиолет", "лёд", "роза", "мята", "янтарь", "моно"}[Config.color], new String[]{"violet", "ice", "rose", "mint", "amber", "mono"}[Config.color]),
+                Config.t("Прозрачнее", "Clearer"), Config.t("Плотнее", "Denser"), new String[]{"Пацанский", "Русский", "English"}[Config.lang], Config.t("FPS буст", "FPS boost"), Config.t("Удар: " + Fun.SWINGS[Config.swing], "Swing: " + Fun.SWINGS[Config.swing]), textRenderer.trimToWidth(Config.t("Звук: ", "Sound: ") + switch (Config.sound) { case "Выкл" -> Config.t("Выкл", "Off"); case "Колокол" -> Config.t("Колокол", "Bell"); case "Наковальня" -> Config.t("Наковальня", "Anvil"); case "Опыт" -> Config.t("Опыт", "XP"); default -> Config.sound; }, 126), Config.t("Папка звуков", "Sound folder"), Config.t("Сброс позиций", "Reset positions")};
+    }
+
+    @Override public void render(DrawContext c, int mx, int my, float d) {
+        super.render(c, mx, my, d);
+        anim += (1 - anim) * Math.min(1, d * .5f);
+        c.getMatrices().pushMatrix();
+        float zoom = .85f + .15f * anim;
+        c.getMatrices().translate(width / 2f, height / 2f);
+        c.getMatrices().scale(zoom, zoom);
+        c.getMatrices().translate(-width / 2f, -height / 2f);
+        sel += (tab - sel) * Math.min(1, d * .5f);
+        cards += (1 - cards) * Math.min(1, d * .35f);
+        int x = left(), y = top();
+        Glass.round(c, x, y, 380, 240, 10, 0xF2000000 | Config.bg());
+        c.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("glassvisuals", "icon.png"), x + 10, y + 9, 0, 0, 16, 16, 16, 16);
+        int gx = x + 30;
+        for (int i = 0; i < 10; i++) { // glassy title: accent with a white glint running across
+            String ch = "Nova Glass".substring(i, i + 1);
+            float f = (float) Math.max(0, Math.sin(System.currentTimeMillis() / 300.0 - i * .6));
+            int a = Config.accent(), r = a >> 16 & 255, g = a >> 8 & 255, bl = a & 255;
+            int col = 0xFF000000 | (int) (r + (255 - r) * f) << 16 | (int) (g + (255 - g) * f) << 8 | (int) (bl + (255 - bl) * f);
+            c.drawText(textRenderer, ch, gx, y + 13, col, true);
+            gx += textRenderer.getWidth(ch);
+        }
+        Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
+        for (int t = 0; t < TABS.length; t++) {
+            c.drawText(textRenderer, TAB_NAMES[Config.lang][t], x + 18, y + 32 + t * 11, t == tab ? -1 : 0xFF777788, false);
+        }
+        String[] mods = mods();
+        c.drawText(textRenderer, query.isEmpty() ? Config.t("Поиск: печатай", "Type to search") : query + "_", x + 12, y + 214, query.isEmpty() ? 0xFF555566 : -1, false);
+        c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 227, 0xFF555566, false);
+        for (int i = 0; i < mods.length; i++) {
+            int bx = x + 100 + (i % 2) * 138 + Math.round((1 - cards) * (20 + i * 6)), by = y + 14 + (i / 2) * 27;
+            boolean on = Config.on(mods[i]);
+            boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
+            Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
+            c.drawItem(STACKS.computeIfAbsent(ICONS.get(mods[i]), net.minecraft.item.ItemStack::new), bx + 4, by + 3);
+            c.drawText(textRenderer, textRenderer.trimToWidth(NAMES.get(mods[i])[Config.lang], 78), bx + 23, by + 8, on ? -1 : 0xFF666677, false);
+            float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
+            k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
+            knobs.put(mods[i], k);
+            Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : 0xFF2C2C38);
+            Glass.round(c, bx + 106 + (int) (k * 11), by + 8, 7, 7, 4, on ? -1 : 0xFF777788);
+        }
+        if (query.isEmpty() && tab == TABS.length - 4)
+            for (int row = 0; row < 2; row++) {
+                int ry = y + 14 + row * 108;
+                c.drawText(textRenderer, ROWS[row], x + 102, ry, Config.accent(), false);
+                for (int v = 0; v < 4; v++) {
+                    int bx = x + 100 + v * 69;
+                    boolean chosen = (row == 0 ? Config.totem : Config.blade) == v;
+                    Glass.round(c, bx, ry + 12, 65, 86, 8, chosen ? Config.accent() : 0xFF23232F);
+                    Glass.round(c, bx + 2, ry + 14, 61, 82, 7, 0xFF15151C);
+                    c.drawTexture(RenderPipelines.GUI_TEXTURED, PICS[row][v], bx + 8, ry + 22, 0, 0, 48, 48, 48, 48);
+                    c.drawCenteredTextWithShadow(textRenderer, SKINS[row][v], bx + 32, ry + 80, chosen ? -1 : 0xFF888899);
+                }
+            }
+        // every card is captioned: hovering shows what the function does
+        for (int i = 0; i < mods.length; i++) {
+            int bx = x + 100 + (i % 2) * 138, by = y + 14 + (i / 2) * 27;
+            if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
+                c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 244, -1);
+        }
+        String[] ex = query.isEmpty() ? extra() : new String[0];
+        for (int i = 0; i < ex.length; i++) {
+            int bx = x + 100 + (i % 2) * 138, by = y + (tab >= TABS.length - 3 ? 14 : 76) + (i / 2) * 27;
+            Glass.round(c, bx, by, 132, 23, 6, 0xFF23232F);
+            c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
+        }
+        c.getMatrices().popMatrix();
+        if (width >= 500 && client.player != null) player(c, x + 386, y, mx, my);
+    }
+
+    /** Full-height model of the player with armor and held item; it turns towards the mouse. */
+    private void player(DrawContext c, int x, int y, int mx, int my) {
+        Glass.round(c, x, y, 110, 240, 10, 0xF2000000 | Config.bg());
+        c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(client.player.getName().getString(), 100), x + 55, y + 12, Config.accent());
+        net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 30, x + 105, y + 200, 72, 0.0625f, mx, my, client.player);
+        String server = client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address;
+        c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(server, 100), x + 55, y + 214, 0xFF9999AA);
+        var entry = client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+        c.drawCenteredTextWithShadow(textRenderer, "Пинг " + (entry == null ? 0 : entry.getLatency()) + " ms", x + 55, y + 222, -1);
+    }
+
+    @Override public boolean mouseClicked(Click click, boolean doubled) {
+        double mx = click.x(), my = click.y();
+        int b = click.button();
+        int x = left(), y = top();
+        for (int t = 0; t < TABS.length; t++)
+            if (mx >= x + 8 && mx < x + 90 && my >= y + 30 + t * 11 && my < y + 41 + t * 11) { tab = t; cards = 0; return true; }
+        if (query.isEmpty() && tab == TABS.length - 4)
+            for (int row = 0; row < 2; row++)
+                for (int v = 0; v < 4; v++) {
+                    int bx = x + 100 + v * 69, by = y + 26 + row * 108;
+                    if (mx < bx || mx >= bx + 65 || my < by || my >= by + 86) continue;
+                    if (row == 0) Config.totem = v; else Config.blade = v;
+                    Hud.toast(ROWS[row] + ": " + SKINS[row][v]);
+                    return true;
+                }
+        String[] mods = mods();
+        for (int i = 0; i < mods.length; i++) {
+            int bx = x + 100 + (i % 2) * 138, by = y + 14 + (i / 2) * 27;
+            if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
+            String m = mods[i], name = NAMES.get(m)[Config.lang];
+            if (b == 1) {
+                client.setScreen(new Plus.Settings(this, m, name));
+            } else {
+                Config.MODS.put(m, !Config.on(m));
+                Hud.toast(name + ": " + (Config.on(m) ? Config.t("вкл", "on") : Config.t("выкл", "off")));
+            }
+            client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK, 1.3f));
+            return true;
+        }
+        if (!query.isEmpty()) return super.mouseClicked(click, doubled);
+        for (int i = 0; i < extra().length; i++) {
+            int bx = x + 100 + (i % 2) * 138, by = y + (tab >= TABS.length - 3 ? 14 : 76) + (i / 2) * 27;
+            if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
+            if (tab == TABS.length - 3) {
+                if (i == 0) Config.swordColor = (Config.swordColor + 1) % 7;
+                if (i == 1) Config.sky = (Config.sky + 1) % 7;
+                if (i == 2) Config.dust = (Config.dust + 1) % 7;
+                if (i == 3) Config.time = (Config.time + 1) % 3;
+                return true;
+            }
+            if (tab == TABS.length - 2) {
+                if (i == 0) Config.swing = (Config.swing + 1) % Fun.SWINGS.length;
+                if (i == 1) Config.sword = (Config.sword + 1) % Config.SWORD.length;
+                if (i == 2) Config.size = (Config.size + 1) % 3;
+                if (i == 3) Config.MODS.put("LowShield", !Config.MODS.get("LowShield"));
+                if (i == 4) Config.MODS.put("LowFire", !Config.MODS.get("LowFire"));
+                return true;
+            }
+            if (tab == TABS.length - 1) {
+                int slot = i / 2 + 1;
+                if (i % 2 == 0) { Config.save(Config.slot(slot)); Hud.toast("Сохранено в слот " + slot); }
+                else if (java.nio.file.Files.exists(Config.slot(slot))) { Config.load(Config.slot(slot)); Hud.toast("Загружен слот " + slot); }
+                else Hud.toast("Слот " + slot + " пустой, сначала сохрани");
+                return true;
+            }
+            if (i == 0) client.setScreen(new Extras.Move());
+            if (i == 1) client.setScreen(new Extras.Binds());
+            if (i == 2) Preset.apply(client);
+            if (i == 3) Config.color = (Config.color + 1) % Config.COLORS.length;
+            if (i == 4) Config.alpha = Math.max(30, Config.alpha - 20);
+            if (i == 5) Config.alpha = Math.min(145, Config.alpha + 20);
+            if (i == 6) Config.lang = (Config.lang + 1) % 3;
+            if (i == 7) Preset.boost(client);
+            if (i == 8) Config.swing = (Config.swing + 1) % Fun.SWINGS.length;
+            if (i == 9) Fun.nextSound();
+            if (i == 10) net.minecraft.util.Util.getOperatingSystem().open(Fun.SOUNDS);
+            if (i == 11) Config.POS.clear();
+            return true;
+        }
+        return super.mouseClicked(click, doubled);
+    }
+
+    @Override public void removed() { Config.save(); }
+    @Override public boolean shouldPause() { return false; }
+}

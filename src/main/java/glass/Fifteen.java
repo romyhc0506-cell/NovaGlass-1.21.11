@@ -1,0 +1,219 @@
+package glass;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.text.Text;
+import java.time.LocalTime;
+import java.util.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+
+public final class Fifteen {
+    private static int ticks, level = -1, deaths;
+    private static boolean dead;
+    private static LivingEntity hit;
+    private static float hitHp, damage;
+    private static long damageAt, timerEnd;
+    private static String alarm = "", note = "";
+    private static int[] deathPos;
+
+    private static void say(String s) {
+        var p = MinecraftClient.getInstance().player;
+        if (p != null) p.sendMessage(Text.literal("[Nova] " + s), false);
+    }
+
+    static void init() {
+        ClientPlayerBlockBreakEvents.AFTER.register((world, player, pos, state) -> {
+            if (Config.on("BreakSparks"))
+                for (int i = 0; i < 12; i++)
+                    world.addParticleClient(ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
+        });
+        ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("nova")
+                .then(literal("help").executes(c -> { say("/nova, /kfg 1-3, /kfg save 1-3, /nova note, timer, alarm, calc, snake, random"); return 1; }))
+                .then(literal("note").then(argument("text", StringArgumentType.greedyString()).executes(c -> { note = StringArgumentType.getString(c, "text"); return 1; })))
+                .then(literal("timer").then(argument("sec", StringArgumentType.word()).executes(c -> {
+                    try { timerEnd = System.currentTimeMillis() + Integer.parseInt(StringArgumentType.getString(c, "sec")) * 1000L; }
+                    catch (NumberFormatException e) { say("Пример: /nova timer 90"); }
+                    return 1;
+                })))
+                .then(literal("alarm").then(argument("time", StringArgumentType.greedyString()).executes(c -> {
+                    String time = StringArgumentType.getString(c, "time").trim();
+                    if (!time.matches("([01]?\\d|2[0-3]):[0-5]\\d")) { say("Пример: /nova alarm 18:30"); return 1; }
+                    alarm = time.length() == 4 ? "0" + time : time;
+                    say("Будильник: " + alarm);
+                    return 1;
+                })))
+                .then(literal("calc").then(argument("expr", StringArgumentType.greedyString()).executes(c -> { say(calc(StringArgumentType.getString(c, "expr"))); return 1; })))
+                .then(literal("snake").executes(c -> {
+                    var mc = MinecraftClient.getInstance();
+                    mc.send(() -> mc.setScreen(new Snake()));
+                    return 1;
+                }))
+                .then(literal("random").executes(c -> { Config.color = (int) (Math.random() * 5); Config.save(); say("Новая тема"); return 1; }))));
+    }
+
+    private static String calc(String s) {
+        var m = java.util.regex.Pattern.compile("\\s*(-?[\\d.]+)\\s*([-+*/])\\s*(-?[\\d.]+)\\s*").matcher(s);
+        try {
+            if (!m.matches()) return "Пример: /nova calc 64*27";
+            double a = Double.parseDouble(m.group(1)), b = Double.parseDouble(m.group(3));
+            if (m.group(2).equals("/") && b == 0) return "На ноль делить нельзя";
+            double r = switch (m.group(2)) { case "+" -> a + b; case "-" -> a - b; case "*" -> a * b; default -> a / b; };
+            return s + " = " + r;
+        } catch (NumberFormatException e) { return "Не понял числа"; }
+    }
+
+    static void reset() { hit = null; deathPos = null; level = -1; dead = false; damageAt = 0; }
+
+    static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
+
+    private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
+        mc.world.addParticleClient(e, true, false, x, y, z, 0, 0, 0);
+    }
+
+    static void tick(MinecraftClient mc, ParticleEffect color) {
+        var p = mc.player;
+        var r = p.getRandom();
+        double x = p.getX(), y = p.getY(), z = p.getZ();
+        ticks++;
+        if (Config.on("ArrowTrail") || Config.on("PearlTrail") || Config.on("TridentTrail")) for (var e : mc.world.getEntities()) {
+            boolean flying = e.getVelocity().lengthSquared() > .05;
+            if (flying && (e instanceof ArrowEntity && Config.on("ArrowTrail") || e instanceof EnderPearlEntity && Config.on("PearlTrail")
+                    || e instanceof TridentEntity && Config.on("TridentTrail"))) dot(mc, color, e.getX(), e.getY(), e.getZ());
+        }
+        if (Config.on("EatFx") && p.isUsingItem() && p.getActiveItem().contains(DataComponentTypes.FOOD) && ticks % 5 == 0)
+            dot(mc, ParticleTypes.HEART, x, y + p.getHeight() + .2, z);
+        if (Config.on("LevelFx") && level >= 0 && p.experienceLevel > level)
+            for (int i = 0; i < 40; i++)
+                mc.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
+        level = p.experienceLevel;
+        if (hit != null && hit.getHealth() < hitHp) {
+            damage = hitHp - hit.getHealth();
+            damageAt = System.currentTimeMillis();
+            hitHp = hit.getHealth();
+        }
+        double rx = x + r.nextInt(17) - 8, rz = z + r.nextInt(17) - 8;
+        boolean night = mc.world.getTimeOfDay() % 24000 > 13000;
+        if (Config.on("ShootingStars") && night && ticks % 40 == 0)
+            for (int i = 0; i < 14; i++) dot(mc, ParticleTypes.END_ROD, rx + i * .5, y + 22 - i * .2, rz);
+        if (Config.on("CaveDust") && !mc.world.isSkyVisible(p.getBlockPos()) && ticks % 3 == 0) dot(mc, ParticleTypes.WHITE_ASH, rx, y + r.nextInt(4), rz);
+        if (Config.on("Bubbles") && p.isSubmergedInWater() && ticks % 3 == 0) dot(mc, ParticleTypes.BUBBLE_POP, x + r.nextGaussian(), y + 1, z + r.nextGaussian());
+        if (Config.on("Leaves") && ticks % 4 == 0) dot(mc, new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.FALLING_DUST,
+                net.minecraft.block.Blocks.ORANGE_CONCRETE_POWDER.getDefaultState()), rx, y + 5, rz);
+        if (!mc.options.getPerspective().isFirstPerson() && ticks % 3 == 0) cosmetics(mc, color, x, y, z);
+        if (p.getHealth() <= 0 && !dead) {
+            deathPos = new int[]{p.getBlockX(), p.getBlockY(), p.getBlockZ()};
+            if (Config.on("DeathPhrase")) say(new String[]{"Это был тактический респавн.", "Гравитация победила.", "Вещи скучают по тебе.", "Бывает и хуже. Наверное."}[deaths++ % 4]);
+        }
+        dead = p.getHealth() <= 0;
+        if (timerEnd > 0 && System.currentTimeMillis() > timerEnd) { timerEnd = 0; say("Таймер закончился!"); }
+        if (!alarm.isEmpty() && LocalTime.now().toString().startsWith(alarm)) { say("Будильник: " + alarm); alarm = ""; }
+    }
+
+    private static void cosmetics(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
+        double yaw = Math.toRadians(mc.player.bodyYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw), sx = -fz, sz = fx;
+        if (Config.on("Wings")) {
+            double size = Plus.num("Wings", "size") / 100.0, flap = .15 * Math.sin(ticks * .25);
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 1; i <= 7; i++) {
+                    double out = i * .14 * size, back = .3 + i * flap * .2, top = y + 1.35 + Math.sin(i * .45) * .45 * size;
+                    for (int k = 0; k < 2; k++)
+                        dot(mc, e, x + sx * out * side - fx * back, top - k * .2, z + sz * out * side - fz * back);
+                }
+        }
+        if (Config.on("Tail"))
+            for (int i = 0; i < 6; i++) {
+                double wave = Math.sin(ticks * .2 + i * .6) * i * .04, back = .25 + i * .14;
+                dot(mc, e, x - fx * back + sx * wave, y + .8 - i * .06, z - fz * back + sz * wave);
+            }
+        if (Config.on("Ears"))
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 3; i++)
+                    dot(mc, e, x + sx * side * .22, y + mc.player.getHeight() + .15 + i * .1, z + sz * side * .22);
+        if (Config.on("Companion")) {
+            double a = ticks * .08;
+            dot(mc, ParticleTypes.END_ROD, x + Math.cos(a) * 1.3, y + 2 + Math.sin(a * 3) * .2, z + Math.sin(a) * 1.3);
+        }
+    }
+
+    static void draw(DrawContext c, MinecraftClient mc, int w, int h) {
+        if (Config.on("CineFilter")) {
+            c.fillGradient(0, 0, w, h / 3, 0x50301800, 0);
+            c.fillGradient(0, h - h / 3, w, h, 0, 0x50001830);
+        }
+        long age = System.currentTimeMillis() - damageAt;
+        if (Config.on("DamageNumbers") && age < 900)
+            c.drawText(mc.textRenderer, String.format("-%.1f", damage), w / 2 + 14, h / 2 - 8 - (int) (age / 60), 0xFFFF5050, true);
+        if (Config.on("DeathArrow") && deathPos != null) {
+            double dx = deathPos[0] - mc.player.getX(), dz = deathPos[2] - mc.player.getZ();
+            float turn = net.minecraft.util.math.MathHelper.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getYaw());
+            String arrow = new String[]{"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"}[Math.floorMod(Math.round(turn / 45), 8)];
+            c.drawCenteredTextWithShadow(mc.textRenderer, arrow + " смерть " + (int) Math.hypot(dx, dz) + " м", w / 2, 40, Config.accent());
+        }
+        if (!note.isEmpty()) c.drawText(mc.textRenderer, "✎ " + note, 4, h - 104, -1, true);
+        if (timerEnd > 0) c.drawCenteredTextWithShadow(mc.textRenderer, "Таймер " + (timerEnd - System.currentTimeMillis()) / 1000 + " с", w / 2, 52, -1);
+    }
+
+    static void tree(DrawContext c, int w, int h) {
+        if (!Config.on("Tree")) return;
+        int x = w - 60, y = h - 130;
+        for (int i = 0; i < 90; i++) {
+            int half = i % 30 / 2 + i / 30 * 8 + 2;
+            c.fill(x - half, y + i, x + half, y + i + 1, 0xFF1F7A45);
+        }
+        c.fill(x - 5, y + 90, x + 5, y + 108, 0xFF6B4428);
+        for (int i = 0; i < 14; i++) {
+            int lx = x + (i * 37 % 29) - 14, ly = y + 14 + i * 5;
+            boolean lit = (System.currentTimeMillis() / 400 + i) % 3 != 0;
+            c.fill(lx, ly, lx + 3, ly + 3, lit ? new int[]{0xFFFF5050, 0xFFFFD040, 0xFF50C0FF}[i % 3] : 0xFF333333);
+        }
+    }
+
+    static final class Snake extends Screen {
+        private final LinkedList<int[]> body = new LinkedList<>(List.of(new int[]{5, 7}));
+        private int dx = 1, dy, fx = 12, fy = 7, wait, lastX = 1, lastY;
+        Snake() { super(Text.literal("Snake")); }
+        @Override public void tick() {
+            if (++wait % 3 != 0) return;
+            int x = body.getFirst()[0] + dx, y = body.getFirst()[1] + dy;
+            lastX = dx;
+            lastY = dy;
+            if (x < 0 || y < 0 || x >= 20 || y >= 15 || body.stream().anyMatch(b -> b[0] == x && b[1] == y)) {
+                body.clear();
+                body.add(new int[]{5, 7});
+                dx = 1;
+                dy = 0;
+                return;
+            }
+            body.addFirst(new int[]{x, y});
+            if (x == fx && y == fy) { fx = (int) (Math.random() * 20); fy = (int) (Math.random() * 15); }
+            else body.removeLast();
+        }
+        @Override public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+            int key = input.key();
+            int nx = key == 262 ? 1 : key == 263 ? -1 : 0, ny = key == 264 ? 1 : key == 265 ? -1 : 0;
+            if (nx == 0 && ny == 0) return super.keyPressed(input);
+            if (nx != -lastX || ny != -lastY) { dx = nx; dy = ny; }
+            return true;
+        }
+        @Override public void render(DrawContext c, int mx, int my, float d) {
+            super.render(c, mx, my, d);
+            int ox = width / 2 - 100, oy = height / 2 - 75;
+            Glass.panel(c, ox - 4, oy - 4, 208, 158, 230);
+            c.fill(ox + fx * 10, oy + fy * 10, ox + fx * 10 + 9, oy + fy * 10 + 9, 0xFFFF5050);
+            for (int[] b : body) c.fill(ox + b[0] * 10, oy + b[1] * 10, ox + b[0] * 10 + 9, oy + b[1] * 10 + 9, Config.accent());
+            c.drawCenteredTextWithShadow(textRenderer, "Стрелки, счёт: " + (body.size() - 1), width / 2, oy - 16, -1);
+        }
+    }
+}

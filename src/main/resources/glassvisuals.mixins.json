@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "glass.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ScreenPos",
+    "ButtonMixin",
+    "HotbarMixin",
+    "TabMixin",
+    "SwingMixin",
+    "ChatMixin",
+    "FireMixin",
+    "NameMixin",
+    "SkyMixin",
+    "DebugMixin",
+    "CullMixin",
+    "SpeedMixin",
+    "LimitMixin",
+    "NumericIds",
+    "TintIds"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

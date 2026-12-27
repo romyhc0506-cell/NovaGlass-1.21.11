@@ -1,0 +1,135 @@
+package glass;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+public class GlassVisuals implements ClientModInitializer {
+    private KeyBinding menu, zoom, pearl, vanilla;
+    private int oldFov = -1, oldMax = -1, oldView = -1, oldSim = -1;
+    private boolean wasGround = true, sprinting, sneaking;
+
+    @Override public void onInitializeClient() {
+        Config.load();
+        Extras.init();
+        Fun.init();
+        var category = KeyBinding.Category.create(Identifier.of("glassvisuals", "main"));
+        menu = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+        zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+        Tags.init();
+        Plus.init();
+        News.init();
+        Fifteen.init();
+        // vanilla hides the player list when you are alone in your own world; show ours anyway
+        HudElementRegistry.addLast(Identifier.of("glassvisuals", "solo_tab"), (ctx, counter) -> {
+            var mc = MinecraftClient.getInstance();
+            if (Config.on("TabList") && mc.options.playerListKey.isPressed() && mc.isInSingleplayer() && mc.world != null
+                    && mc.player.networkHandler.getListedPlayerListEntries().size() <= 1
+                    && mc.world.getScoreboard().getObjectiveForSlot(net.minecraft.scoreboard.ScoreboardDisplaySlot.LIST) == null)
+                mc.inGameHud.getPlayerListHud().render(ctx, ctx.getScaledWindowWidth(), mc.world.getScoreboard(), null);
+        });
+        vanilla = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals off", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
+        pearl = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals PER", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        HudElementRegistry.addLast(Identifier.of("glassvisuals", "hud"), (ctx, counter) -> Hud.render(ctx));
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            if (oldFov >= 0) mc.options.getFov().setValue(oldFov);
+            if (oldMax >= 0) mc.options.getMaxFps().setValue(oldMax);
+            if (oldView > 0) mc.options.getViewDistance().setValue(oldView);
+            if (oldSim > 0) mc.options.getSimulationDistance().setValue(oldSim);
+            mc.options.write();
+        });
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world.isClient()) {
+                Actions.target = entity;
+                if (entity instanceof net.minecraft.entity.LivingEntity living) Fifteen.attack(living);
+                Actions.targetTime = System.currentTimeMillis();
+                for (int i = 0; i < 6; i++) {
+                    if (Config.on("Hearts")) world.addParticleClient(net.minecraft.particle.ParticleTypes.HEART, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                    if (Config.on("CritStars")) world.addParticleClient(net.minecraft.particle.ParticleTypes.ENCHANTED_HIT, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                }
+            }
+            if (world.isClient() && Config.on("HitParticles"))
+                for (int i = 0; i < 24; i++)
+                    world.addParticleClient(dust(1.0f), true, false, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+            return ActionResult.PASS;
+        });
+    }
+
+    private static DustParticleEffect dust(float size) {
+        int c = Config.dust == 0 ? Config.accent() : Config.pick(Config.dust);
+        return new DustParticleEffect(c & 0xFFFFFF, size);
+    }
+
+    private void tick(MinecraftClient mc) {
+        while (vanilla.wasPressed()) Plus.toggle();
+        while (menu.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new Menu());
+        boolean z = Config.on("Zoom") && zoom.isPressed() && mc.currentScreen == null;
+        if (z && oldFov < 0) { oldFov = mc.options.getFov().getValue(); mc.options.getFov().setValue(Plus.num("Zoom", "fov")); }
+        else if (!z && oldFov >= 0) { mc.options.getFov().setValue(oldFov); oldFov = -1; }
+        if (Config.on("LowMemory") && !mc.isWindowFocused()) {
+            if (oldMax < 0) { oldMax = mc.options.getMaxFps().getValue(); mc.options.getMaxFps().setValue(30); }
+        } else if (oldMax >= 0) { mc.options.getMaxFps().setValue(oldMax); oldMax = -1; }
+        var view = mc.options.getViewDistance();
+        var sim = mc.options.getSimulationDistance();
+        if (Config.on("LowMemory")) {
+            if (view.getValue() > 10) { oldView = view.getValue(); view.setValue(10); }
+            if (sim.getValue() > 8) { oldSim = sim.getValue(); sim.setValue(8); }
+        } else {
+            if (oldView > 0) view.setValue(oldView);
+            if (oldSim > 0) sim.setValue(oldSim);
+            oldView = oldSim = -1;
+        }
+        if (mc.player == null || mc.world == null) return;
+
+        if (Config.on("ToggleSprint") && mc.currentScreen == null) { mc.options.sprintKey.setPressed(true); sprinting = true; }
+        else if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
+
+        Extras.setDay(mc);
+
+        Actions.totem(mc);
+        while (pearl.wasPressed()) Actions.pearl(mc);
+        Fx.tick(mc, dust(.6f));
+        More.tick(mc);
+        News.tick(mc);
+        Fifteen.tick(mc, dust(.8f));
+        if (Config.on("SneakToggle") && mc.currentScreen == null) { mc.options.sneakKey.setPressed(true); sneaking = true; }
+        else if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
+        var t = Actions.target;
+        if (Config.on("TargetRing") && t != null && t.isAlive() && !t.isInvisible() && t.getEntityWorld() == mc.world
+                && System.currentTimeMillis() - Actions.targetTime < Plus.num("TargetRing", "time") * 1000L) {
+            double ry = t.getY() + t.getHeight() * (.5 + .5 * Math.sin(System.currentTimeMillis() / 250.0));
+            int dots = Plus.num("TargetRing", "count");
+            for (int i = 0; i < dots; i++) {
+                double a = i * Math.PI * 2 / dots;
+                mc.world.addParticleClient(dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
+            }
+        }
+        var p = mc.player;
+        double x = p.getX(), y = p.getY(), z0 = p.getZ();
+        boolean ground = p.isOnGround();
+        if (Config.on("JumpCircle") && wasGround && !ground && p.getVelocity().y > 0)
+            for (int i = 0; i < 40; i++) {
+                double a = i * Math.PI / 20;
+                mc.world.addParticleClient(dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
+            }
+        wasGround = ground;
+        boolean third = !mc.options.getPerspective().isFirstPerson();
+        if (Config.on("Trail") && third && p.getVelocity().horizontalLengthSquared() > .002)
+            mc.world.addParticleClient(dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
+        if (Config.on("Halo") && third && p.age % 4 == 0)
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8;
+                mc.world.addParticleClient(dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
+            }
+    }
+}

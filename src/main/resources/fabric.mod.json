@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "glassvisuals",
+  "version": "${version}",
+  "name": "Nova Glass 16",
+  "icon": "assets/glassvisuals/icon.png",
+  "environment": "client",
+  "mixins": [
+    "glassvisuals.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "glass.GlassVisuals"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "fabric-api": "*",
+    "java": ">=21"
+  }
+}

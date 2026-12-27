@@ -1,0 +1,157 @@
+package glass;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.DrawStyle;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
+import java.util.*;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+
+/** Per-module settings, descriptions, chat commands and hitboxes. */
+public final class Plus {
+    /** module -> options: key, label, values (the first value is the default) */
+    private static final Map<String, String[][]> OPTS = new HashMap<>();
+    private static final Map<String, String> INFO = new HashMap<>();
+
+    private static void opt(String module, String... rows) {
+        OPTS.put(module, Arrays.stream(rows).map(r -> r.split(",")).toArray(String[][]::new));
+    }
+
+    static {
+        opt("SwingTune", "speed,Скорость %,100,150,60", "amount,Размах %,100,160,50");
+        opt("Wings", "size,Размер %,100,140,70");
+        opt("Aura", "radius,Радиус %,100,150,70", "count,Шариков,3,6,10", "speed,Скорость,2,4,1", "first,От 1-го лица,нет,да");
+        opt("SwordTrail", "count,Густота,6,12,3", "radius,Радиус %,100,140,70");
+        opt("TargetRing", "time,Секунд,3,6,10", "count,Точек,16,32,8");
+        opt("Hitboxes", "who,Кого,все,игроки,мобы", "color,Цвет,белый,акцент,красный", "dist,Дальность,64,128,32", "walls,Через стены,да,нет");
+        opt("Crosshair", "len,Длина,4,6,2", "gap,Зазор,3,5,1", "thick,Толщина,1,2,3");
+        opt("Zoom", "fov,Приближение (FOV),30,40,50");
+        opt("LowFire", "height,Опустить %,30,45,15");
+        opt("HurtFlash", "power,Сила,14,22,7");
+        for (String s : ("Crosshair=Свой прицел вместо обычного|HitParticles=Искры из цели при ударе|JumpCircle=Круг частиц при прыжке|Trail=След за тобой (F5)|Halo=Нимб над головой (F5)|AlwaysDay=Всегда светлое небо|Rainbow=Цвет мода переливается|"
+                + "GlassButtons=Стеклянные кнопки в меню игры|MenuBlur=Размытие за меню мода|Snow=Снег в главном меню|GlassChat=Цветной фон чата|Watermark=Плашка с ником, FPS и пингом|FPS=Кадры в секунду|Ping=Задержка до сервера|Coordinates=Твои координаты|"
+                + "Direction=Куда ты смотришь|Speed=Скорость в блоках за секунду|Clock=Настоящее время|CPS=Клики в секунду|Keystrokes=Нажатые клавиши|ArmorHUD=Твоя броня сбоку|PotionHUD=Активные зелья|TargetHUD=Карточка цели под прицелом|GlassHotbar=Стеклянный хотбар|"
+                + "InvText=Подпись в инвентаре|TabList=Свой список игроков|Zoom=Приближение на клавишу C|ToggleSprint=Бег без удержания клавиши|LowMemory=Режет дальность и FPS в фоне|Durability=Проценты прочности брони|Memory=Сколько занято памяти|Session=Время в игре|"
+                + "Nether=Пересчёт координат в Незер|Death=Где ты умер|Totems=Сколько тотемов|AutoTotem=Сам кладёт тотем в левую руку|AutoPearl=Кидает перку по клавише G|NameTags=Таблички с бронёй и HP|HurtFlash=Красные края при уроне|LowFire=Огонь не закрывает обзор|"
+                + "TargetRing=Кольцо вокруг того, кого ударил|LowShield=Щит опущен ниже|MyF3=Свой экран F3|FpsGraph=График FPS, CPU и TPS|Shadow=Тени под окнами|SwordTrail=Частицы по дуге при взмахе меча|ChinaHat=Конус над головой (F5)|"
+                + "Aura=Шарики летают вокруг тебя. Обычно видны только в F5|Hearts=Сердечки при ударе|LandWave=Волна при приземлении|LowHpSmoke=Дым при малом HP (F5)|Vignette=Тёмные края экрана|Cinema=Чёрные полосы как в кино|DeathPoint=Счётчик и место смерти|BreakRemind=Напомнит отдохнуть через час|"
+                + "BgLimit=15 FPS, когда окно свёрнуто|HideFar=Не рисует дальний мусор|ArrayList=Список включённого справа|Hitboxes=Рамки вокруг игроков и мобов|WarmFilter=Тёплый оттенок экрана|Sakura=Падающие лепестки|Fireflies=Огоньки ночью|CritStars=Звёзды при ударе|Footsteps=Следы за тобой|ElytraTrail=След на элитрах|"
+                + "ArmorWarn=Предупредит о сломанной броне|LowHpWarn=Предупредит о малом HP").split("\\|")) {
+            String[] a = s.split("=", 2);
+            INFO.put(a[0], a[1]);
+        }
+    }
+
+    static String info(String module) { return INFO.getOrDefault(module, ""); }
+
+    static {
+        for (String s : "Nearby=Головы и ники игроков в 100 блоках|Welcome=Приветствие при заходе|AutoClean=Чистит память, когда это незаметно|Date=Сегодняшняя дата|Weekday=День недели|Angles=Углы поворота камеры|Compass=Сторона света|GameMode=Твой режим игры|Online=Сколько игроков онлайн|Entities=Существа в 32 блоках|Hostiles=Враждебные мобы в 32 блоках|Height=Блоков воздуха под тобой|Gold=Золотые слитки в инвентаре|Blocks=Все блоки в инвентаре|FoodCount=Вся еда в инвентаре|XpPercent=Прогресс до уровня|Health=HP и поглощение|Fall=Высота твоего падения|Weather=Погода в мире|Moon=Фаза луны|LookBlock=Название блока в прицеле|LookDist=Расстояние до блока|Offhand=Что в левой руке|PearlCd=Перка перезаряжается|Vertical=Скорость вверх и вниз|TopSpeed=Твой рекорд скорости|SunTimer=Сколько до ночи или утра|Biome=Биом вокруг|Light=Уровень света|Chunk=Номер чанка|DayCount=Номер игрового дня|WorldTime=Игровое время|ArmorPoints=Очки брони|Food=Голод и насыщение|Level=Уровень опыта|Arrows=Стрелы в инвентаре|Gapples=Гэпплы в инвентаре|Pearls=Перки в инвентаре|FreeSlots=Свободные слоты|HeldDur=Прочность предмета в руке|Server=Адрес сервера|Air=Запас воздуха|Stopwatch=Время с запуска игры|Distance=Пройденные метры|Jumps=Счётчик прыжков|InHand=Сколько таких предметов у тебя".split("\\|")) {
+            String[] a = s.split("=", 2);
+            INFO.put(a[0], a[1]);
+        }
+    }
+
+    static { for (String s : "SwingTune=Скорость и размах удара|HideHand=Убирает пустую руку|ArrowTrail=Частицы за стрелой|PearlTrail=Частицы за перкой|TridentTrail=Частицы за трезубцем|EatFx=Сердечки во время еды|LevelFx=Вспышка при уровне|BreakSparks=Искры при ломании|DamageNumbers=Сколько HP сняла цель|ShootingStars=Звёзды ночью|CaveDust=Пыль, где не видно неба|Bubbles=Пузыри под водой|Leaves=Падающие листья|Wings=Крылья из частиц (F5)|Tail=Хвост из частиц (F5)|Ears=Ушки из частиц (F5)|Companion=Огонёк летает рядом (F5)|CineFilter=Тёплые края кадра|MenuFps=60 FPS, пока открыто меню|DeathArrow=Направление и дистанция|SneakToggle=Приседание включено постоянно|HideNick=Для стрима: ник в шапке скрыт|DeathPhrase=Шутка при смерти|Tree=Новогодняя ёлка".split("\\|")) { String[] a = s.split("=", 2); INFO.put(a[0], a[1]); } }
+
+    public static String val(String module, String key) {
+        for (String[] r : OPTS.get(module))
+            if (r[0].equals(key)) return r[2 + Math.floorMod(Config.OPT.getOrDefault(module + "." + key, 0), r.length - 2)];
+        return "0";
+    }
+
+    public static int num(String module, String key) { return Integer.parseInt(val(module, key)); }
+
+    static void init() {
+        ClientCommandRegistrationCallback.EVENT.register((d, access) -> {
+            d.register(literal("kfg")
+                    .then(argument("n", IntegerArgumentType.integer(1, 3)).executes(c -> load(IntegerArgumentType.getInteger(c, "n"))))
+                    .then(literal("save").then(argument("n", IntegerArgumentType.integer(1, 3)).executes(c -> {
+                        int n = IntegerArgumentType.getInteger(c, "n");
+                        Config.save(Config.slot(n));
+                        Hud.toast("КФГ " + n + " сохранён");
+                        return 1;
+                    }))));
+            d.register(literal("nova").executes(c -> { toggle(); return 1; }));
+        });
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(Plus::boxes);
+    }
+
+    private static int load(int n) {
+        boolean found = java.nio.file.Files.exists(Config.slot(n));
+        if (found) Config.load(Config.slot(n));
+        Hud.toast("КФГ " + n + (found ? " загружен" : " пустой"));
+        return 1;
+    }
+
+    static void toggle() {
+        Config.off = !Config.off;
+        var p = MinecraftClient.getInstance().player;
+        if (p != null) p.sendMessage(Text.literal(Config.off ? "Nova выключен, обычный Minecraft" : "Nova включён"), true);
+    }
+
+    private static void boxes(WorldRenderContext ctx) {
+        var mc = MinecraftClient.getInstance();
+        if (!Config.on("Hitboxes") || mc.player == null || mc.world == null) return;
+        String who = val("Hitboxes", "who"), color = val("Hitboxes", "color");
+        int argb = color.equals("белый") ? 0xFFFFFFFF : color.equals("красный") ? 0xFFFF4040 : Config.accent();
+        double max = num("Hitboxes", "dist");
+        boolean walls = val("Hitboxes", "walls").equals("да");
+        var cam = mc.gameRenderer.getCamera().getCameraPos();
+        float td = mc.getRenderTickCounter().getTickProgress(false);
+        for (var e : mc.world.getEntities()) {
+            boolean player = e instanceof PlayerEntity, mob = e instanceof MobEntity || e instanceof PassiveEntity;
+            if (e == mc.player || !(player || mob) || e.isSpectator() || e.squaredDistanceTo(cam) > max * max) continue;
+            if (who.equals("игроки") && !player || who.equals("мобы") && player) continue;
+            var box = e.getBoundingBox().offset(e.getLerpedPos(td).subtract(e.getEntityPos()));
+            var gizmo = GizmoDrawing.box(box, DrawStyle.stroked(argb));
+            if (walls) gizmo.ignoreOcclusion();
+        }
+    }
+
+    public static final class Settings extends Screen {
+        private final Screen back;
+        private final String module, name;
+        Settings(Screen back, String module, String name) {
+            super(Text.literal(name));
+            this.back = back;
+            this.module = module;
+            this.name = name;
+        }
+        private void row(int y, java.util.function.Supplier<String> label, Runnable click) {
+            addDrawableChild(ButtonWidget.builder(Text.literal(label.get()), b -> { click.run(); b.setMessage(Text.literal(label.get())); })
+                    .dimensions(width / 2 - 100, y, 200, 20).build());
+        }
+        @Override protected void init() {
+            row(70, () -> Config.MODS.getOrDefault(module, false) ? "Включено" : "Выключено",
+                    () -> Config.MODS.put(module, !Config.MODS.getOrDefault(module, false)));
+            int y = 94;
+            for (String[] r : OPTS.getOrDefault(module, new String[0][])) {
+                row(y, () -> r[1] + ": " + val(module, r[0]), () -> Config.OPT.merge(module + "." + r[0], 1, Integer::sum));
+                y += 24;
+            }
+            row(y, () -> "Размер плашки: " + Math.round(Config.SCALE.getOrDefault(module, 1f) * 100) + "%", () -> {
+                float k = Config.SCALE.getOrDefault(module, 1f) + .25f;
+                Config.SCALE.put(module, k > 1.75f ? .75f : k);
+            });
+            row(y + 30, () -> "Назад", this::close);
+        }
+        @Override public void render(DrawContext c, int mx, int my, float d) {
+            super.render(c, mx, my, d);
+            c.drawCenteredTextWithShadow(textRenderer, name, width / 2, 30, Config.accent());
+            c.drawCenteredTextWithShadow(textRenderer, INFO.getOrDefault(module, ""), width / 2, 48, -1);
+        }
+        @Override public void close() { client.setScreen(back); }
+        @Override public void removed() { Config.save(); }
+    }
+}
