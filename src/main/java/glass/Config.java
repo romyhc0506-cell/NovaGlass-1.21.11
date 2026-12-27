@@ -21,7 +21,8 @@ public final class Config {
     public static final String[] PICK_NAMES = {"обычный", "красный", "зелёный", "синий", "розовый", "жёлтый", "радуга"};
     private static final int[] PICK = {-1, 0xFFFF4040, 0xFF40FF70, 0xFF4080FF, 0xFFFF60C0, 0xFFFFD040};
     public static int pick(int i) {
-        return i == 6 ? 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .7f, 1f) : PICK[i];
+        int index = Math.floorMod(i, PICK.length + 1);
+        return index == 6 ? 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .7f, 1f) : PICK[index];
     }
     public static void setHex(String s) {
         hex = s;
@@ -46,7 +47,7 @@ public final class Config {
     }
 
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
-    public static int bg() { return BG[color]; }
+    public static int bg() { return BG[Math.floorMod(color, BG.length)]; }
     public static final Map<String, Float> SCALE = new HashMap<>();
 
     public static String t(String ru, String en) { return lang == 2 ? en : ru; }
@@ -61,7 +62,7 @@ public final class Config {
 
     public static int accent() {
         if (on("Rainbow")) return 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .6f, 1f);
-        return 0xFF000000 | COLORS[color];
+        return 0xFF000000 | COLORS[Math.floorMod(color, COLORS.length)];
     }
 
     public static void load() { load(FILE); }
@@ -100,8 +101,10 @@ public final class Config {
                 catch (NumberFormatException | ArrayIndexOutOfBoundsException ignored) { }
             }
             for (String k : p.stringPropertyNames()) if (k.startsWith("size.")) {
-                try { SCALE.put(k.substring(5), Float.parseFloat(p.getProperty(k))); }
-                catch (NumberFormatException ignored) { }
+                try {
+                    float scale = Float.parseFloat(p.getProperty(k));
+                    if (Float.isFinite(scale)) SCALE.put(k.substring(5), Math.max(.5f, Math.min(2.0f, scale)));
+                } catch (NumberFormatException ignored) { }
             }
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
             performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
