@@ -16,6 +16,9 @@ import java.util.*;
 public class TabMixin {
     @Unique private float open;
     @Unique private long last;
+    @Unique private List<PlayerListEntry> cachedEntries = List.of();
+    @Unique private long cachedEntriesAt;
+    @Unique private int cachedEntryCount = -1;
     @Shadow private Text header;
     @Shadow private Text footer;
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
@@ -26,10 +29,17 @@ public class TabMixin {
         long now = System.currentTimeMillis();
         if (now - last > 100) open = 0; else open = Math.min(1, open + (now - last) / 180f);
         last = now;
-        List<PlayerListEntry> list = new ArrayList<>(mc.player.networkHandler.getListedPlayerListEntries());
-        list.sort(Comparator.comparing((PlayerListEntry e) -> e.getGameMode() == net.minecraft.world.GameMode.SPECTATOR)
-                .thenComparing(e -> e.getScoreboardTeam() == null ? "" : e.getScoreboardTeam().getName())
-                .thenComparing(e -> e.getProfile().name().toLowerCase()));
+        List<PlayerListEntry> currentEntries = mc.player.networkHandler.getListedPlayerListEntries();
+        if (now - cachedEntriesAt >= 250 || cachedEntryCount != currentEntries.size()) {
+            List<PlayerListEntry> refreshed = new ArrayList<>(currentEntries);
+            refreshed.sort(Comparator.comparing((PlayerListEntry e) -> e.getGameMode() == net.minecraft.world.GameMode.SPECTATOR)
+                    .thenComparing(e -> e.getScoreboardTeam() == null ? "" : e.getScoreboardTeam().getName())
+                    .thenComparing(e -> e.getProfile().name().toLowerCase(Locale.ROOT)));
+            cachedEntries = refreshed;
+            cachedEntriesAt = now;
+            cachedEntryCount = currentEntries.size();
+        }
+        List<PlayerListEntry> list = cachedEntries;
         int n = Math.min(80, list.size()), cols = Math.max(1, (n + 19) / 20), rows = Math.min(20, n);
         int cw = Math.min(130, (width - 30) / cols), w = cols * cw + 10, x = (width - w) / 2;
         int y = 26 - Math.round((1 - open) * (1 - open) * 40);
