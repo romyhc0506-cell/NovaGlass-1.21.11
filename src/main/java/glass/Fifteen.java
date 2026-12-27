@@ -103,7 +103,7 @@ public final class Fifteen {
     static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
 
     private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
-        mc.ParticleBudget.add(world, e, true, false, x, y, z, 0, 0, 0);
+        ParticleBudget.add(mc.world, e, true, false, x, y, z, 0, 0, 0);
     }
 
     static void tick(MinecraftClient mc, ParticleEffect color) {
@@ -145,7 +145,7 @@ public final class Fifteen {
             dot(mc, ParticleTypes.HEART, x, y + p.getHeight() + .2, z);
         if (Config.on("LevelFx") && level >= 0 && p.experienceLevel > level)
             for (int i = 0; i < 40; i++)
-                mc.ParticleBudget.add(world, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
+                ParticleBudget.add(mc.world, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
         level = p.experienceLevel;
         if (hit != null && hit.getHealth() < hitHp) {
             damage = hitHp - hit.getHealth();
