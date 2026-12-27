@@ -45,6 +45,11 @@ public final class GraphicsScreen extends Screen {
     private static void set(String key, boolean value) { Config.MODS.put(key, value); }
     private static String label(String key) { return key + ": " + (Config.configured(key) ? "ВКЛ" : "ВЫКЛ"); }
 
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // This screen intentionally uses a plain fill, not Minecraft post-processing shaders.
+        context.fill(0, 0, width, height, Config.on("MenuBlur") ? 0x78000000 : 0x60000000);
+    }
+
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0x90000000);
