@@ -111,8 +111,8 @@ public class Menu extends Screen {
     public Menu() { super(Text.literal("Nova Glass")); }
 
     @Override public void renderBackground(DrawContext c, int mx, int my, float d) {
-        if (Config.on("MenuBlur")) applyBlur(c);
-        c.fill(0, 0, width, height, 0x60000000);
+        // Avoid Minecraft's post-processing blur pipeline; use a lightweight tint instead.
+        c.fill(0, 0, width, height, Config.on("MenuBlur") ? 0x78000000 : 0x60000000);
         Fun.snow(c, width, height);
         Fifteen.tree(c, width, height);
     }
@@ -212,7 +212,7 @@ public class Menu extends Screen {
             c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
         }
         c.getMatrices().popMatrix();
-        if (width >= 500 && client.player != null) player(c, x + 386, y, mx, my);
+        if (width >= 500 && client.player != null && client.world != null) player(c, x + 386, y, mx, my);
     }
 
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
