@@ -111,6 +111,7 @@ public final class Config {
             }
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
             performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
+            off = Boolean.parseBoolean(p.getProperty("modOff", "false"));
         } catch (IOException | IllegalArgumentException ignored) { }
     }
 
@@ -144,6 +145,7 @@ public final class Config {
         p.setProperty("color", "" + color);
         p.setProperty("applied2", "" + applied);
         p.setProperty("performanceMode", "" + performanceMode);
+        p.setProperty("modOff", "" + off);
         p.setProperty("alpha", "" + alpha);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         try {

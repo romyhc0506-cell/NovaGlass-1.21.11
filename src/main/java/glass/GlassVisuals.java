@@ -8,13 +8,16 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class GlassVisuals implements ClientModInitializer {
-    private KeyBinding menu, zoom, pearl, vanilla;
+    private KeyBinding menu, zoom, pearl, vanilla, freecam;
     private int oldFov = -1, oldMax = -1, oldView = -1, oldSim = -1;
     private boolean wasGround = true, sprinting, sneaking;
 
@@ -39,6 +42,20 @@ public class GlassVisuals implements ClientModInitializer {
         });
         vanilla = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals off", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
         pearl = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals PER", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        freecam = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Free Camera", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+        Freecam.init();
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (screen instanceof GameMenuScreen) {
+                screen.addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
+                        .dimensions(w / 2 + 104, h / 4 + 8, 92, 20).build());
+                screen.addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
+                    Config.off = !Config.off;
+                    Config.save();
+                    b.setMessage(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"));
+                    if (Config.off) Freecam.stop(mc);
+                }).dimensions(w / 2 + 104, h / 4 + 32, 92, 20).build());
+            }
+        });
         HudElementRegistry.addLast(Identifier.of("glassvisuals", "hud"), (ctx, counter) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
@@ -71,7 +88,10 @@ public class GlassVisuals implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient mc) {
-        while (vanilla.wasPressed()) Plus.toggle();
+        while (vanilla.wasPressed()) { Plus.toggle(); Config.save(); }
+        while (freecam.wasPressed()) if (!Config.off) Freecam.toggle(mc);
+        if (Config.off) Freecam.stop(mc);
+        Freecam.tick(mc);
         while (menu.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new Menu());
         boolean z = Config.on("Zoom") && zoom.isPressed() && mc.currentScreen == null;
         if (z && oldFov < 0) { oldFov = mc.options.getFov().getValue(); mc.options.getFov().setValue(Plus.num("Zoom", "fov")); }

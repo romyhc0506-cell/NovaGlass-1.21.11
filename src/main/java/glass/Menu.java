@@ -280,7 +280,7 @@ public class Menu extends Screen {
             }
             if (i == 0) client.setScreen(new Extras.Move());
             if (i == 1) client.setScreen(new Extras.Binds());
-            if (i == 2) Preset.apply(client);
+            if (i == 2) client.setScreen(new GraphicsScreen(this));
             if (i == 3) Config.color = (Config.color + 1) % Config.COLORS.length;
             if (i == 4) Config.alpha = Math.max(30, Config.alpha - 20);
             if (i == 5) Config.alpha = Math.min(145, Config.alpha + 20);
@@ -290,6 +290,7 @@ public class Menu extends Screen {
             if (i == 9) Fun.nextSound();
             if (i == 10) net.minecraft.util.Util.getOperatingSystem().open(Fun.SOUNDS);
             if (i == 11) Config.POS.clear();
+            Config.save();
             return true;
         }
         return super.mouseClicked(click, doubled);

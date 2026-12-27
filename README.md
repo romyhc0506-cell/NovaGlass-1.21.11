@@ -31,3 +31,8 @@
 ## Сборка
 
 Java 21 · Gradle 9.2.1 · Fabric. Каждый push в `main` запускает GitHub Actions.
+
+## v16.2.0 preview
+- Free Camera: F6.
+- Graphics page: NovaGlass menu → Управление → Лёгкая графика.
+- Pause menu: NovaGlass menu and ON/OFF.
