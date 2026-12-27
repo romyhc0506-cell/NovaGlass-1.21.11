@@ -1,60 +1,37 @@
 package glass;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.*;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.option.CloudRenderMode;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.particle.ParticlesMode;
 
-/** Player's own settings, applied once on first launch or from the menu button. */
+/**
+ * Safe graphics helpers. These methods never change mouse sensitivity,
+ * key bindings, fullscreen mode, GUI scale, view distance, FPS cap or VSync.
+ */
 public final class Preset {
+    private Preset() {}
+
+    /** Toggles NovaGlass-only optimizations without rewriting Minecraft options. */
     public static void boost(MinecraftClient mc) {
-        GameOptions o = mc.options;
-        o.getViewDistance().setValue(8);
-        o.getSimulationDistance().setValue(5);
-        o.getAo().setValue(false);
-        o.getBiomeBlendRadius().setValue(0);
-        o.getEntityShadows().setValue(false);
-        o.getEntityDistanceScaling().setValue(0.75);
-        o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        o.getParticles().setValue(ParticlesMode.MINIMAL);
-        o.getEnableVsync().setValue(false);
-        o.getMaxFps().setValue(260);
-        o.write();
+        Config.performanceMode = !Config.performanceMode;
+        Config.save();
+        Hud.toast(Config.t("FPS-профиль: ", "Performance profile: ")
+                + (Config.performanceMode ? Config.t("ВКЛ", "ON") : Config.t("ВЫКЛ", "OFF")));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    /** Applies a small graphics-only preset while preserving controls and mouse feel. */
     public static void apply(MinecraftClient mc) {
         GameOptions o = mc.options;
-        o.sprintKey.setBoundKey(InputUtil.fromTranslationKey("key.keyboard.left.control"));
-        o.sneakKey.setBoundKey(InputUtil.fromTranslationKey("key.keyboard.left.shift"));
-        KeyBinding.updateKeysByCode();
-
-        o.getMouseSensitivity().setValue(0.31);
-        o.getBiomeBlendRadius().setValue(2);
-        o.getViewDistance().setValue(18);
-        o.getSimulationDistance().setValue(15);
-        o.getAo().setValue(true);
-        o.getMaxFps().setValue(260);
-        o.getEnableVsync().setValue(false);
-        o.getBobView().setValue(false);
-        o.getGuiScale().setValue(3);
-        o.getAttackIndicator().setValue(AttackIndicator.CROSSHAIR);
-        o.getGamma().setValue(1.0);
+        o.getBiomeBlendRadius().setValue(0);
+        o.getAo().setValue(false);
+        o.getEntityShadows().setValue(false);
         o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        o.getFullscreen().setValue(true);
         o.getParticles().setValue(ParticlesMode.MINIMAL);
-        o.getMipmapLevels().setValue(3);
-        o.getEntityShadows().setValue(true);
         o.getDistortionEffectScale().setValue(0.0);
-        o.getEntityDistanceScaling().setValue(1.0);
-        o.getFovEffectScale().setValue(0.21);
-        o.getShowAutosaveIndicator().setValue(true);
-        o.getGlintSpeed().setValue(0.49);
-        o.getGlintStrength().setValue(0.75);
-        SimpleOption blur = o.getMenuBackgroundBlurriness();
-        blur.setValue(blur.getValue() instanceof Integer ? (Object) 0 : (Object) 0.0);
-
+        o.getEntityDistanceScaling().setValue(0.85);
         o.write();
-        mc.onResolutionChanged();
+        Hud.toast(Config.t("Лёгкая графика включена; мышь и управление не изменены",
+                "Light graphics applied; mouse and controls unchanged"));
     }
 }
