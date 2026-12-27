@@ -72,12 +72,21 @@ public final class Plus {
     static { for (String s : "SwingTune=Скорость и размах удара|HideHand=Убирает пустую руку|ArrowTrail=Частицы за стрелой|PearlTrail=Частицы за перкой|TridentTrail=Частицы за трезубцем|EatFx=Сердечки во время еды|LevelFx=Вспышка при уровне|BreakSparks=Искры при ломании|DamageNumbers=Сколько HP сняла цель|ShootingStars=Звёзды ночью|CaveDust=Пыль, где не видно неба|Bubbles=Пузыри под водой|Leaves=Падающие листья|Wings=Крылья из частиц (F5)|Tail=Хвост из частиц (F5)|Ears=Ушки из частиц (F5)|Companion=Огонёк летает рядом (F5)|CineFilter=Тёплые края кадра|MenuFps=60 FPS, пока открыто меню|DeathArrow=Направление и дистанция|SneakToggle=Приседание включено постоянно|HideNick=Для стрима: ник в шапке скрыт|DeathPhrase=Шутка при смерти|Tree=Новогодняя ёлка".split("\\|")) { String[] a = s.split("=", 2); INFO.put(a[0], a[1]); } }
 
     public static String val(String module, String key) {
-        for (String[] r : OPTS.get(module))
-            if (r[0].equals(key)) return r[2 + Math.floorMod(Config.OPT.getOrDefault(module + "." + key, 0), r.length - 2)];
+        String[][] options = OPTS.get(module);
+        if (options == null || key == null) return "0";
+        for (String[] r : options) {
+            if (r.length < 3 || !r[0].equals(key)) continue;
+            int choices = r.length - 2;
+            int selected = Math.floorMod(Config.OPT.getOrDefault(module + "." + key, 0), choices);
+            return r[2 + selected];
+        }
         return "0";
     }
 
-    public static int num(String module, String key) { return Integer.parseInt(val(module, key)); }
+    public static int num(String module, String key) {
+        try { return Integer.parseInt(val(module, key)); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
 
     static void clearRenderCaches() {
         HITBOX_CANDIDATES.clear();
