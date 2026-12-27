@@ -174,15 +174,8 @@ public final class Fifteen {
 
     private static void cosmetics(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
         double yaw = Math.toRadians(mc.player.bodyYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw), sx = -fz, sz = fx;
-        if (Config.on("Wings")) {
-            double size = Plus.num("Wings", "size") / 100.0, flap = .15 * Math.sin(ticks * .25);
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = 1; i <= 7; i++) {
-                    double out = i * .14 * size, back = .3 + i * flap * .2, top = y + 1.35 + Math.sin(i * .45) * .45 * size;
-                    for (int k = 0; k < 2; k++)
-                        dot(mc, e, x + sx * out * side - fx * back, top - k * .2, z + sz * out * side - fz * back);
-                }
-        }
+        // Wings are rendered by NovaWingsFeatureRenderer as one 3D model.
+        // Do not generate the legacy wing particle cloud here.
         if (Config.on("Tail"))
             for (int i = 0; i < 6; i++) {
                 double wave = Math.sin(ticks * .2 + i * .6) * i * .04, back = .25 + i * .14;
