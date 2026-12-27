@@ -38,14 +38,21 @@ public class Menu extends Screen {
     private final Map<String, Float> knobs = new HashMap<>();
     private float anim, sel = tab, cards;
     private String query = "";
+    private String cachedSearch = null;
+    private String[] cachedSearchResults = new String[0];
     private static final String SIZED = " FPS Ping Coordinates Direction Speed Clock CPS Memory Session Nether Totems Death ";
 
     private String[] mods() {
         if (query.isEmpty()) return TABS[tab];
-        String q = query.toLowerCase();
-        return Arrays.stream(TABS).flatMap(Arrays::stream)
-                .filter(m -> String.join(" ", NAMES.getOrDefault(m, new String[]{m, m, m})).toLowerCase().contains(q))
-                .limit(16).toArray(String[]::new);
+        if (!query.equals(cachedSearch)) {
+            cachedSearch = query;
+            String q = query.toLowerCase(Locale.ROOT);
+            cachedSearchResults = Arrays.stream(TABS).flatMap(Arrays::stream)
+                    .filter(m -> String.join(" ", NAMES.getOrDefault(m, new String[]{m, m, m}))
+                            .toLowerCase(Locale.ROOT).contains(q))
+                    .limit(16).toArray(String[]::new);
+        }
+        return cachedSearchResults;
     }
 
     @Override public boolean charTyped(CharInput input) {
@@ -111,8 +118,12 @@ public class Menu extends Screen {
     public Menu() { super(Text.literal("Nova Glass")); }
 
     @Override public void renderBackground(DrawContext c, int mx, int my, float d) {
-        // Avoid Minecraft's post-processing blur pipeline; use a lightweight tint instead.
-        c.fill(0, 0, width, height, Config.on("MenuBlur") ? 0x78000000 : 0x60000000);
+        // Cheap theme wash: no shader pipeline, blur capture or per-pixel work.
+        int accent = Config.accent();
+        int glow = (accent & 0x00FFFFFF) | (Config.on("MenuBlur") ? 0x36000000 : 0x22000000);
+        c.fillGradient(0, 0, width, height, 0xD8000000 | Config.bg(), 0xF6000000 | Config.bg());
+        c.fillGradient(0, 0, width, Math.max(1, height / 2), glow, 0x00000000);
+        c.fill(0, 0, width, 1, (accent & 0x00FFFFFF) | 0x66000000);
         Fun.snow(c, width, height);
         Fifteen.tree(c, width, height);
     }
@@ -153,17 +164,23 @@ public class Menu extends Screen {
         cards += (1 - cards) * Math.min(1, d * .35f);
         int x = left(), y = top();
         Glass.round(c, x, y, 380, 240, 10, 0xF2000000 | Config.bg());
+        int titleAccent = Config.accent();
+        Glass.frame(c, x, y, 380, 240, titleAccent);
         c.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("glassvisuals", "icon.png"), x + 10, y + 9, 0, 0, 16, 16, 16, 16);
         int gx = x + 30;
-        for (int i = 0; i < 10; i++) { // glassy title: accent with a white glint running across
+        long titleTime = System.currentTimeMillis();
+        for (int i = 0; i < 10; i++) { // sample time and accent once per rendered frame
             String ch = "Nova Glass".substring(i, i + 1);
-            float f = (float) Math.max(0, Math.sin(System.currentTimeMillis() / 300.0 - i * .6));
-            int a = Config.accent(), r = a >> 16 & 255, g = a >> 8 & 255, bl = a & 255;
+            float f = (float) Math.max(0, Math.sin(titleTime / 300.0 - i * .6));
+            int a = titleAccent, r = a >> 16 & 255, g = a >> 8 & 255, bl = a & 255;
             int col = 0xFF000000 | (int) (r + (255 - r) * f) << 16 | (int) (g + (255 - g) * f) << 8 | (int) (bl + (255 - bl) * f);
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
+        c.drawText(textRenderer, "16.3", x + 342, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
+        c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
+                (titleAccent & 0x00FFFFFF) | 0xDD000000);
         for (int t = 0; t < TABS.length; t++) {
             c.drawText(textRenderer, TAB_NAMES[Config.lang][t], x + 18, y + 32 + t * 11, t == tab ? -1 : 0xFF777788, false);
         }
@@ -176,6 +193,8 @@ public class Menu extends Screen {
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
             Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
+            if (on) c.fill(bx, by + 3, bx + 2, by + 20, (titleAccent & 0x00FFFFFF) | 0xCC000000);
+            else if (hover) c.fill(bx, by + 3, bx + 2, by + 20, 0x667F8499);
             net.minecraft.item.Item icon = ICONS.getOrDefault(mods[i], net.minecraft.item.Items.PAPER);
             c.drawItem(STACKS.computeIfAbsent(icon, net.minecraft.item.ItemStack::new), bx + 4, by + 3);
             String[] labels = NAMES.getOrDefault(mods[i], new String[]{mods[i], mods[i], mods[i]});
@@ -219,6 +238,7 @@ public class Menu extends Screen {
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
     private void player(DrawContext c, int x, int y, int mx, int my) {
         Glass.round(c, x, y, 110, 240, 10, 0xF2000000 | Config.bg());
+        Glass.frame(c, x, y, 110, 240, Config.accent());
         c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(client.player.getName().getString(), 100), x + 55, y + 12, Config.accent());
         net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 30, x + 105, y + 200, 72, 0.0625f, mx, my, client.player);
         String server = client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address;

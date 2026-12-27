@@ -4,8 +4,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class Config {
+    private static final Logger LOGGER = LoggerFactory.getLogger("NovaGlass/Config");
     public static final Map<String, Boolean> MODS = new LinkedHashMap<>();
     public static int color = 0, alpha = 110;
     public static int totem = 1, blade = 0;
@@ -25,8 +28,8 @@ public final class Config {
         return index == 6 ? 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .7f, 1f) : PICK[index];
     }
     public static void setHex(String s) {
-        hex = s;
-        if (s.matches("[0-9a-fA-F]{6}")) COLORS[5] = Integer.parseInt(s, 16);
+        hex = ConfigValues.sanitizeHex(s, "FFFFFF");
+        COLORS[5] = Integer.parseInt(hex, 16);
     }
     public static Path slot(int n) { return FILE.resolveSibling("glassvisuals-cfg" + n + ".properties"); }
     public static final int[] COLORS = {0x7C5CFF, 0x55CCFF, 0xFF6090, 0x60FFA0, 0xFFB040, 0xFFFFFF};
@@ -43,7 +46,7 @@ public final class Config {
                 "Clock", "Keystrokes", "CPS", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "Crosshair",
                 "Zoom", "ToggleSprint", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "GlassButtons", "MenuBlur", "InvText", "LowMemory", "TabList", "Snow", "GlassChat", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes", "SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles", "Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree", "Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks", "FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer", "AutoTotem", "AutoPearl", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke", "Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows", "Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail", "ArmorWarn", "LowHpWarn", "CombatFeed"})
             MODS.put(s, !(s.equals("Trail") || s.equals("AlwaysDay") || s.equals("Rainbow") || s.equals("LowMemory") || s.equals("ToggleSprint") || s.equals("MenuBlur")));
-        for (String s : "SwingTune HideHand ArrowTrail PearlTrail TridentTrail EatFx LevelFx BreakSparks DamageNumbers ShootingStars CaveDust Bubbles Leaves Wings Tail Ears Companion CineFilter MenuFps DeathArrow SneakToggle HideNick DeathPhrase Tree Date Weekday Angles Compass GameMode Online Entities Hostiles Height Gold Blocks FoodCount XpPercent Health Fall Weather Moon LookBlock LookDist Offhand PearlCd Vertical TopSpeed SunTimer Hitboxes LowShield FpsGraph SwordTrail ChinaHat Aura Hearts LandWave LowHpSmoke Vignette Cinema DeathPoint BreakRemind HideFar ArrayList Biome Light Chunk DayCount WorldTime ArmorPoints Food Level Arrows Gapples Pearls FreeSlots HeldDur Server Air Stopwatch Distance Jumps InHand WarmFilter Sakura Fireflies CritStars Footsteps ElytraTrail ArmorWarn LowHpWarn CombatFeed".split(" ")) MODS.put(s, false);
+        for (String s : "SwingTune HideHand ArrowTrail PearlTrail TridentTrail EatFx LevelFx BreakSparks DamageNumbers ShootingStars CaveDust Bubbles Leaves Wings Tail Ears Companion CineFilter MenuFps DeathArrow SneakToggle HideNick DeathPhrase Tree Date Weekday Angles Compass GameMode Online Entities Hostiles Height Gold Blocks FoodCount XpPercent Health Fall Weather Moon LookBlock LookDist Offhand PearlCd Vertical TopSpeed SunTimer Hitboxes LowShield FpsGraph SwordTrail ChinaHat Aura Hearts LandWave LowHpSmoke Vignette Cinema DeathPoint BreakRemind HideFar ArrayList Biome Light Chunk DayCount WorldTime ArmorPoints Food Level Arrows Gapples Pearls FreeSlots HeldDur Server Air Stopwatch Distance Jumps InHand WarmFilter Sakura Fireflies CritStars Footsteps ElytraTrail ArmorWarn LowHpWarn CombatFeed Fullbright".split(" ")) MODS.put(s, false);
     }
 
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
@@ -70,12 +73,13 @@ public final class Config {
     public static void load() { load(FILE); }
 
     public static void load(Path file) {
+        if (file == null || !Files.isRegularFile(file)) return;
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(file)) {
             p.load(r);
             for (String k : MODS.keySet()) if (p.containsKey(k)) MODS.put(k, Boolean.parseBoolean(p.getProperty(k)));
             color = Math.floorMod(num(p, "color", 0), COLORS.length);
-            alpha = Math.max(30, Math.min(145, num(p, "alpha", 110)));
+            alpha = ConfigValues.clamp(num(p, "alpha", 110), 30, 145);
             lang = Math.floorMod(num(p, "lang", 1), 3);
             swing = Math.floorMod(num(p, "swing", 1), 7);
             sound = p.getProperty("sound", sound);
@@ -118,21 +122,17 @@ public final class Config {
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
             performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
             off = Boolean.parseBoolean(p.getProperty("modOff", "false"));
-        } catch (IOException | IllegalArgumentException ignored) { }
-    }
-
-    private static float boundedFloat(Properties p, String key, float fallback, float min, float max) {
-        try {
-            float value = Float.parseFloat(p.getProperty(key, Float.toString(fallback)).trim());
-            return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
-        } catch (NumberFormatException ignored) {
-            return fallback;
+        } catch (IOException | IllegalArgumentException ex) {
+            LOGGER.warn("Could not load NovaGlass configuration from {}", file, ex);
         }
     }
 
+    private static float boundedFloat(Properties p, String key, float fallback, float min, float max) {
+        return ConfigValues.parseBoundedFloat(p.getProperty(key), fallback, min, max);
+    }
+
     private static int num(Properties p, String key, int fallback) {
-        try { return Integer.parseInt(p.getProperty(key, "" + fallback).trim()); }
-        catch (NumberFormatException e) { return fallback; }
+        return ConfigValues.parseInt(p.getProperty(key), fallback);
     }
 
     public static void save() { save(FILE); }
@@ -169,8 +169,23 @@ public final class Config {
         p.setProperty("alpha", "" + alpha);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         try {
-            try (Writer w = Files.newBufferedWriter(tmp)) { p.store(w, "Glass Visuals"); }
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException ignored) { }
+            Path parent = file.toAbsolutePath().getParent();
+            if (parent != null) Files.createDirectories(parent);
+            try (Writer w = Files.newBufferedWriter(tmp)) {
+                p.store(w, "NovaGlass");
+            }
+            try {
+                Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException ex) {
+            try {
+                Files.deleteIfExists(tmp);
+            } catch (IOException cleanupError) {
+                ex.addSuppressed(cleanupError);
+            }
+            LOGGER.warn("Could not save NovaGlass configuration to {}", file, ex);
+        }
     }
 }

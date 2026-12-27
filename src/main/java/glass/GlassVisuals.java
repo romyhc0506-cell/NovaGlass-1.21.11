@@ -22,6 +22,7 @@ import org.lwjgl.glfw.GLFW;
 public class GlassVisuals implements ClientModInitializer {
     private KeyBinding menu, zoom, pearl, vanilla, freecam;
     private int oldFov = -1, oldMax = -1, oldView = -1, oldSim = -1;
+    private double oldGamma = -1.0;
     private boolean wasGround = true, sprinting, sneaking;
 
     @Override public void onInitializeClient() {
@@ -75,6 +76,7 @@ public class GlassVisuals implements ClientModInitializer {
             if (oldMax >= 0) mc.options.getMaxFps().setValue(oldMax);
             if (oldView > 0) mc.options.getViewDistance().setValue(oldView);
             if (oldSim > 0) mc.options.getSimulationDistance().setValue(oldSim);
+            if (oldGamma >= 0) mc.options.getGamma().setValue(oldGamma);
             mc.options.write();
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -108,6 +110,15 @@ public class GlassVisuals implements ClientModInitializer {
         boolean z = Config.on("Zoom") && zoom.isPressed() && mc.currentScreen == null;
         if (z && oldFov < 0) { oldFov = mc.options.getFov().getValue(); mc.options.getFov().setValue(Plus.num("Zoom", "fov")); }
         else if (!z && oldFov >= 0) { mc.options.getFov().setValue(oldFov); oldFov = -1; }
+
+        boolean fullbright = Config.on("Fullbright");
+        if (fullbright) {
+            if (oldGamma < 0) oldGamma = mc.options.getGamma().getValue();
+            mc.options.getGamma().setValue(1.0);
+        } else if (oldGamma >= 0) {
+            mc.options.getGamma().setValue(oldGamma);
+            oldGamma = -1.0;
+        }
         if (Config.on("LowMemory") && !mc.isWindowFocused()) {
             if (oldMax < 0) { oldMax = mc.options.getMaxFps().getValue(); mc.options.getMaxFps().setValue(30); }
         } else if (oldMax >= 0) { mc.options.getMaxFps().setValue(oldMax); oldMax = -1; }

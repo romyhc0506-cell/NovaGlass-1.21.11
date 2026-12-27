@@ -54,6 +54,7 @@ public final class GraphicsScreen extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0x90000000);
         Glass.round(context, width / 2 - 132, height / 2 - 105, 264, 222, 12, 0xF2000000 | Config.bg());
+        Glass.frame(context, width / 2 - 132, height / 2 - 105, 264, 222, Config.accent());
         context.drawCenteredTextWithShadow(textRenderer, "NovaGlass — Графика", width / 2, height / 2 - 94, Config.accent());
         context.drawCenteredTextWithShadow(textRenderer, "Лёгкие фильтры без настоящих шейдеров", width / 2, height / 2 - 80, 0xFFAAAAAA);
         super.render(context, mouseX, mouseY, delta);
