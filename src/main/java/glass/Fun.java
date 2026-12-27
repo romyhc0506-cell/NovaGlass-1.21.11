@@ -16,6 +16,9 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public final class Fun {
     public static final File SOUNDS = FabricLoader.getInstance().getGameDir().resolve("novaglass_sounds").toFile();
@@ -57,6 +60,12 @@ public final class Fun {
         play();
     }
 
+    // One bounded daemon worker avoids creating a new audio thread on every custom-sound hit.
+    private static final ThreadPoolExecutor SOUND_WORKER = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(2),
+            task -> { Thread t = new Thread(task, "NovaGlass-Sound"); t.setDaemon(true); return t; },
+            new ThreadPoolExecutor.DiscardOldestPolicy());
+
     private static long played;
 
     public static void play() {
@@ -68,14 +77,14 @@ public final class Fun {
             case "Колокол" -> { if (p != null) p.playSound(SoundEvents.BLOCK_BELL_USE, .7f, 1.4f); }
             case "Наковальня" -> { if (p != null) p.playSound(SoundEvents.BLOCK_ANVIL_LAND, .4f, 1.6f); }
             case "Опыт" -> { if (p != null) p.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, .8f, 1f); }
-            default -> new Thread(() -> {
+            default -> SOUND_WORKER.execute(() -> {
                 try {
                     Clip clip = AudioSystem.getClip();
                     clip.addLineListener(e -> { if (e.getType() == LineEvent.Type.STOP) clip.close(); });
                     clip.open(AudioSystem.getAudioInputStream(new File(SOUNDS, Config.sound)));
                     clip.start();
                 } catch (Exception ignored) { }
-            }).start();
+            });
         }
     }
 }
