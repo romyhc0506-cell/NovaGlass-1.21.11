@@ -40,11 +40,14 @@ public final class Fifteen {
                     world.addParticleClient(ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
         });
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("nova")
-                .then(literal("help").executes(c -> { say("/nova, /kfg 1-3, /kfg save 1-3, /nova note, timer, alarm, calc, snake, random"); return 1; }))
+                .then(literal("help").executes(c -> { say("/nova (toggle), /nova perf [on|off], /nova status, /nova note <text>, /nova timer <1-86400>, /nova alarm HH:mm, /nova calc <expr>, /nova snake, /nova random, /kfg <1-3>, /kfg save <1-3>"); return 1; }))
                 .then(literal("note").then(argument("text", StringArgumentType.greedyString()).executes(c -> { note = StringArgumentType.getString(c, "text"); return 1; })))
                 .then(literal("timer").then(argument("sec", StringArgumentType.word()).executes(c -> {
-                    try { timerEnd = System.currentTimeMillis() + Integer.parseInt(StringArgumentType.getString(c, "sec")) * 1000L; }
-                    catch (NumberFormatException e) { say("Пример: /nova timer 90"); }
+                    try {
+                        int seconds = Integer.parseInt(StringArgumentType.getString(c, "sec"));
+                        if (seconds < 1 || seconds > 86400) say("Таймер: укажи от 1 до 86400 секунд");
+                        else { timerEnd = System.currentTimeMillis() + seconds * 1000L; say("Таймер запущен: " + seconds + " с"); }
+                    } catch (NumberFormatException e) { say("Пример: /nova timer 90 (от 1 до 86400)"); }
                     return 1;
                 })))
                 .then(literal("alarm").then(argument("time", StringArgumentType.greedyString()).executes(c -> {
