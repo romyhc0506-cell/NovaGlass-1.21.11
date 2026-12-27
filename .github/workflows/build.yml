@@ -64,3 +64,14 @@ jobs:
             .github/workflows/build.yml
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload test reports for independent review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaGlass-test-reports-16.4.0
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+          if-no-files-found: warn
+          retention-days: 30
