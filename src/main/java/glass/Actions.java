@@ -41,6 +41,11 @@ public final class Actions {
         }
 
         var inv = p.getInventory();
+        if (mc.world == null || mc.interactionManager == null) {
+            if (inv.getSelectedSlot() == pearlActiveSlot) inv.setSelectedSlot(pearlReturnSlot);
+            clearPearlPending();
+            return;
+        }
         // Do not override a manual hotbar change made while the sequence was pending.
         if (inv.getSelectedSlot() != pearlActiveSlot) {
             clearPearlPending();
