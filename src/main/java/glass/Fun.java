@@ -78,12 +78,24 @@ public final class Fun {
             case "Наковальня" -> { if (p != null) p.playSound(SoundEvents.BLOCK_ANVIL_LAND, .4f, 1.6f); }
             case "Опыт" -> { if (p != null) p.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, .8f, 1f); }
             default -> SOUND_WORKER.execute(() -> {
+                Clip clip = null;
                 try {
-                    Clip clip = AudioSystem.getClip();
-                    clip.addLineListener(e -> { if (e.getType() == LineEvent.Type.STOP) clip.close(); });
-                    clip.open(AudioSystem.getAudioInputStream(new File(SOUNDS, Config.sound)));
-                    clip.start();
-                } catch (Exception ignored) { }
+                    File root = SOUNDS.getCanonicalFile();
+                    File file = new File(SOUNDS, Config.sound).getCanonicalFile();
+                    if (!file.toPath().startsWith(root.toPath()) || !file.isFile()
+                            || !file.getName().toLowerCase(Locale.ROOT).endsWith(".wav")) return;
+                    clip = AudioSystem.getClip();
+                    Clip active = clip;
+                    active.addLineListener(e -> {
+                        if (e.getType() == LineEvent.Type.STOP || e.getType() == LineEvent.Type.CLOSE) active.close();
+                    });
+                    try (var stream = AudioSystem.getAudioInputStream(file)) {
+                        active.open(stream);
+                    }
+                    active.start();
+                } catch (Exception ignored) {
+                    if (clip != null) clip.close();
+                }
             });
         }
     }
