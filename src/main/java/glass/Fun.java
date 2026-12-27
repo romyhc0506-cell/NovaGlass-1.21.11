@@ -87,7 +87,7 @@ public final class Fun {
                     clip = AudioSystem.getClip();
                     Clip active = clip;
                     active.addLineListener(e -> {
-                        if (e.getType() == LineEvent.Type.STOP || e.getType() == LineEvent.Type.CLOSE) active.close();
+                        if (e.getType() == LineEvent.Type.STOP) active.close();
                     });
                     try (var stream = AudioSystem.getAudioInputStream(file)) {
                         active.open(stream);
