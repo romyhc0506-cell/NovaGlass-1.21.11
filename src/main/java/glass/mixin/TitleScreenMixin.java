@@ -21,6 +21,9 @@ public abstract class TitleScreenMixin {
     private SplashTextRenderer splashText;
 
     @Shadow
+    public abstract java.util.List<? extends Element> children();
+
+    @Shadow
     @Final
     @Mutable
     private static Text COPYRIGHT;
