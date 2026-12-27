@@ -31,15 +31,15 @@ public final class More {
         footstepWingsActive = Config.on("Footsteps")
                 && "Крылья".equals(Plus.val("Footsteps", "style"))
                 && ground && step > .05;
-        if (Config.on("Sakura") && ticks % 3 == 0) mc.world.addParticleClient(ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
+        if (Config.on("Sakura") && ticks % 3 == 0) ParticleBudget.add(mc.world, ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
         if (Config.on("Fireflies") && mc.world.getTimeOfDay() % 24000 > 13000 && ticks % 4 == 0)
-            mc.world.addParticleClient(ParticleTypes.END_ROD, x + r.nextInt(17) - 8, y + r.nextInt(4), z + r.nextInt(17) - 8, 0, .005, 0);
+            ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x + r.nextInt(17) - 8, y + r.nextInt(4), z + r.nextInt(17) - 8, 0, .005, 0);
         if (Config.on("Footsteps") && ground && step > .05 && ticks % 4 == 0) {
             switch (Plus.val("Footsteps", "style")) {
                 case "Кольца" -> {
                     for (int i = 0; i < 12; i++) {
                         double a = i * Math.PI * 2.0 / 12.0;
-                        mc.world.addParticleClient(ParticleTypes.END_ROD,
+                        ParticleBudget.add(mc.world, ParticleTypes.END_ROD,
                                 x + Math.cos(a) * .38, y + .035, z + Math.sin(a) * .38,
                                 0, 0, 0);
                     }
@@ -49,15 +49,15 @@ public final class More {
                     if (length > .001) {
                         double bx = -dx / length * .22;
                         double bz = -dz / length * .22;
-                        mc.world.addParticleClient(ParticleTypes.CLOUD, x + bx, y + .035, z + bz, 0, 0, 0);
-                        mc.world.addParticleClient(ParticleTypes.CLOUD, x + bx * 2, y + .035, z + bz * 2, 0, 0, 0);
+                        ParticleBudget.add(mc.world, ParticleTypes.CLOUD, x + bx, y + .035, z + bz, 0, 0, 0);
+                        ParticleBudget.add(mc.world, ParticleTypes.CLOUD, x + bx * 2, y + .035, z + bz * 2, 0, 0, 0);
                     }
                 }
                 case "Крылья" -> { /* Drawn as 3D model by NovaWingsFeatureRenderer. */ }
-                default -> mc.world.addParticleClient(ParticleTypes.WHITE_ASH, x, y + .1, z, 0, 0, 0);
+                default -> ParticleBudget.add(mc.world, ParticleTypes.WHITE_ASH, x, y + .1, z, 0, 0, 0);
             }
         }
-        if (Config.on("ElytraTrail") && p.isGliding()) mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
+        if (Config.on("ElytraTrail") && p.isGliding()) ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
         if (ticks % 5 != 0) return;
         lines.clear();
         var pos = p.getBlockPos();
