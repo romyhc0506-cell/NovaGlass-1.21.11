@@ -1,20 +1,13 @@
 package glass;
 
 import net.minecraft.client.gui.DrawContext;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * Lightweight GUI panels.
- *
- * Minecraft 1.21.11 records every DrawContext.fill call as a GUI render command.
- * Drawing rounded corners in physical pixels created hundreds of commands for
- * the HUD every frame. These cached GUI-space scanlines keep the same rounded
- * style with only 2 * radius + 1 fills per panel.
+ * Low-overhead GUI panels for Minecraft 1.21.11.
+ * Each rounded panel is recorded as three GUI fill commands instead of
+ * eleven scanline commands, reducing HUD render-command overhead.
  */
 public final class Glass {
-    private static final Map<Integer, int[]> INSETS = new HashMap<>();
-
     private Glass() {}
 
     public static void round(DrawContext c, int x, int y, int w, int h, int radius, int color) {
@@ -26,28 +19,15 @@ public final class Glass {
             return;
         }
 
-        int[] insets = INSETS.computeIfAbsent(r, Glass::buildInsets);
-        for (int i = 0; i < r; i++) {
-            int inset = insets[i];
-            int left = x + inset;
-            int right = x + w - inset;
-
-            // Top and bottom scanlines are symmetric and use one draw each.
-            c.fill(left, y + i, right, y + i + 1, color);
-            c.fill(left, y + h - i - 1, right, y + h - i, color);
+        // Two-pixel inset caps retain a subtle rounded look with very few draws.
+        int cap = Math.min(r, 2);
+        if (h <= cap * 2) {
+            c.fill(x, y, x + w, y + h, color);
+            return;
         }
-
-        // The middle of the rounded rectangle is a single solid fill.
-        c.fill(x, y + r, x + w, y + h - r, color);
-    }
-
-    private static int[] buildInsets(int radius) {
-        int[] insets = new int[radius];
-        for (int row = 0; row < radius; row++) {
-            double d = radius - row - .5;
-            insets[row] = (int) Math.ceil(radius - Math.sqrt(radius * radius - d * d));
-        }
-        return insets;
+        c.fill(x + cap, y, x + w - cap, y + cap, color);
+        c.fill(x, y + cap, x + w, y + h - cap, color);
+        c.fill(x + cap, y + h - cap, x + w - cap, y + h, color);
     }
 
     public static void panel(DrawContext c, int x, int y, int w, int h) {
@@ -55,8 +35,7 @@ public final class Glass {
     }
 
     public static void panel(DrawContext c, int x, int y, int w, int h, int alpha) {
-        // Keep the drop shadow, but draw it with one command rather than a second
-        // rounded rectangle. The panel covers the inner part of this offset fill.
+        if (w <= 0 || h <= 0) return;
         if (Config.on("Shadow")) {
             c.fill(x - 1, y + 1, x + w + 1, y + h + 1, 0x30000000);
         }
