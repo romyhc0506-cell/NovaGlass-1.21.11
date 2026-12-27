@@ -45,6 +45,7 @@ public final class Plus {
         opt("Zoom", "fov,Приближение (FOV),30,40,50");
         opt("LowFire", "height,Опустить %,30,45,15");
         opt("HurtFlash", "power,Сила,14,22,7");
+        opt("CombatFeed", "rows,Строки,5,7,3");
         for (String s : ("Crosshair=Свой прицел вместо обычного|HitParticles=Искры из цели при ударе|JumpCircle=Круг частиц при прыжке|Trail=След за тобой (F5)|Halo=Нимб над головой (F5)|AlwaysDay=Всегда светлое небо|Rainbow=Цвет мода переливается|"
                 + "GlassButtons=Стеклянные кнопки в меню игры|MenuBlur=Размытие за меню мода|Snow=Снег в главном меню|GlassChat=Цветной фон чата|Watermark=Плашка с ником, FPS и пингом|FPS=Кадры в секунду|Ping=Задержка до сервера|Coordinates=Твои координаты|"
                 + "Direction=Куда ты смотришь|Speed=Скорость в блоках за секунду|Clock=Настоящее время|CPS=Клики в секунду|Keystrokes=Нажатые клавиши|ArmorHUD=Твоя броня сбоку|PotionHUD=Активные зелья|TargetHUD=Карточка цели под прицелом|GlassHotbar=Стеклянный хотбар|"
@@ -53,7 +54,7 @@ public final class Plus {
                 + "TargetRing=Кольцо вокруг того, кого ударил|LowShield=Щит опущен ниже|MyF3=Свой экран F3|FpsGraph=График FPS, CPU и TPS|Shadow=Тени под окнами|SwordTrail=Частицы по дуге при взмахе меча|ChinaHat=Конус над головой (F5)|"
                 + "Aura=Шарики летают вокруг тебя. Обычно видны только в F5|Hearts=Сердечки при ударе|LandWave=Волна при приземлении|LowHpSmoke=Дым при малом HP (F5)|Vignette=Тёмные края экрана|Cinema=Чёрные полосы как в кино|DeathPoint=Счётчик и место смерти|BreakRemind=Напомнит отдохнуть через час|"
                 + "BgLimit=15 FPS, когда окно свёрнуто|HideFar=Не рисует дальний мусор|ArrayList=Список включённого справа|Hitboxes=Рамки вокруг игроков и мобов|WarmFilter=Тёплый оттенок экрана|Sakura=Падающие лепестки|Fireflies=Огоньки ночью|CritStars=Звёзды при ударе|Footsteps=След при ходьбе: частицы, кольца, 3D-крылья или следы|ElytraTrail=След на элитрах|"
-                + "ArmorWarn=Предупредит о сломанной броне|LowHpWarn=Предупредит о малом HP").split("\\|")) {
+                + "ArmorWarn=Предупредит о сломанной броне|LowHpWarn=Предупредит о малом HP|CombatFeed=Лента последних попаданий, убийств и полученного урона").split("\\|")) {
             String[] a = s.split("=", 2);
             INFO.put(a[0], a[1]);
         }
