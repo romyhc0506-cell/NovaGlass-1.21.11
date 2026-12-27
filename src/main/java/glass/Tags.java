@@ -135,10 +135,13 @@ public final class Tags {
     private static void text(WorldRenderContext ctx, MatrixStack m, String s, float y, int color) {
         TextRenderer tr = MinecraftClient.getInstance().textRenderer;
         m.push();
-        m.translate(0, y, 0);
-        m.scale(.025f, -.025f, .025f);
-        ctx.commandQueue().submitText(m, -tr.getWidth(s) / 2f, 0, Text.literal(s).asOrderedText(), false,
-                TextRenderer.TextLayerType.NORMAL, LightmapTextureManager.MAX_LIGHT_COORDINATE, color, 0x70000000, 0);
-        m.pop();
+        try {
+            m.translate(0, y, 0);
+            m.scale(.025f, -.025f, .025f);
+            ctx.commandQueue().submitText(m, -tr.getWidth(s) / 2f, 0, Text.literal(s).asOrderedText(), false,
+                    TextRenderer.TextLayerType.NORMAL, LightmapTextureManager.MAX_LIGHT_COORDINATE, color, 0x70000000, 0);
+        } finally {
+            m.pop();
+        }
     }
 }
