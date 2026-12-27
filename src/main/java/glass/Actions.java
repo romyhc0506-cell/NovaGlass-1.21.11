@@ -19,7 +19,8 @@ public final class Actions {
     static void totem(MinecraftClient mc) {
         if (wait > 0) { wait--; return; }
         var p = mc.player;
-        if (!Config.on("AutoTotem") || mc.currentScreen != null || p.isSpectator()
+        if (p == null || mc.world == null || mc.interactionManager == null
+                || !Config.on("AutoTotem") || mc.currentScreen != null || p.isSpectator()
                 || p.currentScreenHandler != p.playerScreenHandler || p.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) return;
         for (int i = 0; i < 36; i++)
             if (p.getInventory().getMainStacks().get(i).isOf(Items.TOTEM_OF_UNDYING)) {
