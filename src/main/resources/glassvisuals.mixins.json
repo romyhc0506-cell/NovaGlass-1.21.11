@@ -22,7 +22,8 @@
     "NumericIds",
     "TintIds",
     "TotemPopMixin",
-    "TitleScreenMixin"
+    "TitleScreenMixin",
+    "LanguageManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

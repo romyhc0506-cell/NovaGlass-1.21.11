@@ -45,7 +45,7 @@ public abstract class TitleScreenMixin {
             if (!(element instanceof ButtonWidget button)) continue;
 
             String label = button.getMessage().getString().toLowerCase(java.util.Locale.ROOT);
-            if (label.contains("quit") || label.contains("выйти")) {
+            if (label.contains("quit") || label.contains("выйти") || label.contains("ливнуть")) {
                 button.setMessage(Text.literal("Хочешь ливнуть?").formatted(Formatting.RED));
             }
         }
