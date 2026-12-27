@@ -26,6 +26,7 @@ public class GlassVisuals implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Config.load();
+        SmartConfigs.init();
         Extras.init();
         Fun.init();
         var category = KeyBinding.Category.create(Identifier.of("glassvisuals", "main"));
@@ -126,6 +127,7 @@ public class GlassVisuals implements ClientModInitializer {
             return;
         }
         if (mc.player == null || mc.world == null) return;
+        CombatFeed.tick(mc);
 
         if (Config.on("ToggleSprint") && mc.currentScreen == null) { mc.options.sprintKey.setPressed(true); sprinting = true; }
         else if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
