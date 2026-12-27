@@ -44,7 +44,8 @@ public class Menu extends Screen {
         if (query.isEmpty()) return TABS[tab];
         String q = query.toLowerCase();
         return Arrays.stream(TABS).flatMap(Arrays::stream)
-                .filter(m -> String.join(" ", NAMES.get(m)).toLowerCase().contains(q)).limit(16).toArray(String[]::new);
+                .filter(m -> String.join(" ", NAMES.getOrDefault(m, new String[]{m, m, m})).toLowerCase().contains(q))
+                .limit(16).toArray(String[]::new);
     }
 
     @Override public boolean charTyped(CharInput input) {
@@ -174,8 +175,11 @@ public class Menu extends Screen {
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
             Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
-            c.drawItem(STACKS.computeIfAbsent(ICONS.get(mods[i]), net.minecraft.item.ItemStack::new), bx + 4, by + 3);
-            c.drawText(textRenderer, textRenderer.trimToWidth(NAMES.get(mods[i])[Config.lang], 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
+            net.minecraft.item.Item icon = ICONS.getOrDefault(mods[i], net.minecraft.item.Items.PAPER);
+            c.drawItem(STACKS.computeIfAbsent(icon, net.minecraft.item.ItemStack::new), bx + 4, by + 3);
+            String[] labels = NAMES.getOrDefault(mods[i], new String[]{mods[i], mods[i], mods[i]});
+            String label = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
+            c.drawText(textRenderer, textRenderer.trimToWidth(label, 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
             float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
             k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
             knobs.put(mods[i], k);
@@ -241,7 +245,9 @@ public class Menu extends Screen {
         for (int i = 0; i < mods.length; i++) {
             int bx = x + 100 + (i % 2) * 138, by = y + 14 + (i / 2) * 27;
             if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
-            String m = mods[i], name = NAMES.get(m)[Config.lang];
+            String m = mods[i];
+            String[] labels = NAMES.getOrDefault(m, new String[]{m, m, m});
+            String name = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
             if (b == 1) {
                 client.setScreen(new Plus.Settings(this, m, name));
             } else {
