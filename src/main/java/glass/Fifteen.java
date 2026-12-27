@@ -82,7 +82,7 @@ public final class Fifteen {
         } catch (NumberFormatException e) { return "Не понял числа"; }
     }
 
-    static void reset() { hit = null; deathPos = null; level = -1; dead = false; damageAt = 0; }
+    static void reset() { hit = null; deathPos = null; level = -1; dead = false; damageAt = 0; CombatFeed.reset(); }
 
     static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
 
@@ -109,7 +109,10 @@ public final class Fifteen {
         if (hit != null && hit.getHealth() < hitHp) {
             damage = hitHp - hit.getHealth();
             damageAt = System.currentTimeMillis();
+            boolean killed = hit.getHealth() <= 0.0f;
+            CombatFeed.recordHit(hit.getName().getString(), damage, killed);
             hitHp = hit.getHealth();
+            if (killed) hit = null;
         }
         double rx = x + r.nextInt(17) - 8, rz = z + r.nextInt(17) - 8;
         boolean night = mc.world.getTimeOfDay() % 24000 > 13000;
