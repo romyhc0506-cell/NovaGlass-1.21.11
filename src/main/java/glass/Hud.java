@@ -274,7 +274,10 @@ public final class Hud {
     static int plate(DrawContext c, MinecraftClient mc, String id, String s, int x, int y) {
         int[] p = Config.POS.getOrDefault(id, new int[]{x, y});
         float k = Config.SCALE.getOrDefault(id, 1f);
-        int bw = (int) ((mc.textRenderer.getWidth(s) + 10) * k), bh = (int) (13 * k);
+        if (!Float.isFinite(k)) k = 1f;
+        k = Math.max(.5f, Math.min(2f, k));
+        int bw = Math.max(1, Math.round((mc.textRenderer.getWidth(s) + 10) * k));
+        int bh = Math.max(1, Math.round(13 * k));
         int px = Config.clampX(p[0], bw, c.getScaledWindowWidth()), py = Config.clampX(p[1], bh, c.getScaledWindowHeight());
         SIZE.put(id, new int[]{px, py, bw, bh});
         c.getMatrices().pushMatrix();
