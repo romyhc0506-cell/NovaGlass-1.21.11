@@ -95,7 +95,9 @@ public final class Config {
             for (String k : p.stringPropertyNames()) if (k.startsWith("opt.")) OPT.put(k.substring(4), num(p, k, 0));
             for (int i = 0; i < 5; i++) {
                 cmds[i] = p.getProperty("cmd" + i, cmds[i]);
-                keys[i] = num(p, "key" + i, 0);
+                if (cmds[i] == null) cmds[i] = "";
+                if (cmds[i].length() > 100) cmds[i] = cmds[i].substring(0, 100);
+                keys[i] = Math.max(0, Math.min(348, num(p, "key" + i, 0)));
             }
             for (String k : p.stringPropertyNames()) if (k.startsWith("pos.")) {
                 String[] a = p.getProperty(k).split(",");
