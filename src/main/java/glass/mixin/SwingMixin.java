@@ -20,6 +20,16 @@ public class SwingMixin {
         if (hand == Hand.MAIN_HAND && item.isEmpty() && Config.on("HideHand")) { ci.cancel(); return; }
         m.push();
         if (glass.Config.off) return;
+        // The drag editor only affects ordinary held items; combat-item poses stay unchanged.
+        if (HeldItemEditorScreen.isEditable(item)) {
+            int poseIndex = hand == Hand.MAIN_HAND ? 0 : 1;
+            float[] position = Config.HELD_ITEM_POS[poseIndex];
+            m.translate(position[0], position[1], position[2]);
+            float customScale = Config.HELD_ITEM_SCALE[poseIndex];
+            if (!Float.isFinite(customScale)) customScale = 1.0f;
+            customScale = Math.max(0.65f, Math.min(1.4f, customScale));
+            m.scale(customScale, customScale, customScale);
+        }
         if (Config.on("LowShield") && item.getItem() instanceof net.minecraft.item.ShieldItem) m.translate(0, -.2f, 0);
         float k = new float[]{1, .8f, 1.2f}[Config.size];
         if (!item.isEmpty() && k != 1) {
