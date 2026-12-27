@@ -86,7 +86,7 @@ jobs:
       - name: Upload installable mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NovaGlass-v16.1-Minecraft-1.21.11
+          name: NovaGlass-v16.2-Minecraft-1.21.11
           path: |
             build/libs/*.jar
             !build/libs/*-dev.jar
