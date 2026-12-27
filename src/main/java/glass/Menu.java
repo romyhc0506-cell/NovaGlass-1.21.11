@@ -14,7 +14,7 @@ public class Menu extends Screen {
         {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "GlassButtons", "MenuBlur", "Snow", "GlassChat"},
         {"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList"},
         {"Zoom", "ToggleSprint", "LowMemory"},
-        {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"}, {}, {}, {}, {}};
+        {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"}, {}, {}, {}, {}};
     private static final Map<String, String[]> NAMES = new HashMap<>();
     static {
         for (String s : ("Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
@@ -28,7 +28,7 @@ public class Menu extends Screen {
         }
     }
     static {
-        for (String s : "AutoTotem:TOT;AutoPearl:PER;NameTags:Таблички;HurtFlash:Вспышка урона;LowFire:Низкий огонь;TargetRing:Кольцо цели;LowShield:Низкий щит;MyF3:Свой F3;FpsGraph:График FPS;Shadow:Тени окон;SwordTrail:След меча;ChinaHat:Шляпа;Aura:Аура;Hearts:Сердечки;LandWave:Волна;LowHpSmoke:Дым при HP;Vignette:Виньетка;Cinema:Кинополосы;DeathPoint:Точка смерти;BreakRemind:Перерыв;BgLimit:FPS в фоне;HideFar:Скрыть дальнее;ArrayList:Список функций;Biome:Биом;Light:Свет;Chunk:Чанк;DayCount:День;WorldTime:Время мира;ArmorPoints:Защита;Food:Сытость;Level:Уровень;Arrows:Стрелы;Gapples:Гэпплы;Pearls:Перки;FreeSlots:Слоты;HeldDur:Прочность руки;Server:Сервер;Air:Воздух;Stopwatch:Секундомер;Distance:Пройдено;Jumps:Прыжки;InHand:Кол-во в руке;WarmFilter:Тёплый фильтр;Sakura:Сакура;Fireflies:Светлячки;CritStars:Звёзды удара;Footsteps:Следы;ElytraTrail:След элитр;ArmorWarn:Треск брони;LowHpWarn:Мало HP".split(";")) {
+        for (String s : "AutoTotem:TOT;AutoPearl:PER;NameTags:Таблички;HurtFlash:Вспышка урона;LowFire:Низкий огонь;TargetRing:Кольцо цели;LowShield:Низкий щит;MyF3:Свой F3;FpsGraph:График FPS;Shadow:Тени окон;SwordTrail:След меча;ChinaHat:Шляпа;Aura:Аура;Hearts:Сердечки;LandWave:Волна;LowHpSmoke:Дым при HP;Vignette:Виньетка;Cinema:Кинополосы;DeathPoint:Точка смерти;BreakRemind:Перерыв;BgLimit:FPS в фоне;HideFar:Скрыть дальнее;ArrayList:Список функций;Biome:Биом;Light:Свет;Chunk:Чанк;DayCount:День;WorldTime:Время мира;ArmorPoints:Защита;Food:Сытость;Level:Уровень;Arrows:Стрелы;Gapples:Гэпплы;Pearls:Перки;FreeSlots:Слоты;HeldDur:Прочность руки;Server:Сервер;Air:Воздух;Stopwatch:Секундомер;Distance:Пройдено;Jumps:Прыжки;InHand:Кол-во в руке;WarmFilter:Тёплый фильтр;Sakura:Сакура;Fireflies:Светлячки;CritStars:Звёзды удара;Footsteps:Следы;ElytraTrail:След элитр;ArmorWarn:Треск брони;LowHpWarn:Мало HP;CombatFeed:Лента боя:clock".split(";")) {
             String[] p = s.split(":");
             NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
         }
@@ -126,11 +126,13 @@ public class Menu extends Screen {
                 "Предмет: " + new String[]{"обычный", "мелкий", "крупный"}[Config.size],
                 "Щит: " + (Config.on("LowShield") ? "низкий" : "обычный"), "Огонь: " + (Config.on("LowFire") ? "низкий" : "обычный")};
         if (tab == TABS.length - 1) {
-            String[] out = new String[6];
+            String[] out = new String[10];
             for (int n = 1; n <= 3; n++) {
                 out[n * 2 - 2] = "Сохранить в слот " + n;
                 out[n * 2 - 1] = java.nio.file.Files.exists(Config.slot(n)) ? "Загрузить слот " + n : "Слот " + n + " пустой";
+                out[5 + n] = SmartConfigs.bindingLabel(n, client);
             }
+            out[9] = "Smart Configs: " + (SmartConfigs.enabled() ? "ВКЛ" : "ВЫКЛ");
             return out;
         }
         return tab != 2 ? new String[0] : new String[]{Config.t("Переместить", "Move"), Config.t("Бинды", "Binds"), Config.t("Лёгкая графика", "Light graphics"), Config.t("Тема: ", "Theme: ") + Config.t(new String[]{"фиолет", "лёд", "роза", "мята", "янтарь", "моно"}[Config.color], new String[]{"violet", "ice", "rose", "mint", "amber", "mono"}[Config.color]),
@@ -272,10 +274,16 @@ public class Menu extends Screen {
                 return true;
             }
             if (tab == TABS.length - 1) {
-                int slot = i / 2 + 1;
-                if (i % 2 == 0) { Config.save(Config.slot(slot)); Hud.toast("Сохранено в слот " + slot); }
-                else if (java.nio.file.Files.exists(Config.slot(slot))) { Config.load(Config.slot(slot)); Hud.toast("Загружен слот " + slot); }
-                else Hud.toast("Слот " + slot + " пустой, сначала сохрани");
+                if (i < 6) {
+                    int slot = i / 2 + 1;
+                    if (i % 2 == 0) { Config.save(Config.slot(slot)); Hud.toast("Сохранено в слот " + slot); }
+                    else if (java.nio.file.Files.exists(Config.slot(slot))) { Config.load(Config.slot(slot)); Hud.toast("Загружен слот " + slot); }
+                    else Hud.toast("Слот " + slot + " пустой, сначала сохрани");
+                } else if (i >= 6 && i <= 8) {
+                    SmartConfigs.bindCurrentServer(i - 5, client);
+                } else if (i == 9) {
+                    SmartConfigs.toggle();
+                }
                 return true;
             }
             if (i == 0) client.setScreen(new Extras.Move());
