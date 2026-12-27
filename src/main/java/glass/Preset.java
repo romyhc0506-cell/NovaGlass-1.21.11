@@ -23,8 +23,8 @@ public final class Preset {
     /** Applies a small graphics-only preset while preserving controls and mouse feel. */
     public static void apply(MinecraftClient mc) {
         GameOptions o = mc.options;
-        o.getViewDistance().setValue(Math.max(20, o.getViewDistance().getValue()));
-        o.getSimulationDistance().setValue(Math.max(10, o.getSimulationDistance().getValue()));
+        o.getViewDistance().setValue(Math.min(20, o.getViewDistance().getValue()));
+        o.getSimulationDistance().setValue(Math.min(10, o.getSimulationDistance().getValue()));
         o.getBiomeBlendRadius().setValue(0);
         o.getAo().setValue(false);
         o.getEntityShadows().setValue(false);
