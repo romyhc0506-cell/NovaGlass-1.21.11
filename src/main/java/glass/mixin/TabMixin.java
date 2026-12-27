@@ -29,6 +29,7 @@ public class TabMixin {
         long now = System.currentTimeMillis();
         if (now - last > 100) open = 0; else open = Math.min(1, open + (now - last) / 180f);
         last = now;
+        if (mc.player.networkHandler == null) return;
         Collection<PlayerListEntry> currentEntries = mc.player.networkHandler.getListedPlayerListEntries();
         if (now - cachedEntriesAt >= 250 || cachedEntryCount != currentEntries.size()) {
             List<PlayerListEntry> refreshed = new ArrayList<>(currentEntries);
