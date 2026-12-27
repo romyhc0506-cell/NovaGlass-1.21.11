@@ -10,6 +10,15 @@ public final class Config {
     public static int color = 0, alpha = 110;
     public static int totem = 1, blade = 0;
     public static boolean applied = false, off = false;
+    // Enabled by default for a lighter out-of-the-box HUD. Can be toggled in-menu or with /nova perf.
+    public static boolean performanceMode = true;
+    private static final Set<String> PERFORMANCE_DISABLED = Set.of(
+            "Shadow", "TargetHUD", "NameTags", "TabList", "HitParticles", "JumpCircle", "Halo", "TargetRing",
+            "MyF3", "FpsGraph", "SwordTrail", "ChinaHat", "Aura", "LandWave", "LowHpSmoke", "Nearby",
+            "Snow", "MenuBlur", "GlassButtons", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx",
+            "BreakSparks", "ShootingStars", "CaveDust", "Bubbles", "Leaves", "Wings", "Tail", "Ears", "Companion",
+            "Sakura", "Fireflies", "Footsteps", "ElytraTrail", "Hitboxes", "Entities", "Hostiles",
+            "HurtFlash", "Vignette", "Cinema", "WarmFilter", "CineFilter");
     public static final Map<String, Integer> OPT = new HashMap<>();
     public static int sword = 0, size = 0, swordColor = 0, sky = 0, dust = 0, time = 0;
     public static String hex = "FFFFFF";
@@ -50,7 +59,11 @@ public final class Config {
 
     public static int clampX(int v, int size, int max) { return Math.max(0, Math.min(v, max - size)); }
 
-    public static boolean on(String name) { return !off && MODS.getOrDefault(name, false); }
+    public static boolean configured(String name) { return MODS.getOrDefault(name, false); }
+
+    public static boolean on(String name) {
+        return !off && configured(name) && (!performanceMode || !PERFORMANCE_DISABLED.contains(name));
+    }
 
     public static int accent() {
         if (on("Rainbow")) return 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .6f, 1f);
@@ -97,6 +110,7 @@ public final class Config {
                 catch (NumberFormatException ignored) { }
             }
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
+            performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
         } catch (IOException | IllegalArgumentException ignored) { }
     }
 
@@ -129,6 +143,7 @@ public final class Config {
         SCALE.forEach((k, v) -> p.setProperty("size." + k, "" + v));
         p.setProperty("color", "" + color);
         p.setProperty("applied2", "" + applied);
+        p.setProperty("performanceMode", "" + performanceMode);
         p.setProperty("alpha", "" + alpha);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         try {
