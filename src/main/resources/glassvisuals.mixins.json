@@ -6,6 +6,7 @@
     "ScreenPos",
     "ScreenAccessor",
     "CameraAccessor",
+    "FreecamPlayerMixin",
     "ButtonMixin",
     "HotbarMixin",
     "TabMixin",

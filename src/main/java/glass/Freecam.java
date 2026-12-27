@@ -17,6 +17,8 @@ public final class Freecam {
         WorldRenderEvents.BEFORE_ENTITIES.register(context -> apply(MinecraftClient.getInstance()));
     }
 
+    public static boolean active() { return active; }
+
     public static void toggle(MinecraftClient mc) {
         if (mc.player == null || mc.world == null) return;
         if (active) { stop(mc); return; }
