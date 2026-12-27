@@ -49,3 +49,18 @@ jobs:
             !build/libs/*-sources.jar
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload source bundle for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaGlass-source-review-16.4.0
+          path: |
+            src/
+            build.gradle
+            gradle.properties
+            settings.gradle
+            README.md
+            PERFORMANCE-RU.md
+            .github/workflows/build.yml
+          if-no-files-found: error
+          retention-days: 30
