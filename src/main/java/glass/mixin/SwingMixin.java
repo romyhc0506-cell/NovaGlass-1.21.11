@@ -1,5 +1,6 @@
 package glass.mixin;
 import glass.Config;
+import glass.HeldItemEditorScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
