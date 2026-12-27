@@ -1,48 +1,65 @@
 package glass;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import java.util.HashMap;
+import java.util.Map;
 
+/**
+ * Lightweight GUI panels.
+ *
+ * Minecraft 1.21.11 records every DrawContext.fill call as a GUI render command.
+ * Drawing rounded corners in physical pixels created hundreds of commands for
+ * the HUD every frame. These cached GUI-space scanlines keep the same rounded
+ * style with only 2 * radius + 1 fills per panel.
+ */
 public final class Glass {
-    /** Drawn in real screen pixels (not GUI pixels), so corners stay smooth at any GUI scale. */
-    @SuppressWarnings("deprecation")
-    public static void round(DrawContext c, int gx, int gy, int gw, int gh, int radius, int color) {
-        float k = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
-        int x = Math.round(gx * k), y = Math.round(gy * k), w = Math.round(gw * k), h = Math.round(gh * k);
-        int r = Math.min(Math.round(radius * k), Math.min(w, h) / 2);
-        c.getMatrices().pushMatrix();
-        c.getMatrices().scale(1 / k, 1 / k);
-                // rows with the same inset are merged into one rectangle
-            for (int i = 0; i < r; ) {
-                int in = inset(r, i), end = i + 1;
-                while (end < r && inset(r, end) == in) end++;
-                c.fill(x + in, y + i, x + w - in, y + end, color);
-                c.fill(x + in, y + h - end, x + w - in, y + h - i, color);
-                for (; i < end; i++) {
-                    double d = r - i - .5, edge = r - Math.sqrt(r * r - d * d);
-                    int soft = ((int) ((color >>> 24) * (in - edge)) << 24) | (color & 0xFFFFFF);
-                    if (in > 0 && (soft >>> 24) > 3) {
-                        int top = y + i, bottom = y + h - i - 1;
-                        c.fill(x + in - 1, top, x + in, top + 1, soft);
-                        c.fill(x + w - in, top, x + w - in + 1, top + 1, soft);
-                        c.fill(x + in - 1, bottom, x + in, bottom + 1, soft);
-                        c.fill(x + w - in, bottom, x + w - in + 1, bottom + 1, soft);
-                    }
-                }
-            }
-            c.fill(x, y + r, x + w, y + h - r, color);
-        c.getMatrices().popMatrix();
+    private static final Map<Integer, int[]> INSETS = new HashMap<>();
+
+    private Glass() {}
+
+    public static void round(DrawContext c, int x, int y, int w, int h, int radius, int color) {
+        if (w <= 0 || h <= 0) return;
+
+        int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
+        if (r == 0) {
+            c.fill(x, y, x + w, y + h, color);
+            return;
+        }
+
+        int[] insets = INSETS.computeIfAbsent(r, Glass::buildInsets);
+        for (int i = 0; i < r; i++) {
+            int inset = insets[i];
+            int left = x + inset;
+            int right = x + w - inset;
+
+            // Top and bottom scanlines are symmetric and use one draw each.
+            c.fill(left, y + i, right, y + i + 1, color);
+            c.fill(left, y + h - i - 1, right, y + h - i, color);
+        }
+
+        // The middle of the rounded rectangle is a single solid fill.
+        c.fill(x, y + r, x + w, y + h - r, color);
     }
 
-    private static int inset(int r, int row) {
-        double d = r - row - .5;
-        return (int) Math.ceil(r - Math.sqrt(r * r - d * d));
+    private static int[] buildInsets(int radius) {
+        int[] insets = new int[radius];
+        for (int row = 0; row < radius; row++) {
+            double d = radius - row - .5;
+            insets[row] = (int) Math.ceil(radius - Math.sqrt(radius * radius - d * d));
+        }
+        return insets;
     }
 
-    public static void panel(DrawContext c, int x, int y, int w, int h) { panel(c, x, y, w, h, Config.alpha + 100); }
+    public static void panel(DrawContext c, int x, int y, int w, int h) {
+        panel(c, x, y, w, h, Config.alpha + 100);
+    }
 
-    public static void panel(DrawContext c, int x, int y, int w, int h, int a) {
-        if (Config.on("Shadow")) round(c, x - 1, y + 1, w + 2, h + 2, 7, 0x38000000);
-        round(c, x, y, w, h, 5, (Math.min(a, 245) << 24) | Config.bg());
+    public static void panel(DrawContext c, int x, int y, int w, int h, int alpha) {
+        // Keep the drop shadow, but draw it with one command rather than a second
+        // rounded rectangle. The panel covers the inner part of this offset fill.
+        if (Config.on("Shadow")) {
+            c.fill(x - 1, y + 1, x + w + 1, y + h + 1, 0x30000000);
+        }
+        round(c, x, y, w, h, 5, (Math.min(alpha, 245) << 24) | Config.bg());
     }
 }
