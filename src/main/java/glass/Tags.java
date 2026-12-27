@@ -92,36 +92,43 @@ public final class Tags {
             lastThirdPerson = thirdPerson;
         }
         for (AbstractClientPlayerEntity p : VISIBLE_PLAYERS) {
-            if (p.isRemoved() || p.isInvisible()) continue;
+            if (p.isRemoved() || p.isInvisible() || p.getEntityWorld() != mc.world) continue;
             var pos = p.getLerpedPos(td);
             if (pos.distanceTo(cam) > 48) continue;
 
             MatrixStack m = ctx.matrices();
             m.push();
-            m.translate(pos.x - cam.x, pos.y - cam.y + p.getHeight() + .55, pos.z - cam.z);
-            m.multiply(camera.getRotation());
+            try {
+                m.translate(pos.x - cam.x, pos.y - cam.y + p.getHeight() + .55, pos.z - cam.z);
+                m.multiply(camera.getRotation());
 
-            float hp = p.getHealth() + p.getAbsorptionAmount();
-            String name = p.getName().getString() + "  " + Math.round(hp) + " \u2764";
-            int bars = Math.max(0, Math.min(20, Math.round(20 * p.getHealth() / p.getMaxHealth())));
-            text(ctx, m, name, 0.16f, -1);
-            text(ctx, m, "|".repeat(bars), -0.09f, bars > 12 ? 0xFF55FF77 : bars > 6 ? 0xFFFFD040 : 0xFFFF5050);
-            ItemStack main = p.getMainHandStack(), off = p.getOffHandStack();
-            if (!main.isEmpty()) text(ctx, m, main.getName().getString(), -0.34f - p.getHeight(), Config.accent());
-            if (!off.isEmpty()) text(ctx, m, off.getName().getString(), -0.62f - p.getHeight(), 0xFFFFD040);
+                float hp = p.getHealth() + p.getAbsorptionAmount();
+                String name = p.getName().getString() + "  " + Math.round(hp) + " \u2764";
+                int bars = Math.max(0, Math.min(20, Math.round(20 * p.getHealth() / p.getMaxHealth())));
+                text(ctx, m, name, 0.16f, -1);
+                text(ctx, m, "|".repeat(bars), -0.09f, bars > 12 ? 0xFF55FF77 : bars > 6 ? 0xFFFFD040 : 0xFFFF5050);
+                ItemStack main = p.getMainHandStack(), off = p.getOffHandStack();
+                if (!main.isEmpty()) text(ctx, m, main.getName().getString(), -0.34f - p.getHeight(), Config.accent());
+                if (!off.isEmpty()) text(ctx, m, off.getName().getString(), -0.62f - p.getHeight(), 0xFFFFD040);
 
-            int i = 0;
-            for (EquipmentSlot s : ARMOR_SLOTS) {
-                m.push();
-                m.translate((i++ - 1.5) * .32, .45, 0);
-                m.scale(.3f, .3f, .01f);
-                if (p.getEquippedStack(s).isEmpty()) { m.pop(); continue; }
-                ItemRenderState state = new ItemRenderState();
-                mc.getItemModelManager().clearAndUpdate(state, p.getEquippedStack(s), ItemDisplayContext.GUI, mc.world, null, 0);
-                state.render(m, ctx.commandQueue(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 0);
+                int armorIndex = 0;
+                for (EquipmentSlot slot : ARMOR_SLOTS) {
+                    m.push();
+                    try {
+                        m.translate((armorIndex++ - 1.5) * .32, .45, 0);
+                        m.scale(.3f, .3f, .01f);
+                        ItemStack armor = p.getEquippedStack(slot);
+                        if (armor.isEmpty()) continue;
+                        ItemRenderState state = new ItemRenderState();
+                        mc.getItemModelManager().clearAndUpdate(state, armor, ItemDisplayContext.GUI, mc.world, null, 0);
+                        state.render(m, ctx.commandQueue(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 0);
+                    } finally {
+                        m.pop();
+                    }
+                }
+            } finally {
                 m.pop();
             }
-            m.pop();
         }
     }
 
