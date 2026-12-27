@@ -94,6 +94,7 @@ public final class Hud {
         News.draw(c, mc, w, h);
         Fifteen.draw(c, mc, w, h);
         info(c, mc, h);
+        CombatFeed.draw(c, mc, w, h);
         drawToast(c, mc, w, h);
         if (Config.on("Keystrokes")) {
             var o = mc.options;
