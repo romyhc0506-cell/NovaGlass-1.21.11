@@ -60,6 +60,35 @@ public final class Plus {
         }
     }
 
+
+    static {
+        INFO.put("Aurora", "Волнистые переливы северного сияния над игроком");
+        INFO.put("Constellations", "Созвездия из светящихся точек в ночном небе");
+        INFO.put("MeteorShower", "Редкие метеоры с коротким светящимся хвостом");
+        INFO.put("Starfield", "Дополнительные звёздные частицы над открытым небом");
+        INFO.put("MoonHalo", "Кольцевой ореол высоко над игроком ночью");
+        INFO.put("Nebula", "Портальные облака в небе");
+        INFO.put("SkySparks", "Мелкие электрические искры в небе");
+        INFO.put("SkyComet", "Длинная светящаяся комета через небо");
+        INFO.put("Eclipse", "Светящиеся точки в кольце затмения");
+        INFO.put("FireflyOrbit", "Светлячки кружат вокруг игрока ночью");
+        INFO.put("FrostMist", "Лёгкая морозная дымка вокруг игрока");
+        INFO.put("CaveMotes", "Светящиеся пылинки в пещерах");
+        INFO.put("WaterSparkles", "Мерцающие пузырьки и блики под водой");
+        INFO.put("EmberField", "Искры и угольки в Нижнем мире");
+        INFO.put("CherryVortex", "Спираль падающих лепестков вокруг игрока");
+        INFO.put("LeafDrift", "Редкие листья дрейфуют в воздухе");
+        INFO.put("RainGlow", "Светящиеся частицы во время дождя");
+        INFO.put("RuneOrbit", "Светящиеся руны вращаются вокруг игрока");
+        INFO.put("SpiritOrbit", "Духовные огоньки движутся по орбите");
+        INFO.put("PulseAura", "Пульсирующее кольцо энергии вокруг игрока");
+        INFO.put("SprintBurst", "Световые всплески позади при быстром беге");
+        INFO.put("JumpBurst", "Кольцо частиц при отрыве от земли");
+        INFO.put("LandingBurst", "Объёмная вспышка при приземлении");
+        INFO.put("FootstepGlow", "Небольшие световые частицы под ногами");
+        INFO.put("TotemSoul", "Череп с зелёной энергией при срабатывании выбранного тотема");
+    }
+
     static String info(String module) { return INFO.getOrDefault(module, ""); }
 
     static {

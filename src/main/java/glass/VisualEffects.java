@@ -2,7 +2,7 @@ package glass;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderPipelines;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Identifier;
@@ -45,7 +45,7 @@ public final class VisualEffects {
     }
 
     /** Called by the entity-status mixin for the local player's vanilla totem-pop event. */
-    static void totemPop() {
+    public static void totemPop() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null || !Config.on("TotemSoul") || Config.totem != 4) return;
         totemWorld = mc.world;

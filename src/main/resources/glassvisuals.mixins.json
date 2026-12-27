@@ -20,7 +20,8 @@
     "SpeedMixin",
     "LimitMixin",
     "NumericIds",
-    "TintIds"
+    "TintIds",
+    "TotemPopMixin"
   ],
   "injectors": {
     "defaultRequire": 1

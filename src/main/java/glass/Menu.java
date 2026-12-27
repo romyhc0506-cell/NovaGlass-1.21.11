@@ -14,7 +14,11 @@ public class Menu extends Screen {
         {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "Fullbright", "GlassButtons", "MenuBlur", "Snow", "GlassChat"},
         {"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList"},
         {"Zoom", "ToggleSprint", "LowMemory"},
-        {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"}, {}, {}, {}, {}};
+        {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"},
+        {"Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse"},
+        {"FireflyOrbit", "FrostMist", "CaveMotes", "WaterSparkles", "EmberField", "CherryVortex", "LeafDrift", "RainGlow"},
+        {"RuneOrbit", "SpiritOrbit", "PulseAura", "SprintBurst", "JumpBurst", "LandingBurst", "FootstepGlow", "TotemSoul"},
+        {}, {}, {}, {}};
     private static final Map<String, String[]> NAMES = new HashMap<>();
     static {
         for (String s : ("Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
@@ -33,7 +37,11 @@ public class Menu extends Screen {
             NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
         }
     }
-    private static final String[][] TAB_NAMES = {{"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Модели", "Стиль", "Анимации", "КФГ"}, {"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Модели", "Стиль", "Анимации", "КФГ"}, {"Visuals", "HUD", "Controls", "Info", "Combat", "Screen", "Misc", "Alerts", "World", "Player", "Effects+", "Looks", "Models", "Style", "Swing", "Config"}};
+    private static final String[][] TAB_NAMES = {
+        {"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Небо", "Окружение", "Анимации+", "Модели", "Стиль", "Анимации", "КФГ"},
+        {"Визуалы", "HUD", "Управление", "Инфо", "Бой", "Экран", "Разное", "Тревоги", "Мир", "Игрок", "Эффекты+", "Образ", "Небо", "Окружение", "Анимации+", "Модели", "Стиль", "Анимации", "КФГ"},
+        {"Visuals", "HUD", "Controls", "Info", "Combat", "Screen", "Misc", "Alerts", "World", "Player", "Effects+", "Looks", "Sky", "Environment", "Animations+", "Models", "Style", "Animations", "Config"}
+    };
     private static int tab;
     private final Map<String, Float> knobs = new HashMap<>();
     private float anim, sel = tab, cards;
@@ -97,9 +105,9 @@ public class Menu extends Screen {
     }
 
     private static final String[] ROWS = {"Тотем бессмертия", "Алмазный и незеритовый меч"};
-    private static final String[][] SKINS = {{"Обычный", "Мандарин", "Старый", "Тёмный"}, {"Обычный", "Неон", "Радуга", "Свой"}};
+    private static final String[][] SKINS = {{"Обычный", "Мандарин", "Старый", "Тёмный", "Череп"}, {"Обычный", "Неон", "Радуга", "Свой"}};
     private static final net.minecraft.util.Identifier[][] PICS = {
-        {pic("minecraft", "totem_of_undying"), pic("glassvisuals", "totem_orange"), pic("glassvisuals", "totem_old"), pic("glassvisuals", "totem_dark")},
+        {pic("minecraft", "totem_of_undying"), pic("glassvisuals", "totem_orange"), pic("glassvisuals", "totem_old"), pic("glassvisuals", "totem_dark"), pic("glassvisuals", "totem_soul")},
         {pic("minecraft", "diamond_sword"), pic("glassvisuals", "sword_neon"), pic("glassvisuals", "sword_rainbow"), pic("glassvisuals", "sword_tile")}};
     private static net.minecraft.util.Identifier pic(String ns, String name) {
         return net.minecraft.util.Identifier.of(ns, "textures/item/" + name + ".png");
@@ -110,6 +118,29 @@ public class Menu extends Screen {
             String[] p = s.split(":");
             NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
             ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[2])));
+        }
+    }
+
+
+    static {
+        String[] visualNames = {
+            "Aurora:Северное сияние:Aurora:amethyst_shard","Constellations:Созвездия:Constellations:nether_star",
+            "MeteorShower:Метеорный дождь:Meteor Shower:firework_rocket","Starfield:Звёздное небо:Starfield:glowstone_dust",
+            "MoonHalo:Ореол луны:Moon Halo:end_crystal","Nebula:Туманность:Nebula:purple_dye",
+            "SkySparks:Искры в небе:Sky Sparks:blaze_powder","SkyComet:Комета:Sky Comet:blaze_rod","Eclipse:Затмение:Eclipse:black_dye",
+            "FireflyOrbit:Рой светлячков:Firefly Orbit:glow_berries","FrostMist:Морозная дымка:Frost Mist:snowball",
+            "CaveMotes:Пещерные огоньки:Cave Motes:glow_ink_sac","WaterSparkles:Блики воды:Water Sparkles:prismarine_shard",
+            "EmberField:Жаркие искры:Ember Field:magma_cream","CherryVortex:Вихрь лепестков:Cherry Vortex:cherry_sapling",
+            "LeafDrift:Листопад:Leaf Drift:oak_leaves","RainGlow:Сияние дождя:Rain Glow:water_bucket",
+            "RuneOrbit:Орбита рун:Rune Orbit:enchanted_book","SpiritOrbit:Орбита духов:Spirit Orbit:soul_lantern",
+            "PulseAura:Пульсирующая аура:Pulse Aura:amethyst_cluster","SprintBurst:Искры бега:Sprint Burst:feather",
+            "JumpBurst:Вспышка прыжка:Jump Burst:slime_ball","LandingBurst:Вспышка приземления:Landing Burst:hay_block",
+            "FootstepGlow:Светящиеся шаги:Footstep Glow:glowstone_dust","TotemSoul:Дух тотема:Totem Soul:totem_of_undying"
+        };
+        for (String row : visualNames) {
+            String[] p = row.split(":");
+            NAMES.put(p[0], new String[]{p[1], p[1], p[2]});
+            ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[3])));
         }
     }
 
@@ -210,13 +241,14 @@ public class Menu extends Screen {
             for (int row = 0; row < 2; row++) {
                 int ry = y + 14 + row * 108;
                 c.drawText(textRenderer, ROWS[row], x + 102, ry, Config.accent(), false);
-                for (int v = 0; v < 4; v++) {
-                    int bx = x + 100 + v * 69;
+                for (int v = 0; v < SKINS[row].length; v++) {
+                    int bx = x + 100 + v * 53;
                     boolean chosen = (row == 0 ? Config.totem : Config.blade) == v;
-                    Glass.round(c, bx, ry + 12, 65, 86, 8, chosen ? Config.accent() : 0xFF23232F);
-                    Glass.round(c, bx + 2, ry + 14, 61, 82, 7, 0xFF15151C);
-                    c.drawTexture(RenderPipelines.GUI_TEXTURED, PICS[row][v], bx + 8, ry + 22, 0, 0, 48, 48, 48, 48);
-                    c.drawCenteredTextWithShadow(textRenderer, SKINS[row][v], bx + 32, ry + 80, chosen ? -1 : 0xFF888899);
+                    Glass.round(c, bx, ry + 12, 50, 86, 8, chosen ? Config.accent() : 0xFF23232F);
+                    Glass.round(c, bx + 2, ry + 14, 46, 82, 7, 0xFF15151C);
+                    int textureSize = row == 0 && v == 4 ? 64 : 48;
+                    c.drawTexture(RenderPipelines.GUI_TEXTURED, PICS[row][v], bx + 3, ry + 22, 0, 0, 44, 44, textureSize, textureSize);
+                    c.drawCenteredTextWithShadow(textRenderer, SKINS[row][v], bx + 25, ry + 80, chosen ? -1 : 0xFF888899);
                 }
             }
         // every card is captioned: hovering shows what the function does
@@ -255,9 +287,9 @@ public class Menu extends Screen {
             if (mx >= x + 8 && mx < x + 90 && my >= y + 30 + t * 11 && my < y + 41 + t * 11) { tab = t; cards = 0; return true; }
         if (query.isEmpty() && tab == TABS.length - 4)
             for (int row = 0; row < 2; row++)
-                for (int v = 0; v < 4; v++) {
-                    int bx = x + 100 + v * 69, by = y + 26 + row * 108;
-                    if (mx < bx || mx >= bx + 65 || my < by || my >= by + 86) continue;
+                for (int v = 0; v < SKINS[row].length; v++) {
+                    int bx = x + 100 + v * 53, by = y + 26 + row * 108;
+                    if (mx < bx || mx >= bx + 50 || my < by || my >= by + 86) continue;
                     if (row == 0) Config.totem = v; else Config.blade = v;
                     Hud.toast(ROWS[row] + ": " + SKINS[row][v]);
                     return true;
