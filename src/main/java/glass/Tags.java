@@ -26,9 +26,16 @@ import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Own-style name tags (only for players you can actually see) and sword tint. */
 public final class Tags {
+    // Visibility raycasts are refreshed at 10 Hz, not on every rendered frame.
+    private static final List<AbstractClientPlayerEntity> VISIBLE_PLAYERS = new ArrayList<>();
+    private static ClientWorld visibleWorld;
+    private static long nextVisibilityScan;
+    private static boolean lastThirdPerson;
     /** Picks the totem / blade skin chosen in the menu (see assets/minecraft/items). */
     private static final class Skin implements NumericProperty {
         static final MapCodec<Skin> CODEC = MapCodec.unit(new Skin());
@@ -58,13 +65,27 @@ public final class Tags {
         Camera camera = mc.gameRenderer.getCamera();
         float td = mc.getRenderTickCounter().getTickProgress(false);
         var cam = camera.getCameraPos();
-        for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
-            boolean self = p == mc.player;
-            if (p.isInvisible() || (self && !camera.isThirdPerson())) continue;
+        boolean thirdPerson = camera.isThirdPerson();
+        long now = System.currentTimeMillis();
+        if (visibleWorld != mc.world || now >= nextVisibilityScan || lastThirdPerson != thirdPerson) {
+            VISIBLE_PLAYERS.clear();
+            for (AbstractClientPlayerEntity candidate : mc.world.getPlayers()) {
+                boolean self = candidate == mc.player;
+                if (candidate.isInvisible() || (self && !thirdPerson)) continue;
+                if (candidate.getLerpedPos(td).distanceTo(cam) > 48) continue;
+                if (!self && mc.world.raycast(new RaycastContext(cam, candidate.getCameraPosVec(td),
+                        RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, mc.player))
+                        .getType() != HitResult.Type.MISS) continue;
+                VISIBLE_PLAYERS.add(candidate);
+            }
+            visibleWorld = mc.world;
+            nextVisibilityScan = now + 100;
+            lastThirdPerson = thirdPerson;
+        }
+        for (AbstractClientPlayerEntity p : VISIBLE_PLAYERS) {
+            if (p.isRemoved() || p.isInvisible()) continue;
             var pos = p.getLerpedPos(td);
             if (pos.distanceTo(cam) > 48) continue;
-            if (!self && mc.world.raycast(new RaycastContext(cam, p.getCameraPosVec(td), RaycastContext.ShapeType.VISUAL,
-                    RaycastContext.FluidHandling.NONE, mc.player)).getType() != HitResult.Type.MISS) continue;
 
             MatrixStack m = ctx.matrices();
             m.push();
