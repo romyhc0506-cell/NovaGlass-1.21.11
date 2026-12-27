@@ -51,7 +51,6 @@ public final class Config {
     public static final Map<String, Float> SCALE = new HashMap<>();
     // Visual-only offsets for ordinary (non-combat) held items: main hand and offhand.
     public static final float[][] HELD_ITEM_POS = new float[2][3];
-    public static final float[] HELD_ITEM_SCALE = {1.0f, 1.0f};
 
     public static String t(String ru, String en) { return lang == 2 ? en : ru; }
 
@@ -113,7 +112,6 @@ public final class Config {
                 HELD_ITEM_POS[i][0] = boundedFloat(p, "heldItem." + i + ".x", 0.0f, -1.0f, 1.0f);
                 HELD_ITEM_POS[i][1] = boundedFloat(p, "heldItem." + i + ".y", 0.0f, -1.0f, 1.0f);
                 HELD_ITEM_POS[i][2] = boundedFloat(p, "heldItem." + i + ".z", 0.0f, -0.6f, 0.6f);
-                HELD_ITEM_SCALE[i] = boundedFloat(p, "heldItem." + i + ".scale", 1.0f, 0.65f, 1.4f);
             }
             applied = Boolean.parseBoolean(p.getProperty("applied2", "false"));
             performanceMode = Boolean.parseBoolean(p.getProperty("performanceMode", "true"));
@@ -161,7 +159,6 @@ public final class Config {
             p.setProperty("heldItem." + i + ".x", Float.toString(HELD_ITEM_POS[i][0]));
             p.setProperty("heldItem." + i + ".y", Float.toString(HELD_ITEM_POS[i][1]));
             p.setProperty("heldItem." + i + ".z", Float.toString(HELD_ITEM_POS[i][2]));
-            p.setProperty("heldItem." + i + ".scale", Float.toString(HELD_ITEM_SCALE[i]));
         }
         p.setProperty("color", "" + color);
         p.setProperty("applied2", "" + applied);
