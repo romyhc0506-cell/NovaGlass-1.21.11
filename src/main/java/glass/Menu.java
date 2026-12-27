@@ -18,7 +18,7 @@ public class Menu extends Screen {
     private static final Map<String, String[]> NAMES = new HashMap<>();
     static {
         for (String s : ("Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
-                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;GlassButtons:Кнопки:Кнопочки;MenuBlur:Блюр:Муть;"
+                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;GlassButtons:Кнопки:Кнопочки;MenuBlur:Мягкий фон:Фон;"
                 + "Watermark:Верхняя плашка:Шапка;FPS:ФПС:Фэпэсы;Ping:Пинг:Лаги;Coordinates:Координаты:Где я;Direction:Сторона:Куда смотрю;"
                 + "Speed:Скорость:Газ;Clock:Часы:Котлы;CPS:Клики:Тыки;Keystrokes:Клавиши:Клавы;ArmorHUD:Броня:Доспех;PotionHUD:Зелья:Бафы;"
                 + "TargetHUD:Цель:Кто это;GlassHotbar:Хотбар:Панелька;InvText:Текст инв.:Подпись;Zoom:Зум:Бинокль;"
