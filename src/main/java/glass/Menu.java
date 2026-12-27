@@ -265,8 +265,8 @@ public class Menu extends Screen {
             Glass.round(c, bx, by, 132, 23, 6, 0xFF23232F);
             c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
         }
-        c.getMatrices().popMatrix();
         if (width >= 500 && client.player != null && client.world != null) player(c, x + 386, y, mx, my);
+        c.getMatrices().popMatrix();
     }
 
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
