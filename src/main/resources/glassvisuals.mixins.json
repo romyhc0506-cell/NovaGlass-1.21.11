@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ScreenPos",
+    "ScreenAccessor",
+    "CameraAccessor",
     "ButtonMixin",
     "HotbarMixin",
     "TabMixin",

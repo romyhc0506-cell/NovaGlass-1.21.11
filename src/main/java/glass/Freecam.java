@@ -1,6 +1,7 @@
 package glass;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import glass.mixin.CameraAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Vec3d;
 
@@ -13,7 +14,7 @@ public final class Freecam {
     private Freecam() {}
 
     public static void init() {
-        WorldRenderEvents.START.register(context -> apply(MinecraftClient.getInstance()));
+        WorldRenderEvents.BEFORE_ENTITIES.register(context -> apply(MinecraftClient.getInstance()));
     }
 
     public static void toggle(MinecraftClient mc) {
@@ -54,7 +55,8 @@ public final class Freecam {
     private static void apply(MinecraftClient mc) {
         if (!active || mc.player == null || mc.world == null) return;
         var camera = mc.gameRenderer.getCamera();
-        camera.setPos(position.x, position.y, position.z);
-        camera.setRotation(yaw, pitch);
+        CameraAccessor accessor = (CameraAccessor) camera;
+        accessor.nova$setPos(position.x, position.y, position.z);
+        accessor.nova$setRotation(yaw, pitch);
     }
 }

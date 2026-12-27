@@ -10,6 +10,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import glass.mixin.ScreenAccessor;
 import net.minecraft.text.Text;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.ActionResult;
@@ -46,9 +47,9 @@ public class GlassVisuals implements ClientModInitializer {
         Freecam.init();
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (screen instanceof GameMenuScreen) {
-                screen.addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
                         .dimensions(w / 2 + 104, h / 4 + 8, 92, 20).build());
-                screen.addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
                     Config.off = !Config.off;
                     Config.save();
                     b.setMessage(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"));
