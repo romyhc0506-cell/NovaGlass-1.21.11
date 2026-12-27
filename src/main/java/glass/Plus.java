@@ -82,9 +82,35 @@ public final class Plus {
                         Hud.toast("КФГ " + n + " сохранён");
                         return 1;
                     }))));
-            d.register(literal("nova").executes(c -> { toggle(); return 1; }));
+            d.register(literal("nova").executes(c -> { toggle(); return 1; })
+                    .then(literal("perf").executes(c -> setPerformance(!Config.performanceMode))
+                            .then(literal("on").executes(c -> setPerformance(true)))
+                            .then(literal("off").executes(c -> setPerformance(false))))
+                    .then(literal("status").executes(c -> status())));
+
         });
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(Plus::boxes);
+    }
+
+    private static int setPerformance(boolean enabled) {
+        Config.performanceMode = enabled;
+        Config.save();
+        Hud.toast(Config.t("FPS-профиль: ", "Performance profile: ")
+                + (enabled ? Config.t("ВКЛ", "ON") : Config.t("ВЫКЛ", "OFF")));
+        return 1;
+    }
+
+    private static int status() {
+        var mc = MinecraftClient.getInstance();
+        if (mc.player == null) return 1;
+        String line = "FPS " + mc.getCurrentFps()
+                + " | cap " + mc.options.getMaxFps().getValue()
+                + " | Nova FPS " + (Config.performanceMode ? "ON" : "OFF")
+                + " | RD " + mc.options.getViewDistance().getValue()
+                + " | SD " + mc.options.getSimulationDistance().getValue()
+                + " | VSync " + (mc.options.getEnableVsync().getValue() ? "ON" : "OFF");
+        mc.player.sendMessage(Text.literal("[Nova] " + line), false);
+        return 1;
     }
 
     private static int load(int n) {
