@@ -3,9 +3,10 @@ package glass;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.text.Text;
 
 /**
@@ -25,13 +26,19 @@ public final class HeldItemEditorScreen extends Screen {
 
     public static boolean isEditable(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        return !stack.isIn(ItemTags.SWORDS)
-                && !stack.isIn(ItemTags.AXES)
-                && !stack.isOf(Items.BOW)
-                && !stack.isOf(Items.CROSSBOW)
-                && !stack.isOf(Items.TRIDENT)
-                && !stack.isOf(Items.MACE)
-                && !stack.isOf(Items.SHIELD);
+        return stack.contains(DataComponentTypes.FOOD)
+                || stack.getItem() instanceof BlockItem
+                || stack.isOf(Items.MAP)
+                || stack.isOf(Items.FILLED_MAP)
+                || stack.isOf(Items.BOOK)
+                || stack.isOf(Items.WRITTEN_BOOK)
+                || stack.isOf(Items.PAPER)
+                || stack.isOf(Items.TORCH)
+                || stack.isOf(Items.SOUL_TORCH)
+                || stack.isOf(Items.LANTERN)
+                || stack.isOf(Items.COMPASS)
+                || stack.isOf(Items.RECOVERY_COMPASS)
+                || stack.isOf(Items.CLOCK);
     }
 
     private float[] pose() {
