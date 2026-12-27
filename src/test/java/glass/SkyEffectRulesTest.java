@@ -16,7 +16,7 @@ final class SkyEffectRulesTest {
     @Test void scheduleUsesPeriodAndPhase() {
         assertTrue(SkyEffectRules.shouldEmit(true, true, 13, 6, 5));
         assertFalse(SkyEffectRules.shouldEmit(true, true, 12, 6, 5));
-        assertFalse(SkyEffectRules.shouldEmit(true, true, 12, 6, 0));
+        assertFalse(SkyEffectRules.shouldEmit(true, true, 11, 6, 0));
     }
 
     @Test void invalidPeriodNeverEmits() {
