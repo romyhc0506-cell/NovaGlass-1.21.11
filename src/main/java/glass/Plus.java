@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DrawStyle;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,6 +21,10 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 
 /** Per-module settings, descriptions, chat commands and hitboxes. */
 public final class Plus {
+    // Hitbox candidates are rescanned at 8 Hz; positions are interpolated every frame.
+    private static final List<Entity> HITBOX_CANDIDATES = new ArrayList<>();
+    private static net.minecraft.client.world.ClientWorld hitboxWorld;
+    private static long nextHitboxScan;
     /** module -> options: key, label, values (the first value is the default) */
     private static final Map<String, String[][]> OPTS = new HashMap<>();
     private static final Map<String, String> INFO = new HashMap<>();
@@ -134,10 +139,20 @@ public final class Plus {
         double max = num("Hitboxes", "dist");
         boolean walls = val("Hitboxes", "walls").equals("да");
         var cam = mc.gameRenderer.getCamera().getCameraPos();
+        long now = System.currentTimeMillis();
+        if (hitboxWorld != mc.world || now >= nextHitboxScan) {
+            hitboxWorld = mc.world;
+            nextHitboxScan = now + 120;
+            HITBOX_CANDIDATES.clear();
+            for (Entity e : mc.world.getEntities()) {
+                if (e != mc.player && (e instanceof PlayerEntity || e instanceof MobEntity || e instanceof PassiveEntity))
+                    HITBOX_CANDIDATES.add(e);
+            }
+        }
         float td = mc.getRenderTickCounter().getTickProgress(false);
-        for (var e : mc.world.getEntities()) {
-            boolean player = e instanceof PlayerEntity, mob = e instanceof MobEntity || e instanceof PassiveEntity;
-            if (e == mc.player || !(player || mob) || e.isSpectator() || e.squaredDistanceTo(cam) > max * max) continue;
+        for (Entity e : HITBOX_CANDIDATES) {
+            boolean player = e instanceof PlayerEntity;
+            if (e.isRemoved() || e.isSpectator() || e.squaredDistanceTo(cam) > max * max) continue;
             if (who.equals("игроки") && !player || who.equals("мобы") && player) continue;
             var box = e.getBoundingBox().offset(e.getLerpedPos(td).subtract(e.getEntityPos()));
             var gizmo = GizmoDrawing.box(box, DrawStyle.stroked(argb));
