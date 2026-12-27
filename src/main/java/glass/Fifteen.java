@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.component.DataComponentTypes;
@@ -27,6 +29,9 @@ public final class Fifteen {
     private static long damageAt, timerEnd;
     private static String alarm = "", note = "";
     private static int[] deathPos;
+    private static final List<Entity> PROJECTILE_CACHE = new ArrayList<>();
+    private static ClientWorld projectileWorld;
+    private static long nextProjectileScan;
 
     private static void say(String s) {
         var p = MinecraftClient.getInstance().player;
@@ -82,7 +87,17 @@ public final class Fifteen {
         } catch (NumberFormatException e) { return "Не понял числа"; }
     }
 
-    static void reset() { hit = null; deathPos = null; level = -1; dead = false; damageAt = 0; CombatFeed.reset(); }
+    static void reset() {
+        hit = null;
+        deathPos = null;
+        level = -1;
+        dead = false;
+        damageAt = 0;
+        PROJECTILE_CACHE.clear();
+        projectileWorld = null;
+        nextProjectileScan = 0;
+        CombatFeed.reset();
+    }
 
     static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
 
@@ -95,10 +110,35 @@ public final class Fifteen {
         var r = p.getRandom();
         double x = p.getX(), y = p.getY(), z = p.getZ();
         ticks++;
-        if (Config.on("ArrowTrail") || Config.on("PearlTrail") || Config.on("TridentTrail")) for (var e : mc.world.getEntities()) {
-            boolean flying = e.getVelocity().lengthSquared() > .05;
-            if (flying && (e instanceof ArrowEntity && Config.on("ArrowTrail") || e instanceof EnderPearlEntity && Config.on("PearlTrail")
-                    || e instanceof TridentEntity && Config.on("TridentTrail"))) dot(mc, color, e.getX(), e.getY(), e.getZ());
+        boolean arrows = Config.on("ArrowTrail");
+        boolean pearls = Config.on("PearlTrail");
+        boolean tridents = Config.on("TridentTrail");
+        if (arrows || pearls || tridents) {
+            long now = System.currentTimeMillis();
+            if (projectileWorld != mc.world || now >= nextProjectileScan) {
+                projectileWorld = mc.world;
+                nextProjectileScan = now + 100;
+                PROJECTILE_CACHE.clear();
+                for (Entity entity : mc.world.getEntities()) {
+                    if (arrows && entity instanceof ArrowEntity
+                            || pearls && entity instanceof EnderPearlEntity
+                            || tridents && entity instanceof TridentEntity) {
+                        PROJECTILE_CACHE.add(entity);
+                    }
+                }
+            }
+            for (Entity entity : PROJECTILE_CACHE) {
+                if (entity.isRemoved() || entity.getVelocity().lengthSquared() <= .05) continue;
+                if (entity instanceof ArrowEntity && arrows
+                        || entity instanceof EnderPearlEntity && pearls
+                        || entity instanceof TridentEntity && tridents) {
+                    dot(mc, color, entity.getX(), entity.getY(), entity.getZ());
+                }
+            }
+        } else if (!PROJECTILE_CACHE.isEmpty()) {
+            PROJECTILE_CACHE.clear();
+            projectileWorld = null;
+            nextProjectileScan = 0;
         }
         if (Config.on("EatFx") && p.isUsingItem() && p.getActiveItem().contains(DataComponentTypes.FOOD) && ticks % 5 == 0)
             dot(mc, ParticleTypes.HEART, x, y + p.getHeight() + .2, z);
