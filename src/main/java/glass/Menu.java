@@ -160,7 +160,8 @@ public class Menu extends Screen {
     }
 
     private int left() { return width >= 500 ? width / 2 - 248 : width / 2 - 190; }
-    private int top() { return height / 2 - 120; }
+    private static final int PANEL_HEIGHT = 300;
+    private int top() { return height / 2 - PANEL_HEIGHT / 2; }
 
     private String[] extra() {
         if (tab == TABS.length - 3) return new String[]{"Клинок: " + Config.PICK_NAMES[Config.swordColor], "Небо: " + Config.PICK_NAMES[Config.sky],
@@ -187,16 +188,17 @@ public class Menu extends Screen {
         super.render(c, mx, my, d);
         anim += (1 - anim) * Math.min(1, d * .5f);
         c.getMatrices().pushMatrix();
-        float zoom = .85f + .15f * anim;
+        float fit = Math.min(1f, Math.max(.55f, (height - 24f) / PANEL_HEIGHT));
+        float zoom = (.85f + .15f * anim) * fit;
         c.getMatrices().translate(width / 2f, height / 2f);
         c.getMatrices().scale(zoom, zoom);
         c.getMatrices().translate(-width / 2f, -height / 2f);
         sel += (tab - sel) * Math.min(1, d * .5f);
         cards += (1 - cards) * Math.min(1, d * .35f);
         int x = left(), y = top();
-        Glass.round(c, x, y, 380, 240, 10, 0xF2000000 | Config.bg());
+        Glass.round(c, x, y, 380, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
         int titleAccent = Config.accent();
-        Glass.frame(c, x, y, 380, 240, titleAccent);
+        Glass.frame(c, x, y, 380, PANEL_HEIGHT, titleAccent);
         c.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("glassvisuals", "icon.png"), x + 10, y + 9, 0, 0, 16, 16, 16, 16);
         int gx = x + 30;
         long titleTime = System.currentTimeMillis();
@@ -208,7 +210,7 @@ public class Menu extends Screen {
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
-        c.drawText(textRenderer, "16.3", x + 342, y + 13, 0xFF8F90A5, false);
+        c.drawText(textRenderer, "16.4", x + 342, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
         c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
                 (titleAccent & 0x00FFFFFF) | 0xDD000000);
@@ -216,8 +218,8 @@ public class Menu extends Screen {
             c.drawText(textRenderer, TAB_NAMES[Config.lang][t], x + 18, y + 32 + t * 11, t == tab ? -1 : 0xFF777788, false);
         }
         String[] mods = mods();
-        c.drawText(textRenderer, query.isEmpty() ? Config.t("Поиск: печатай", "Type to search") : query + "_", x + 12, y + 214, query.isEmpty() ? 0xFF555566 : -1, false);
-        c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 227, 0xFF555566, false);
+        c.drawText(textRenderer, query.isEmpty() ? Config.t("Поиск: печатай", "Type to search") : query + "_", x + 12, y + 263, query.isEmpty() ? 0xFF555566 : -1, false);
+        c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 276, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
             int bx = x + 100 + (i % 2) * 138 + Math.round((1 - cards) * (20 + i * 6)), by = y + 14 + (i / 2) * 27;
             boolean selected = Config.configured(mods[i]);
@@ -255,7 +257,7 @@ public class Menu extends Screen {
         for (int i = 0; i < mods.length; i++) {
             int bx = x + 100 + (i % 2) * 138, by = y + 14 + (i / 2) * 27;
             if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
-                c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 244, -1);
+                c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
         }
         String[] ex = query.isEmpty() ? extra() : new String[0];
         for (int i = 0; i < ex.length; i++) {
@@ -269,14 +271,14 @@ public class Menu extends Screen {
 
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
     private void player(DrawContext c, int x, int y, int mx, int my) {
-        Glass.round(c, x, y, 110, 240, 10, 0xF2000000 | Config.bg());
-        Glass.frame(c, x, y, 110, 240, Config.accent());
+        Glass.round(c, x, y, 110, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
+        Glass.frame(c, x, y, 110, PANEL_HEIGHT, Config.accent());
         c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(client.player.getName().getString(), 100), x + 55, y + 12, Config.accent());
-        net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 30, x + 105, y + 200, 72, 0.0625f, mx, my, client.player);
+        net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 43, x + 105, y + 245, 72, 0.0625f, mx, my, client.player);
         String server = client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address;
-        c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(server, 100), x + 55, y + 214, 0xFF9999AA);
+        c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(server, 100), x + 55, y + 270, 0xFF9999AA);
         var entry = client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-        c.drawCenteredTextWithShadow(textRenderer, "Пинг " + (entry == null ? 0 : entry.getLatency()) + " ms", x + 55, y + 222, -1);
+        c.drawCenteredTextWithShadow(textRenderer, "Пинг " + (entry == null ? 0 : entry.getLatency()) + " ms", x + 55, y + 282, -1);
     }
 
     @Override public boolean mouseClicked(Click click, boolean doubled) {
