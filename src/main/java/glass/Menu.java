@@ -125,7 +125,8 @@ public class Menu extends Screen {
                 "Искры: " + Config.PICK_NAMES[Config.dust], "Время: " + new String[]{"день", "закат", "ночь"}[Config.time]};
         if (tab == TABS.length - 2) return new String[]{"Удар: " + Fun.SWINGS[Config.swing], "Меч: " + Config.SWORD_NAMES[Config.sword],
                 "Предмет: " + new String[]{"обычный", "мелкий", "крупный"}[Config.size],
-                "Щит: " + (Config.on("LowShield") ? "низкий" : "обычный"), "Огонь: " + (Config.on("LowFire") ? "низкий" : "обычный")};
+                "Щит: " + (Config.on("LowShield") ? "низкий" : "обычный"), "Огонь: " + (Config.on("LowFire") ? "низкий" : "обычный"),
+                "Положение обычных предметов"};
         if (tab == TABS.length - 1) {
             String[] out = new String[10];
             for (int n = 1; n <= 3; n++) {
@@ -277,6 +278,7 @@ public class Menu extends Screen {
                 if (i == 2) Config.size = (Config.size + 1) % 3;
                 if (i == 3) Config.MODS.put("LowShield", !Config.MODS.get("LowShield"));
                 if (i == 4) Config.MODS.put("LowFire", !Config.MODS.get("LowFire"));
+                if (i == 5) client.setScreen(new HeldItemEditorScreen(this));
                 return true;
             }
             if (tab == TABS.length - 1) {
