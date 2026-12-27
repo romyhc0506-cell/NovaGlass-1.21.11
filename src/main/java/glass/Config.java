@@ -56,7 +56,30 @@ public final class Config {
     // Visual-only offsets for ordinary (non-combat) held items: main hand and offhand.
     public static final float[][] HELD_ITEM_POS = new float[2][3];
 
-    public static String t(String ru, String en) { return lang == 2 ? en : ru; }
+    public static String t(String ru, String en) {
+        if (lang == 2) return en;
+        if (lang == 0) return pacanski(ru);
+        return ru;
+    }
+
+    /** Lightweight slang localisation used by the third built-in language option. */
+    private static String pacanski(String text) {
+        return text
+                .replace("Переместить", "Двигать")
+                .replace("Бинды", "Кнопки")
+                .replace("Лёгкая графика", "Лёгкий режим")
+                .replace("Оптимизация", "Режим")
+                .replace("Прозрачнее", "Светлее")
+                .replace("Плотнее", "Темнее")
+                .replace("Поиск: печатай", "Ищи функцию")
+                .replace("ПКМ: настройки", "ПКМ: параметры")
+                .replace("Сброс позиций", "Сбросить места")
+                .replace("Папка звуков", "Звуки")
+                .replace("вкл", "вруб")
+                .replace("выкл", "выруб")
+                .replace("ВКЛ", "ВРУБ")
+                .replace("ВЫКЛ", "ВЫРУБ");
+    }
 
     public static int clampX(int v, int size, int max) { return Math.max(0, Math.min(v, max - size)); }
 

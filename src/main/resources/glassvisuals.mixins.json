@@ -21,7 +21,8 @@
     "LimitMixin",
     "NumericIds",
     "TintIds",
-    "TotemPopMixin"
+    "TotemPopMixin",
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
