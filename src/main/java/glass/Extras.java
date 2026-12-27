@@ -34,7 +34,8 @@ public final class Extras {
                     cachedCommands[i] = raw.startsWith("/") ? raw.substring(1).trim() : raw.trim();
                 }
                 String cmd = cachedCommands[i] == null ? "" : cachedCommands[i];
-                if (now && !down[i] && mc.currentScreen == null && mc.player != null && !cmd.isEmpty())
+                if (now && !down[i] && mc.currentScreen == null && mc.player != null
+                        && mc.player.networkHandler != null && !cmd.isEmpty())
                     mc.player.networkHandler.sendChatCommand(cmd);
                 down[i] = now;
             }
