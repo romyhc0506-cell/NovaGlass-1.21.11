@@ -2,7 +2,6 @@ package glass.mixin;
 
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,7 +19,6 @@ import java.util.TreeMap;
 @Mixin(LanguageManager.class)
 public abstract class LanguageManagerMixin {
     @Shadow
-    @Final
     private Map<String, LanguageDefinition> languageDefs;
 
     @Inject(method = "getAllLanguages", at = @At("HEAD"), cancellable = true)
