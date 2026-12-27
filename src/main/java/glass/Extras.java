@@ -22,6 +22,8 @@ import net.minecraft.world.RaycastContext;
 
 public final class Extras {
     private static final boolean[] down = new boolean[5];
+    private static final String[] cachedRawCommands = new String[5];
+    private static final String[] cachedCommands = new String[5];
 
     public static void init() {
         // set every frame, so server time packets cannot make the sky flicker
@@ -29,7 +31,12 @@ public final class Extras {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             for (int i = 0; i < 5; i++) {
                 boolean now = !Config.off && Config.keys[i] > 0 && InputUtil.isKeyPressed(mc.getWindow(), Config.keys[i]);
-                String cmd = Config.cmds[i].replaceFirst("^/", "").trim();
+                String raw = Config.cmds[i] == null ? "" : Config.cmds[i];
+                if (!raw.equals(cachedRawCommands[i])) {
+                    cachedRawCommands[i] = raw;
+                    cachedCommands[i] = raw.startsWith("/") ? raw.substring(1).trim() : raw.trim();
+                }
+                String cmd = cachedCommands[i] == null ? "" : cachedCommands[i];
                 if (now && !down[i] && mc.currentScreen == null && mc.player != null && !cmd.isEmpty())
                     mc.player.networkHandler.sendChatCommand(cmd);
                 down[i] = now;
