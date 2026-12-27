@@ -22,7 +22,7 @@
 - `/nova help` — список команд.
 - `/kfg 1-3` и `/kfg save 1-3` — слоты конфигурации.
 
-Подробная история версий — [CHANGELOG-RU.md](CHANGELOG-RU.md). Техническая проверка — [PERFORMANCE-RU.md](PERFORMANCE-RU.md).
+Справка по всем командам — [COMMANDS-RU.md](COMMANDS-RU.md). История версий — [CHANGELOG-RU.md](CHANGELOG-RU.md). Техническая проверка — [PERFORMANCE-RU.md](PERFORMANCE-RU.md). План следующих версий — [ROADMAP-RU.md](ROADMAP-RU.md).
 
 ## Почему 1.21.11
 
