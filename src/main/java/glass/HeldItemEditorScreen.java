@@ -89,8 +89,7 @@ public final class HeldItemEditorScreen extends Screen {
 
         float[] p = pose();
         String values = String.format(java.util.Locale.ROOT,
-                "X %+.2f    Y %+.2f    Z %+.2f    Размер %.0f%%",
-                p[0], p[1], p[2], Config.HELD_ITEM_SCALE[hand] * 100.0f);
+                "X %+.2f    Y %+.2f    Z %+.2f", p[0], p[1], p[2]);
         context.drawCenteredTextWithShadow(textRenderer, values, width / 2, y + 186, -1);
 
         drawTab(context, x + 12, y + 202, 92, "Сброс", false);
@@ -113,7 +112,6 @@ public final class HeldItemEditorScreen extends Screen {
     private void resetPose() {
         float[] p = pose();
         p[0] = p[1] = p[2] = 0.0f;
-        Config.HELD_ITEM_SCALE[hand] = 1.0f;
         Config.save();
     }
 
