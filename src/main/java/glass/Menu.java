@@ -11,14 +11,14 @@ import java.util.*;
 
 public class Menu extends Screen {
     private static final String[][] TABS = {
-        {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "GlassButtons", "MenuBlur", "Snow", "GlassChat"},
+        {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "Fullbright", "GlassButtons", "MenuBlur", "Snow", "GlassChat"},
         {"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList"},
         {"Zoom", "ToggleSprint", "LowMemory"},
         {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"}, {}, {}, {}, {}};
     private static final Map<String, String[]> NAMES = new HashMap<>();
     static {
         for (String s : ("Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
-                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;GlassButtons:Кнопки:Кнопочки;MenuBlur:Мягкий фон:Фон;"
+                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;Fullbright:Макс. яркость:Свет;GlassButtons:Кнопки:Кнопочки;MenuBlur:Мягкий фон:Фон;"
                 + "Watermark:Верхняя плашка:Шапка;FPS:ФПС:Фэпэсы;Ping:Пинг:Лаги;Coordinates:Координаты:Где я;Direction:Сторона:Куда смотрю;"
                 + "Speed:Скорость:Газ;Clock:Часы:Котлы;CPS:Клики:Тыки;Keystrokes:Клавиши:Клавы;ArmorHUD:Броня:Доспех;PotionHUD:Зелья:Бафы;"
                 + "TargetHUD:Цель:Кто это;GlassHotbar:Хотбар:Панелька;InvText:Текст инв.:Подпись;Zoom:Зум:Бинокль;"
@@ -67,7 +67,7 @@ public class Menu extends Screen {
     private static final Map<String, net.minecraft.item.Item> ICONS = new HashMap<>();
     static {
         String[] ids = ("Crosshair:spectral_arrow,HitParticles:blaze_powder,JumpCircle:slime_ball,Trail:feather,Halo:gold_ingot,AlwaysDay:sunflower,"
-                + "Rainbow:prismarine_crystals,GlassButtons:glass,MenuBlur:glass_pane,Watermark:name_tag,FPS:redstone,Ping:ender_pearl,Coordinates:map,"
+                + "Rainbow:prismarine_crystals,Fullbright:sea_lantern,GlassButtons:glass,MenuBlur:glass_pane,Watermark:name_tag,FPS:redstone,Ping:ender_pearl,Coordinates:map,"
                 + "Direction:compass,Speed:sugar,Clock:clock,CPS:wooden_sword,Keystrokes:lever,ArmorHUD:iron_chestplate,PotionHUD:potion,"
                 + "TargetHUD:player_head,GlassHotbar:chest,InvText:writable_book,TabList:paper,Zoom:spyglass,ToggleSprint:leather_boots,LowMemory:hopper,Durability:anvil,Memory:repeater,Session:recovery_compass,Nether:obsidian,Death:skeleton_skull,Totems:totem_of_undying,Snow:snowball,GlassChat:oak_sign").split(",");
         for (String s : ids) {
