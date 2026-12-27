@@ -77,6 +77,12 @@ public final class Plus {
 
     public static int num(String module, String key) { return Integer.parseInt(val(module, key)); }
 
+    static void clearRenderCaches() {
+        HITBOX_CANDIDATES.clear();
+        hitboxWorld = null;
+        nextHitboxScan = 0;
+    }
+
     static void init() {
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> {
             d.register(literal("kfg")
@@ -87,17 +93,11 @@ public final class Plus {
                         Hud.toast("КФГ " + n + " сохранён");
                         return 1;
                     }))));
-            d.register(literal("nova").executes(c -> { toggle(); return 1; })
-                    .then(literal("perf").executes(c -> setPerformance(!Config.performanceMode))
-                            .then(literal("on").executes(c -> setPerformance(true)))
-                            .then(literal("off").executes(c -> setPerformance(false))))
-                    .then(literal("status").executes(c -> status())));
-
         });
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(Plus::boxes);
     }
 
-    private static int setPerformance(boolean enabled) {
+    static int setPerformance(boolean enabled) {
         Config.performanceMode = enabled;
         Config.save();
         Hud.toast(Config.t("FPS-профиль: ", "Performance profile: ")
@@ -105,10 +105,12 @@ public final class Plus {
         return 1;
     }
 
-    private static int status() {
+    static int status() {
         var mc = MinecraftClient.getInstance();
         if (mc.player == null) return 1;
         String line = "FPS " + mc.getCurrentFps()
+                + " | frame " + String.format(Locale.ROOT, "%.2f ms", Hud.frameTimeMs())
+                + " | peak " + String.format(Locale.ROOT, "%.2f ms", Hud.peakFrameTimeMs())
                 + " | cap " + mc.options.getMaxFps().getValue()
                 + " | Nova FPS " + (Config.performanceMode ? "ON" : "OFF")
                 + " | RD " + mc.options.getViewDistance().getValue()

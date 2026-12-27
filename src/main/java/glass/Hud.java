@@ -16,12 +16,54 @@ public final class Hud {
     private static final Deque<Long> clicks = new ArrayDeque<>();
     private static boolean wasAttack;
     private static float slotX = -1;
+    private static long lastFrameNanos, frameWindowStartNanos;
+    private static float frameTimeMs, peakFrameTimeMs;
+    private static long potionCacheAt;
+    private static net.minecraft.entity.player.PlayerEntity potionCachePlayer;
+    private static List<String[]> potionCache = List.of();
     static final Map<String, int[]> SIZE = new HashMap<>();
     static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    public static float frameTimeMs() { return frameTimeMs; }
+    public static float peakFrameTimeMs() { return peakFrameTimeMs; }
+
+    private static void sampleFrameTime() {
+        long now = System.nanoTime();
+        if (frameWindowStartNanos == 0 || now - frameWindowStartNanos >= 1_000_000_000L) {
+            frameWindowStartNanos = now;
+            peakFrameTimeMs = frameTimeMs;
+        }
+        if (lastFrameNanos != 0) {
+            float delta = (now - lastFrameNanos) / 1_000_000f;
+            if (delta >= 0 && delta < 1000) {
+                frameTimeMs = delta;
+                peakFrameTimeMs = Math.max(peakFrameTimeMs, delta);
+            }
+        }
+        lastFrameNanos = now;
+    }
+
+    private static List<String[]> potionRows(MinecraftClient mc, long now) {
+        if (potionCachePlayer != mc.player || now - potionCacheAt >= 250) {
+            potionCachePlayer = mc.player;
+            potionCacheAt = now;
+            List<String[]> rows = new ArrayList<>();
+            for (StatusEffectInstance effect : mc.player.getStatusEffects()) {
+                int sec = effect.getDuration() / 20;
+                rows.add(new String[]{
+                        effect.getEffectType().value().getName().getString() + " " + (effect.getAmplifier() + 1),
+                        effect.isInfinite() ? "∞" : String.format(Locale.ROOT, "%d:%02d", sec / 60, sec % 60)
+                });
+            }
+            potionCache = rows;
+        }
+        return potionCache;
+    }
 
     public static void render(DrawContext c) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (Config.off || mc.player == null || mc.world == null || mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
+        sampleFrameTime();
         int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
 
         SIZE.clear();
@@ -80,14 +122,9 @@ public final class Hud {
                 ay += 22;
             }
         }
-        if (Config.on("PotionHUD") && !mc.player.getStatusEffects().isEmpty()) {
-            List<String[]> rows = new ArrayList<>();
-            for (StatusEffectInstance e : mc.player.getStatusEffects()) {
-                int sec = e.getDuration() / 20;
-                rows.add(new String[]{e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1),
-                        e.isInfinite() ? "∞" : String.format("%d:%02d", sec / 60, sec % 60)});
-            }
-            list(c, mc, "Potions", "Зелья", rows, 6, h / 2 - 70);
+        if (Config.on("PotionHUD")) {
+            List<String[]> rows = potionRows(mc, now);
+            if (!rows.isEmpty()) list(c, mc, "Potions", "Зелья", rows, 6, h / 2 - 70);
         }
         List<String[]> binds = new ArrayList<>();
         for (int i = 0; i < 5; i++)
@@ -145,7 +182,18 @@ public final class Hud {
     private static long started = System.currentTimeMillis();
     private static String death;
 
-    static void reset() { death = null; clicks.clear(); slotX = -1; }
+    static void reset() {
+        death = null;
+        clicks.clear();
+        slotX = -1;
+        potionCachePlayer = null;
+        potionCache = List.of();
+        potionCacheAt = 0;
+        lastFrameNanos = 0;
+        frameWindowStartNanos = 0;
+        frameTimeMs = peakFrameTimeMs = 0;
+        SIZE.clear();
+    }
 
     private static void info(DrawContext c, MinecraftClient mc, int h) {
         var p = mc.player;

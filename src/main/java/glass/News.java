@@ -24,16 +24,26 @@ public final class News {
 
     static void init() {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> { greet = true; top = 0; Actions.target = null; Fifteen.reset(); Fx.reset(); Hud.reset(); });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { near.clear(); lines.clear(); Actions.target = null; Fifteen.reset(); if (Config.on("AutoClean")) System.gc(); });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
+            near.clear();
+            lines.clear();
+            Actions.target = null;
+            Fifteen.reset();
+            Tags.clearCaches();
+            Plus.clearRenderCaches();
+        });
     }
 
-    /** Frees memory only when a short stall cannot be noticed: window hidden or a screen open. */
+    /** Release references to NovaGlass caches while idle; never force a JVM-wide garbage collection. */
     private static void clean(MinecraftClient mc) {
-        Runtime r = Runtime.getRuntime();
-        if (Config.on("AutoClean") && System.currentTimeMillis() - cleaned > 120_000 && (mc.currentScreen != null || !mc.isWindowFocused())
-                && r.totalMemory() - r.freeMemory() > r.maxMemory() * .8) {
-            cleaned = System.currentTimeMillis();
-            System.gc();
+        long now = System.currentTimeMillis();
+        if (Config.on("AutoClean") && now - cleaned > 120_000
+                && (mc.currentScreen != null || !mc.isWindowFocused())) {
+            cleaned = now;
+            near.clear();
+            lines.clear();
+            Tags.clearCaches();
+            Plus.clearRenderCaches();
         }
     }
 
@@ -55,9 +65,11 @@ public final class News {
         if (++ticks % 10 != 0) return;
         clean(mc);
         near.clear();
-        for (var o : mc.world.getPlayers())
-            if (o != p && !o.isSpectator() && !o.isInvisible() && p.distanceTo(o) <= 100) near.add(o);
-        near.sort(Comparator.comparingDouble(p::distanceTo));
+        if (Config.on("Nearby")) {
+            for (var o : mc.world.getPlayers())
+                if (o != p && !o.isSpectator() && !o.isInvisible() && p.distanceTo(o) <= 100) near.add(o);
+            near.sort(Comparator.comparingDouble(p::distanceTo));
+        }
         lines.clear();
         var inv = p.getInventory();
         var pos = p.getBlockPos();

@@ -1,44 +1,33 @@
-# NovaGlass — Minecraft 1.21.11
+# NovaGlass 16.1.0 — Minecraft 1.21.11
 
-Fabric client mod for **Minecraft 1.21.11**.
+Клиентский Fabric-мод с HUD, косметическими эффектами, настройками интерфейса и игровыми командами.
 
-## Download the mod
+## Скачать и собрать
 
-1. Open **Actions** → **Build NovaGlass**.
-2. Open the latest successful run.
-3. Download the artifact **NovaGlass-v16-Minecraft-1.21.11**.
-4. Extract the downloaded ZIP; the installable mod JAR is inside.
+1. Открой вкладку **Actions** и выбери последний успешный запуск **Build NovaGlass**.
+2. В блоке **Artifacts** скачай `NovaGlass-v16.1-Minecraft-1.21.11`.
+3. Распакуй ZIP и положи JAR в папку `mods` профиля Fabric для Minecraft 1.21.11.
 
-Every push to `main` starts a build automatically. The workflow uses Java 21 and Gradle 9.2.1.
+Сборка использует Java 21 и Gradle 9.2.1. Каждый push в `main` автоматически запускает CI.
 
-## Performance profile
+## Производительность
 
-The lightweight profile is enabled by default. It leaves Minecraft's own graphics settings, mouse sensitivity, key bindings, fullscreen mode, render distance, VSync and FPS limit untouched.
+Лёгкий профиль NovaGlass включён по умолчанию. Он подавляет тяжёлые дополнительные эффекты самого мода, но не уменьшает дальность прорисовки и симуляции Minecraft, не меняет мышь, клавиши, VSync или лимит FPS.
 
-It temporarily suppresses expensive optional NovaGlass effects (extra particles, custom name-tag raycasts, HUD shadows, hitboxes and animated overlays). Turn it on or off from the menu's **FPS profile** control, or use:
+Кнопка «Лёгкая графика» выставляет минимум **20 чанков прорисовки** и **10 чанков симуляции**, сохраняя уже более высокие значения.
 
-- `/nova perf` — toggle the profile.
-- `/nova perf on` — enable it.
-- `/nova perf off` — disable it.
-- `/nova status` — show FPS, FPS cap, render/simulation distance, VSync and profile state.
+Команды:
+- `/nova perf`, `/nova perf on`, `/nova perf off` — управление лёгким профилем.
+- `/nova status` — FPS, frame time, peak frame time, FPS cap, render/simulation distance, VSync.
+- `/nova help` — список команд.
+- `/kfg 1-3` и `/kfg save 1-3` — слоты конфигурации.
 
-Modules selected in the menu remain selected; the performance profile only suspends the heavier ones until it is turned off.
+Подробная история версий — [CHANGELOG-RU.md](CHANGELOG-RU.md). Техническая проверка — [PERFORMANCE-RU.md](PERFORMANCE-RU.md).
 
-## Commands
+## Почему 1.21.11
 
-- `/nova` — toggle NovaGlass HUD/effects.
-- `/nova help` — show command help.
-- `/nova note <text>` — show a note on screen.
-- `/nova timer <seconds>` — timer from 1 to 86400 seconds.
-- `/nova alarm HH:mm` — local-time alarm.
-- `/nova calc <expression>` — basic arithmetic, e.g. `/nova calc 64*27`.
-- `/nova snake` — open the Snake mini-game.
-- `/nova random` — choose a random theme.
-- `/kfg 1`, `/kfg 2`, `/kfg 3` — load a configuration slot.
-- `/kfg save 1`, `/kfg save 2`, `/kfg save 3` — save a configuration slot.
+Перенос с 1.21.1 сделан для соответствия серверам и сборкам, использующим Minecraft 1.21.11. Совпадение версии клиента снижает риск несовместимости по версии, но не гарантирует подключение к каждому серверу.
 
-## Compatibility
+## Сборка
 
-- Minecraft: 1.21.11
-- Fabric Loader, Fabric API and Yarn versions: `gradle.properties`
-- Java: 21
+Java 21 · Gradle 9.2.1 · Fabric. Каждый push в `main` запускает GitHub Actions.

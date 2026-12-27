@@ -40,6 +40,11 @@ public final class Fifteen {
                     world.addParticleClient(ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
         });
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("nova")
+                .executes(c -> { Plus.toggle(); return 1; })
+                .then(literal("perf").executes(c -> Plus.setPerformance(!Config.performanceMode))
+                        .then(literal("on").executes(c -> Plus.setPerformance(true)))
+                        .then(literal("off").executes(c -> Plus.setPerformance(false))))
+                .then(literal("status").executes(c -> Plus.status()))
                 .then(literal("help").executes(c -> { say("/nova (toggle), /nova perf [on|off], /nova status, /nova note <text>, /nova timer <1-86400>, /nova alarm HH:mm, /nova calc <expr>, /nova snake, /nova random, /kfg <1-3>, /kfg save <1-3>"); return 1; }))
                 .then(literal("note").then(argument("text", StringArgumentType.greedyString()).executes(c -> { note = StringArgumentType.getString(c, "text"); return 1; })))
                 .then(literal("timer").then(argument("sec", StringArgumentType.word()).executes(c -> {

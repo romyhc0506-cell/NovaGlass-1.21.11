@@ -4,7 +4,6 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
 import glass.mixin.ScreenPos;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -26,8 +25,6 @@ public final class Extras {
     private static final String[] cachedCommands = new String[5];
 
     public static void init() {
-        // set every frame, so server time packets cannot make the sky flicker
-        WorldRenderEvents.START_MAIN.register(ctx -> setDay(MinecraftClient.getInstance()));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             for (int i = 0; i < 5; i++) {
                 boolean now = !Config.off && Config.keys[i] > 0 && InputUtil.isKeyPressed(mc.getWindow(), Config.keys[i]);
@@ -41,6 +38,7 @@ public final class Extras {
                     mc.player.networkHandler.sendChatCommand(cmd);
                 down[i] = now;
             }
+            if (mc.world != null) setDay(mc);
         });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (screen instanceof InventoryScreen) ScreenEvents.afterRender(screen).register((s, c, mx, my, d) -> {

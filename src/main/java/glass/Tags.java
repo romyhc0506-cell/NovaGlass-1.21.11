@@ -36,6 +36,15 @@ public final class Tags {
     private static ClientWorld visibleWorld;
     private static long nextVisibilityScan;
     private static boolean lastThirdPerson;
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+
+    static void clearCaches() {
+        VISIBLE_PLAYERS.clear();
+        visibleWorld = null;
+        nextVisibilityScan = 0;
+    }
     /** Picks the totem / blade skin chosen in the menu (see assets/minecraft/items). */
     private static final class Skin implements NumericProperty {
         static final MapCodec<Skin> CODEC = MapCodec.unit(new Skin());
@@ -102,7 +111,7 @@ public final class Tags {
             if (!off.isEmpty()) text(ctx, m, off.getName().getString(), -0.62f - p.getHeight(), 0xFFFFD040);
 
             int i = 0;
-            for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            for (EquipmentSlot s : ARMOR_SLOTS) {
                 m.push();
                 m.translate((i++ - 1.5) * .32, .45, 0);
                 m.scale(.3f, .3f, .01f);
