@@ -6,7 +6,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = 'NovaGlass-v16.3.0-1.21.11'
+    archivesName = 'NovaGlass-v16.4.0-1.21.11'
 }
 
 repositories {
