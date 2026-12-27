@@ -102,12 +102,17 @@ public class GlassVisuals implements ClientModInitializer {
         var view = mc.options.getViewDistance();
         var sim = mc.options.getSimulationDistance();
         if (Config.on("LowMemory")) {
-            if (view.getValue() > 10) { oldView = view.getValue(); view.setValue(10); }
-            if (sim.getValue() > 8) { oldSim = sim.getValue(); sim.setValue(8); }
+            if (view.getValue() > 20) { oldView = view.getValue(); view.setValue(20); }
+            if (sim.getValue() > 10) { oldSim = sim.getValue(); sim.setValue(10); }
         } else {
             if (oldView > 0) view.setValue(oldView);
             if (oldSim > 0) sim.setValue(oldSim);
             oldView = oldSim = -1;
+        }
+        if (Config.off) {
+            if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
+            if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
+            return;
         }
         if (mc.player == null || mc.world == null) return;
 
