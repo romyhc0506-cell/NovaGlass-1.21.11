@@ -47,7 +47,7 @@ public final class Plus {
         opt("HurtFlash", "power,Сила,14,22,7");
         opt("CombatFeed", "rows,Строки,5,7,3");
         for (String s : ("Crosshair=Свой прицел вместо обычного|HitParticles=Искры из цели при ударе|JumpCircle=Круг частиц при прыжке|Trail=След за тобой (F5)|Halo=Нимб над головой (F5)|AlwaysDay=Всегда светлое небо|Rainbow=Цвет мода переливается|"
-                + "GlassButtons=Стеклянные кнопки в меню игры|MenuBlur=Размытие за меню мода|Snow=Снег в главном меню|GlassChat=Цветной фон чата|Watermark=Плашка с ником, FPS и пингом|FPS=Кадры в секунду|Ping=Задержка до сервера|Coordinates=Твои координаты|"
+                + "GlassButtons=Стеклянные кнопки в меню игры|MenuBlur=Мягкое затемнение за меню без шейдеров|Snow=Снег в главном меню|GlassChat=Цветной фон чата|Watermark=Плашка с ником, FPS и пингом|FPS=Кадры в секунду|Ping=Задержка до сервера|Coordinates=Твои координаты|"
                 + "Direction=Куда ты смотришь|Speed=Скорость в блоках за секунду|Clock=Настоящее время|CPS=Клики в секунду|Keystrokes=Нажатые клавиши|ArmorHUD=Твоя броня сбоку|PotionHUD=Активные зелья|TargetHUD=Карточка цели под прицелом|GlassHotbar=Стеклянный хотбар|"
                 + "InvText=Подпись в инвентаре|TabList=Свой список игроков|Zoom=Приближение на клавишу C|ToggleSprint=Бег без удержания клавиши|LowMemory=Режет дальность и FPS в фоне|Durability=Проценты прочности брони|Memory=Сколько занято памяти|Session=Время в игре|"
                 + "Nether=Пересчёт координат в Незер|Death=Где ты умер|Totems=Сколько тотемов|AutoTotem=Сам кладёт тотем в левую руку|AutoPearl=Кидает перку по клавише G|NameTags=Таблички с бронёй и HP|HurtFlash=Красные края при уроне|LowFire=Огонь не закрывает обзор|"
