@@ -90,9 +90,13 @@ public final class HeldItemEditorScreen extends Screen {
         Glass.round(context, armX + 3, by + 13, 16, 31, 4, 0xFFB88C70);
 
         int ix = itemX(), iy = itemY();
-        Glass.round(context, ix - 13, iy - 13, 26, 26, 6, 0xAA202A3A);
-        context.drawItem(previewStack(), ix - 8, iy - 8);
-        context.drawStrokedRectangle(ix - 15, iy - 15, 30, 30, Config.accent());
+        float depthPreviewScale = Math.max(0.8f, Math.min(1.2f, 1.0f + pose()[2] * 0.5f));
+        int previewSize = Math.round(16 * depthPreviewScale);
+        int frameSize = Math.round(26 * depthPreviewScale);
+        Glass.round(context, ix - frameSize / 2, iy - frameSize / 2, frameSize, frameSize, 6, 0xAA202A3A);
+        context.drawItem(previewStack(), ix - previewSize / 2, iy - previewSize / 2);
+        context.drawStrokedRectangle(ix - frameSize / 2, iy - frameSize / 2,
+                frameSize, frameSize, Config.accent());
 
         float[] p = pose();
         String values = String.format(java.util.Locale.ROOT,

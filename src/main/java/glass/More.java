@@ -112,11 +112,13 @@ public final class More {
             }
         // Read the live stack during rendering so rapid offhand swaps never show a stale item.
         if (Config.on("Offhand")) {
+            // Read the live stack on every HUD frame; no ten-tick cache or duplicate News entry.
             ItemStack offhand = mc.player.getOffHandStack();
             String empty = Config.t("Пусто", "Empty");
             String itemName = offhand.isEmpty() ? empty : offhand.getName().getString();
             String label = OffhandLabel.format(Config.t("Левая рука: ", "Offhand: "),
                     empty, itemName, offhand.isEmpty() ? 0 : offhand.getCount());
+            label = mc.textRenderer.trimToWidth(label, Math.max(32, w - 20));
             Hud.plate(c, mc, "Offhand", label, 4, h - 42);
         }
         if (Config.on("ArrayList")) {

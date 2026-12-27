@@ -5,6 +5,9 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.screen.SplashTextRenderer;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.MinecraftClient;
+import glass.Menu;
+import glass.mixin.ScreenAccessor;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -47,11 +50,13 @@ public abstract class TitleScreenMixin {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void novaglass$customizeTitleButtons(CallbackInfo ci) {
+        ButtonWidget realmsButton = null;
         for (Element element : ((ParentElement) (Object) this).children()) {
             if (!(element instanceof ButtonWidget button)) continue;
 
             String label = button.getMessage().getString().toLowerCase(Locale.ROOT);
             if (label.contains("realms")) {
+                realmsButton = button;
                 button.visible = false;
                 continue;
             }
@@ -59,6 +64,17 @@ public abstract class TitleScreenMixin {
             if (label.contains("quit") || label.contains("выйти") || label.contains("ливнуть")) {
                 button.setMessage(Text.literal("Хочешь ливнуть?").formatted(Formatting.RED));
             }
+        }
+
+        // Reuse the unavailable Realms slot for a real NovaGlass action instead of leaving a hole.
+        if (realmsButton != null) {
+            ButtonWidget replacement = ButtonWidget.builder(
+                    Text.literal("NovaGlass"),
+                    button -> MinecraftClient.getInstance().setScreen(new Menu()))
+                    .dimensions(realmsButton.getX(), realmsButton.getY(),
+                            realmsButton.getWidth(), realmsButton.getHeight())
+                    .build();
+            ((ScreenAccessor) (Object) this).nova$addDrawableChild(replacement);
         }
     }
 }
