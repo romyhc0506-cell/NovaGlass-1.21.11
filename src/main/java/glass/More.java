@@ -110,6 +110,15 @@ public final class More {
                     break;
                 }
             }
+        // Read the live stack during rendering so rapid offhand swaps never show a stale item.
+        if (Config.on("Offhand")) {
+            ItemStack offhand = mc.player.getOffHandStack();
+            String empty = Config.t("Пусто", "Empty");
+            String itemName = offhand.isEmpty() ? empty : offhand.getName().getString();
+            String label = OffhandLabel.format(Config.t("Левая рука: ", "Offhand: "),
+                    empty, itemName, offhand.isEmpty() ? 0 : offhand.getCount());
+            Hud.plate(c, mc, "Offhand", label, 4, h - 42);
+        }
         if (Config.on("ArrayList")) {
             int ly = 4;
             for (var e : Config.MODS.entrySet()) {

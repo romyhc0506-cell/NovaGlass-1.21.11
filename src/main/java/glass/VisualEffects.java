@@ -32,6 +32,28 @@ public final class VisualEffects {
         ParticleBudget.add(mc.world, type, x, y, z, vx, vy, vz);
     }
 
+    private static void skyParticle(MinecraftClient mc, ParticleEffect type,
+                                    double forward, double lateral, double height,
+                                    double vx, double vy, double vz) {
+        var player = mc.player;
+        double yaw = Math.toRadians(player.getYaw());
+        double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
+        double rightX = forwardZ, rightZ = -forwardX;
+        double px = player.getX() + forwardX * forward + rightX * lateral;
+        double pz = player.getZ() + forwardZ * forward + rightZ * lateral;
+        ParticleBudget.add(mc.world, type, true, false, px, player.getY() + height, pz, vx, vy, vz);
+    }
+
+    private static void skyRing(MinecraftClient mc, ParticleEffect type, double forward,
+                                double radius, double height, double verticalRadius,
+                                int count, double phase) {
+        for (int i = 0; i < count; i++) {
+            double angle = phase + Math.PI * 2.0 * i / count;
+            skyParticle(mc, type, forward, Math.cos(angle) * radius,
+                    height + Math.sin(angle) * verticalRadius, 0, 0, 0);
+        }
+    }
+
     private static void ring(MinecraftClient mc, ParticleEffect type, double x, double y, double z,
                              double radius, int count) {
         int points = mc.getCurrentFps() > 0 && mc.getCurrentFps() < 35 ? Math.max(6, count / 2) : count;
@@ -75,53 +97,52 @@ public final class VisualEffects {
         boolean night = dayTime >= 13000 && dayTime <= 23000;
         boolean lowFps = mc.getCurrentFps() > 0 && mc.getCurrentFps() < 40;
 
-        // 1–9: layered night-sky effects.
-        if (sky && night) {
-            if (Config.on("Aurora") && ticks % (lowFps ? 12 : 5) == 0) {
+        // Sky particles are anchored in front of the camera and work at any time of day.
+        if (sky) {
+            if (SkyEffectRules.shouldEmit(true, Config.on("Aurora"), ticks, 5, 0)) {
                 for (int i = 0; i < 4; i++) {
                     double a = ticks * .018 + i * .72;
-                    emit(mc, greenDust(.8f), x + Math.cos(a) * 13, y + 15 + Math.sin(a * 1.7) * 2,
-                            z + Math.sin(a) * 13, -Math.sin(a) * .012, .002, Math.cos(a) * .012);
+                    skyParticle(mc, greenDust(.8f), 13 + i * .35, Math.cos(a) * 4,
+                            12 + Math.sin(a * 1.7) * 1.6, -Math.sin(a) * .012, .002, Math.cos(a) * .012);
                 }
             }
-            if (Config.on("Constellations") && ticks % 18 == 0) {
-                for (int i = 0; i < 6; i++) {
-                    double a = i * Math.PI / 3.0;
-                    emit(mc, ParticleTypes.END_ROD, x + Math.cos(a) * 17, y + 19 + (i % 2) * 1.4,
-                            z + Math.sin(a) * 17, 0, 0, 0);
-                }
+            if (SkyEffectRules.shouldEmit(true, Config.on("Constellations"), ticks, 18, 3)) {
+                double[][] stars = {{-3, 0}, {-1, 2}, {1, 1}, {3, 3}, {2, -2}, {-2, -3}};
+                for (double[] star : stars)
+                    skyParticle(mc, ParticleTypes.END_ROD, 14, star[0], 12 + star[1], 0, 0, 0);
             }
-            if (Config.on("MeteorShower") && ticks % 180 == 0) {
-                double sx = x + random.nextInt(25) - 12, sz = z + random.nextInt(25) - 12;
-                double sy = y + 20 + random.nextInt(5);
+            if (SkyEffectRules.shouldEmit(true, Config.on("MeteorShower"), ticks, 180, 22)) {
+                double distance = 12 + random.nextInt(6);
+                double lateral = random.nextInt(11) - 5;
+                double height = 13 + random.nextInt(3);
                 for (int i = 0; i < 7; i++)
-                    emit(mc, ParticleTypes.FIREWORK, sx - i * .45, sy - i * .28, sz + i * .35, -.03, -.025, .02);
+                    skyParticle(mc, ParticleTypes.FIREWORK, distance - i * .45, lateral - i * .3,
+                            height + i * .28, -.03, -.025, .02);
             }
-            if (Config.on("Starfield") && ticks % (lowFps ? 12 : 6) == 0)
-                emit(mc, ParticleTypes.END_ROD, x + random.nextInt(33) - 16, y + 12 + random.nextInt(10),
-                        z + random.nextInt(33) - 16, 0, .001, 0);
-            if (Config.on("MoonHalo") && ticks % 20 == 0) {
-                double phase = ticks * .01;
-                for (int i = 0; i < 8; i++) {
-                    double a = phase + i * Math.PI / 4.0;
-                    emit(mc, greenDust(.65f), x + Math.cos(a) * 4, y + 20, z + Math.sin(a) * 4, 0, 0, 0);
-                }
-            }
-            if (Config.on("Nebula") && ticks % (lowFps ? 14 : 8) == 0)
+            if (SkyEffectRules.shouldEmit(true, Config.on("Starfield"), ticks, lowFps ? 12 : 6, 1))
+                skyParticle(mc, ParticleTypes.END_ROD, 10 + random.nextInt(9), random.nextInt(13) - 6,
+                        9 + random.nextInt(7), 0, .001, 0);
+            if (SkyEffectRules.shouldEmit(true, Config.on("MoonHalo"), ticks, 20, 7))
+                skyRing(mc, greenDust(.65f), 16, 3.2, 13, 1.2, 8, ticks * .01);
+            if (SkyEffectRules.shouldEmit(true, Config.on("Nebula"), ticks, lowFps ? 14 : 8, 2)) {
                 for (int i = 0; i < 3; i++)
-                    emit(mc, ParticleTypes.PORTAL, x + random.nextInt(19) - 9, y + 13 + random.nextInt(5),
-                            z + random.nextInt(19) - 9, 0, .012, 0);
-            if (Config.on("SkySparks") && ticks % (lowFps ? 16 : 9) == 0)
-                for (int i = 0; i < 2; i++)
-                    emit(mc, ParticleTypes.ELECTRIC_SPARK, x + random.nextInt(23) - 11, y + 10 + random.nextInt(8),
-                            z + random.nextInt(23) - 11, 0, .012, 0);
-            if (Config.on("SkyComet") && ticks % 48 == 0) {
-                double sx = x + random.nextInt(17) - 8, sy = y + 18, sz = z + random.nextInt(17) - 8;
-                for (int i = 0; i < 5; i++)
-                    emit(mc, ParticleTypes.END_ROD, sx - i * .5, sy - i * .22, sz + i * .3, -.02, -.01, .01);
+                    skyParticle(mc, ParticleTypes.PORTAL, 11 + random.nextInt(8), random.nextInt(13) - 6,
+                            10 + random.nextInt(5), 0, .012, 0);
             }
-            if (Config.on("Eclipse") && ticks % 24 == 0)
-                ring(mc, ParticleTypes.SOUL_FIRE_FLAME, x, y + 16, z, 3.2, 8);
+            if (SkyEffectRules.shouldEmit(true, Config.on("SkySparks"), ticks, lowFps ? 16 : 9, 4)) {
+                for (int i = 0; i < 2; i++)
+                    skyParticle(mc, ParticleTypes.ELECTRIC_SPARK, 9 + random.nextInt(9), random.nextInt(13) - 6,
+                            8 + random.nextInt(8), 0, .012, 0);
+            }
+            if (SkyEffectRules.shouldEmit(true, Config.on("SkyComet"), ticks, 48, 11)) {
+                double distance = 13 + random.nextInt(5);
+                double lateral = random.nextInt(9) - 4;
+                for (int i = 0; i < 5; i++)
+                    skyParticle(mc, ParticleTypes.END_ROD, distance - i * .5, lateral - i * .25,
+                            13 + i * .22, -.02, -.01, .01);
+            }
+            if (SkyEffectRules.shouldEmit(true, Config.on("Eclipse"), ticks, 24, 13))
+                skyRing(mc, ParticleTypes.SOUL_FIRE_FLAME, 15, 2.8, 12, 1.4, 8, ticks * .025);
         }
 
         // 10–17: environment-specific ambience.

@@ -148,11 +148,12 @@ public class GlassVisuals implements ClientModInitializer {
 
         Actions.totem(mc);
         while (pearl.wasPressed()) Actions.pearl(mc);
+        // Give sky effects the first share of the per-tick cosmetic particle budget.
+        VisualEffects.tick(mc);
         Fx.tick(mc, dust(.6f));
         More.tick(mc);
         News.tick(mc);
         Fifteen.tick(mc, dust(.8f));
-        VisualEffects.tick(mc);
         if (Config.on("SneakToggle") && mc.currentScreen == null) { mc.options.sneakKey.setPressed(true); sneaking = true; }
         else if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
         var t = Actions.target;
