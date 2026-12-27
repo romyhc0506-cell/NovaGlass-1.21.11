@@ -42,7 +42,7 @@ public final class Fifteen {
         ClientPlayerBlockBreakEvents.AFTER.register((world, player, pos, state) -> {
             if (Config.on("BreakSparks"))
                 for (int i = 0; i < 12; i++)
-                    world.addParticleClient(ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
+                    ParticleBudget.add(world, ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
         });
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("nova")
                 .executes(c -> { Plus.toggle(); return 1; })
@@ -94,6 +94,7 @@ public final class Fifteen {
         dead = false;
         damageAt = 0;
         PROJECTILE_CACHE.clear();
+        ParticleBudget.reset();
         projectileWorld = null;
         nextProjectileScan = 0;
         CombatFeed.reset();
@@ -102,7 +103,7 @@ public final class Fifteen {
     static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
 
     private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
-        mc.world.addParticleClient(e, true, false, x, y, z, 0, 0, 0);
+        mc.ParticleBudget.add(world, e, true, false, x, y, z, 0, 0, 0);
     }
 
     static void tick(MinecraftClient mc, ParticleEffect color) {
@@ -144,7 +145,7 @@ public final class Fifteen {
             dot(mc, ParticleTypes.HEART, x, y + p.getHeight() + .2, z);
         if (Config.on("LevelFx") && level >= 0 && p.experienceLevel > level)
             for (int i = 0; i < 40; i++)
-                mc.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
+                mc.ParticleBudget.add(world, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
         level = p.experienceLevel;
         if (hit != null && hit.getHealth() < hitHp) {
             damage = hitHp - hit.getHealth();
