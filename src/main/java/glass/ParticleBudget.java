@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 /**
  * Shared per-client-tick particle budget for NovaGlass cosmetic effects.
- * Performance mode caps cosmetic particles at 32; normal mode allows up to 64.
+ * The per-tick cap adapts to FPS; performance mode allows 12–32 and normal mode 20–64.
  * Vanilla/server particles are not affected.
  */
 public final class ParticleBudget {
@@ -15,6 +15,7 @@ public final class ParticleBudget {
     private static World activeWorld;
     private static long activeTick = Long.MIN_VALUE;
     private static int emitted;
+    private static int activeLimit = NORMAL_MAX_PER_TICK;
 
     private ParticleBudget() { }
 
@@ -40,8 +41,9 @@ public final class ParticleBudget {
             activeWorld = world;
             activeTick = tick;
             emitted = 0;
+            activeLimit = currentLimit();
         }
-        int limit = currentLimit();
+        int limit = activeLimit;
         if (emitted >= limit) return false;
         emitted++;
         return true;
