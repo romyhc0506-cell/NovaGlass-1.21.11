@@ -41,12 +41,14 @@ public final class CombatFeed {
 
         var player = client.player;
         float health = player.getHealth();
-        if (trackedWorld != client.world || trackedPlayer != player) {
+        if (trackedWorld != client.world) {
             trackedWorld = client.world;
+            EVENTS.clear();
+        }
+        if (trackedPlayer != player) {
             trackedPlayer = player;
             previousHealth = health;
             wasDead = health <= 0;
-            EVENTS.clear();
             return;
         }
 
