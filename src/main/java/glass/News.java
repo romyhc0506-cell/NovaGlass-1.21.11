@@ -79,7 +79,7 @@ public final class News {
         add("Angles", String.format("Угол %.0f / %.0f", net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw()), p.getPitch()));
         add("Compass", "Компас " + new String[]{"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"}[Math.floorMod(Math.round(p.getYaw() / 45), 8)]);
         if (mc.interactionManager != null) add("GameMode", "Режим " + mc.interactionManager.getCurrentGameMode().getId());
-        add("Online", "Онлайн " + p.networkHandler.getPlayerList().size());
+        if (p.networkHandler != null) add("Online", "Онлайн " + p.networkHandler.getPlayerList().size());
         int all = 0, bad = 0;
         if (Config.on("Entities") || Config.on("Hostiles")) for (var e : mc.world.getEntities())
             if (e != p && e.squaredDistanceTo(p) < 1024) { all++; if (e instanceof Monster) bad++; }
