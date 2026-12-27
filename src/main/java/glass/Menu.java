@@ -133,8 +133,8 @@ public class Menu extends Screen {
             }
             return out;
         }
-        return tab != 2 ? new String[0] : new String[]{Config.t("Переместить", "Move"), Config.t("Бинды", "Binds"), Config.t("Мои настройки", "My settings"), Config.t("Тема: ", "Theme: ") + Config.t(new String[]{"фиолет", "лёд", "роза", "мята", "янтарь", "моно"}[Config.color], new String[]{"violet", "ice", "rose", "mint", "amber", "mono"}[Config.color]),
-                Config.t("Прозрачнее", "Clearer"), Config.t("Плотнее", "Denser"), new String[]{"Пацанский", "Русский", "English"}[Config.lang], Config.t("FPS буст", "FPS boost"), Config.t("Удар: " + Fun.SWINGS[Config.swing], "Swing: " + Fun.SWINGS[Config.swing]), textRenderer.trimToWidth(Config.t("Звук: ", "Sound: ") + switch (Config.sound) { case "Выкл" -> Config.t("Выкл", "Off"); case "Колокол" -> Config.t("Колокол", "Bell"); case "Наковальня" -> Config.t("Наковальня", "Anvil"); case "Опыт" -> Config.t("Опыт", "XP"); default -> Config.sound; }, 126), Config.t("Папка звуков", "Sound folder"), Config.t("Сброс позиций", "Reset positions")};
+        return tab != 2 ? new String[0] : new String[]{Config.t("Переместить", "Move"), Config.t("Бинды", "Binds"), Config.t("Лёгкая графика", "Light graphics"), Config.t("Тема: ", "Theme: ") + Config.t(new String[]{"фиолет", "лёд", "роза", "мята", "янтарь", "моно"}[Config.color], new String[]{"violet", "ice", "rose", "mint", "amber", "mono"}[Config.color]),
+                Config.t("Прозрачнее", "Clearer"), Config.t("Плотнее", "Denser"), new String[]{"Пацанский", "Русский", "English"}[Config.lang], Config.t("FPS профиль: " + (Config.performanceMode ? "ВКЛ" : "ВЫКЛ"), "FPS profile: " + (Config.performanceMode ? "ON" : "OFF")), Config.t("Удар: " + Fun.SWINGS[Config.swing], "Swing: " + Fun.SWINGS[Config.swing]), textRenderer.trimToWidth(Config.t("Звук: ", "Sound: ") + switch (Config.sound) { case "Выкл" -> Config.t("Выкл", "Off"); case "Колокол" -> Config.t("Колокол", "Bell"); case "Наковальня" -> Config.t("Наковальня", "Anvil"); case "Опыт" -> Config.t("Опыт", "XP"); default -> Config.sound; }, 126), Config.t("Папка звуков", "Sound folder"), Config.t("Сброс позиций", "Reset positions")};
     }
 
     @Override public void render(DrawContext c, int mx, int my, float d) {
@@ -168,15 +168,16 @@ public class Menu extends Screen {
         c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 227, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
             int bx = x + 100 + (i % 2) * 138 + Math.round((1 - cards) * (20 + i * 6)), by = y + 14 + (i / 2) * 27;
+            boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
             Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
             c.drawItem(STACKS.computeIfAbsent(ICONS.get(mods[i]), net.minecraft.item.ItemStack::new), bx + 4, by + 3);
-            c.drawText(textRenderer, textRenderer.trimToWidth(NAMES.get(mods[i])[Config.lang], 78), bx + 23, by + 8, on ? -1 : 0xFF666677, false);
+            c.drawText(textRenderer, textRenderer.trimToWidth(NAMES.get(mods[i])[Config.lang], 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
             float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
             k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
             knobs.put(mods[i], k);
-            Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : 0xFF2C2C38);
+            Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : selected ? 0xFF70552B : 0xFF2C2C38);
             Glass.round(c, bx + 106 + (int) (k * 11), by + 8, 7, 7, 4, on ? -1 : 0xFF777788);
         }
         if (query.isEmpty() && tab == TABS.length - 4)
@@ -242,8 +243,11 @@ public class Menu extends Screen {
             if (b == 1) {
                 client.setScreen(new Plus.Settings(this, m, name));
             } else {
-                Config.MODS.put(m, !Config.on(m));
-                Hud.toast(name + ": " + (Config.on(m) ? Config.t("вкл", "on") : Config.t("выкл", "off")));
+                Config.MODS.put(m, !Config.configured(m));
+                String state = Config.configured(m) ? Config.t("вкл", "on") : Config.t("выкл", "off");
+                if (Config.performanceMode && Config.configured(m) && !Config.on(m))
+                    state += Config.t(" (ограничено FPS-профилем)", " (limited by FPS profile)");
+                Hud.toast(name + ": " + state);
             }
             client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK, 1.3f));
             return true;
