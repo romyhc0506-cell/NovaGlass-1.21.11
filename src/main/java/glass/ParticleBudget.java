@@ -1,6 +1,7 @@
 package glass;
 
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.world.World;
 
 /**
@@ -17,6 +18,21 @@ public final class ParticleBudget {
 
     private ParticleBudget() { }
 
+    private static int currentLimit() {
+        int fps = MinecraftClient.getInstance().getCurrentFps();
+        if (fps <= 0) fps = 60;
+        if (Config.performanceMode) {
+            if (fps < 24) return 12;
+            if (fps < 40) return 18;
+            if (fps < 55) return 24;
+            return 32;
+        }
+        if (fps < 24) return 20;
+        if (fps < 40) return 30;
+        if (fps < 55) return 44;
+        return 64;
+    }
+
     private static boolean acquire(World world) {
         if (world == null || !world.isClient()) return false;
         long tick = world.getTime();
@@ -25,7 +41,7 @@ public final class ParticleBudget {
             activeTick = tick;
             emitted = 0;
         }
-        int limit = Config.performanceMode ? PERFORMANCE_MAX_PER_TICK : NORMAL_MAX_PER_TICK;
+        int limit = currentLimit();
         if (emitted >= limit) return false;
         emitted++;
         return true;

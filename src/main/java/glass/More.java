@@ -31,10 +31,10 @@ public final class More {
         footstepWingsActive = Config.on("Footsteps")
                 && "Крылья".equals(Plus.val("Footsteps", "style"))
                 && ground && step > .05;
-        if (Config.on("Sakura") && ticks % 3 == 0) ParticleBudget.add(mc.world, ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
-        if (Config.on("Fireflies") && mc.world.getTimeOfDay() % 24000 > 13000 && ticks % 4 == 0)
+        if (Config.on("Sakura") && ticks % (mc.getCurrentFps() < 40 ? 7 : 3) == 0) ParticleBudget.add(mc.world, ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
+        if (Config.on("Fireflies") && mc.world.getTimeOfDay() % 24000 > 13000 && ticks % (mc.getCurrentFps() < 40 ? 8 : 4) == 0)
             ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x + r.nextInt(17) - 8, y + r.nextInt(4), z + r.nextInt(17) - 8, 0, .005, 0);
-        if (Config.on("Footsteps") && ground && step > .05 && ticks % 4 == 0) {
+        if (Config.on("Footsteps") && ground && step > .05 && ticks % (mc.getCurrentFps() < 40 ? 8 : 4) == 0) {
             switch (Plus.val("Footsteps", "style")) {
                 case "Кольца" -> {
                     for (int i = 0; i < 12; i++) {
@@ -57,7 +57,7 @@ public final class More {
                 default -> ParticleBudget.add(mc.world, ParticleTypes.WHITE_ASH, x, y + .1, z, 0, 0, 0);
             }
         }
-        if (Config.on("ElytraTrail") && p.isGliding()) ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
+        if (Config.on("ElytraTrail") && p.isGliding() && ticks % (mc.getCurrentFps() < 40 ? 2 : 1) == 0) ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
         if (ticks % 5 != 0) return;
         lines.clear();
         var pos = p.getBlockPos();

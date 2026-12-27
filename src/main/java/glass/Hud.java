@@ -96,6 +96,7 @@ public final class Hud {
         info(c, mc, h);
         CombatFeed.draw(c, mc, w, h);
         drawToast(c, mc, w, h);
+        VisualEffects.renderTotem(c);
         if (Config.on("Keystrokes")) {
             var o = mc.options;
             int bx = 4, by = h - 90;
