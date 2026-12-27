@@ -149,7 +149,7 @@ public class GlassVisuals implements ClientModInitializer {
             int dots = Plus.num("TargetRing", "count");
             for (int i = 0; i < dots; i++) {
                 double a = i * Math.PI * 2 / dots;
-                mc.ParticleBudget.add(world, dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
             }
         }
         var p = mc.player;
@@ -158,16 +158,16 @@ public class GlassVisuals implements ClientModInitializer {
         if (Config.on("JumpCircle") && wasGround && !ground && p.getVelocity().y > 0)
             for (int i = 0; i < 40; i++) {
                 double a = i * Math.PI / 20;
-                mc.ParticleBudget.add(world, dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
             }
         wasGround = ground;
         boolean third = !mc.options.getPerspective().isFirstPerson();
         if (Config.on("Trail") && third && p.getVelocity().horizontalLengthSquared() > .002)
-            mc.ParticleBudget.add(world, dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
+            ParticleBudget.add(mc.world, dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
         if (Config.on("Halo") && third && p.age % 4 == 0)
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8;
-                mc.ParticleBudget.add(world, dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
             }
     }
 }
