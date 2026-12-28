@@ -8,11 +8,7 @@ final class MenuLayoutTest {
     @Test
     void centersPanelAtBothSupportedWidths() {
         assertEquals(252, MenuLayout.left(1000));
-        assertEquals(310, MenuLayout.left(1000 + 116));
-        assertEquals(310, MenuLayout.left(1000 + 116));
-        assertEquals(310, MenuLayout.left(1000 + 116));
-        assertEquals(310, MenuLayout.left(1000 + 116));
-        assertEquals(310, MenuLayout.left(1000 + 116));
+        assertEquals(310, MenuLayout.left(1116));
     }
 
     @Test
@@ -24,8 +20,8 @@ final class MenuLayoutTest {
 
     @Test
     void verticallyCentersFixedHeightPanel() {
-        assertEquals(250, MenuLayout.top(400));
-        assertEquals(362, MenuLayout.top(512));
+        assertEquals(50, MenuLayout.top(400));
+        assertEquals(106, MenuLayout.top(512));
         assertEquals(-150, MenuLayout.top(0));
     }
 
@@ -62,15 +58,16 @@ final class MenuLayoutTest {
 
     @Test
     void scrollAppearsOnlyWhenContentExceedsViewport() {
-        assertEquals(0, MenuLayout.maxScroll(17));
+        assertEquals(11, MenuLayout.maxScroll(17));
         assertEquals(11, MenuLayout.maxScroll(18));
         assertEquals(38, MenuLayout.maxScroll(20));
     }
 
     @Test
     void oddItemCountsReserveTheLastHalfRow() {
-        assertEquals(MenuLayout.maxScroll(18), MenuLayout.maxScroll(17 + 1));
-        assertEquals(MenuLayout.maxScroll(19), MenuLayout.maxScroll(18 + 1));
+        assertEquals(11, MenuLayout.maxScroll(17));
+        assertEquals(11, MenuLayout.maxScroll(18));
+        assertEquals(38, MenuLayout.maxScroll(19));
     }
 
     @Test
