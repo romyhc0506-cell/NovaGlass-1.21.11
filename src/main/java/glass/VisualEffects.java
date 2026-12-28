@@ -21,11 +21,21 @@ public final class VisualEffects {
     private static World totemWorld;
     private static World lastWorld;
 
-    private VisualEffects() { }
+    // Reuse immutable particle descriptors instead of allocating them on every tick.
+    private static final DustParticleEffect GREEN_DUST_80 = new DustParticleEffect(0x8CFF38, .8f);
+    private static final DustParticleEffect GREEN_DUST_65 = new DustParticleEffect(0x8CFF38, .65f);
+    private static final DustParticleEffect GREEN_DUST_105 = new DustParticleEffect(0x8CFF38, 1.05f);
+    private static final DustParticleEffect BUTTERFLY_CYAN = BUTTERFLY_CYAN;
+    private static final DustParticleEffect BUTTERFLY_PURPLE = BUTTERFLY_PURPLE;
+    private static final DustParticleEffect BUTTERFLY_PINK = BUTTERFLY_PINK;
+    private static final DustParticleEffect BUTTERFLY_CYAN_SMALL = BUTTERFLY_CYAN_SMALL;
+    private static final DustParticleEffect GOLD_DUST = GOLD_DUST;
+    private static final DustParticleEffect WATER_DUST = WATER_DUST;
+    private static final DustParticleEffect WING_BLUE = WING_BLUE;
+    private static final DustParticleEffect WING_PURPLE = WING_PURPLE;
+    private static final DustParticleEffect WING_GLOW = WING_GLOW;
 
-    private static ParticleEffect greenDust(float size) {
-        return new DustParticleEffect(0x8CFF38, size);
-    }
+    private VisualEffects() { }
 
     private static void emit(MinecraftClient mc, ParticleEffect type, double x, double y, double z,
                              double vx, double vy, double vz) {
@@ -56,7 +66,8 @@ public final class VisualEffects {
 
     private static void ring(MinecraftClient mc, ParticleEffect type, double x, double y, double z,
                              double radius, int count) {
-        int points = mc.getCurrentFps() > 0 && mc.getCurrentFps() < 35 ? Math.max(6, count / 2) : count;
+        int fps = mc.getCurrentFps();
+        int points = fps > 0 && fps < 35 ? Math.max(6, count / 2) : count;
         for (int i = 0; i < points; i++) {
             double a = Math.PI * 2.0 * i / points;
             emit(mc, type, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius, 0, 0, 0);
@@ -95,14 +106,15 @@ public final class VisualEffects {
         boolean sky = mc.world.isSkyVisible(p.getBlockPos());
         long dayTime = mc.world.getTimeOfDay() % 24000L;
         boolean night = dayTime >= 13000 && dayTime <= 23000;
-        boolean lowFps = mc.getCurrentFps() > 0 && mc.getCurrentFps() < 40;
+        int currentFps = mc.getCurrentFps();
+        boolean lowFps = currentFps > 0 && currentFps < 40;
 
         // Sky particles are anchored in front of the camera and work at any time of day.
         if (sky) {
             if (SkyEffectRules.shouldEmit(true, Config.on("Aurora"), ticks, 5, 0)) {
                 for (int i = 0; i < 4; i++) {
                     double a = ticks * .018 + i * .72;
-                    skyParticle(mc, greenDust(.8f), 13 + i * .35, Math.cos(a) * 4,
+                    skyParticle(mc, GREEN_DUST_80, 13 + i * .35, Math.cos(a) * 4,
                             12 + Math.sin(a * 1.7) * 1.6, -Math.sin(a) * .012, .002, Math.cos(a) * .012);
                 }
             }
@@ -123,7 +135,7 @@ public final class VisualEffects {
                 skyParticle(mc, ParticleTypes.END_ROD, 10 + random.nextInt(9), random.nextInt(13) - 6,
                         9 + random.nextInt(7), 0, .001, 0);
             if (SkyEffectRules.shouldEmit(true, Config.on("MoonHalo"), ticks, 20, 7))
-                skyRing(mc, greenDust(.65f), 16, 3.2, 13, 1.2, 8, ticks * .01);
+                skyRing(mc, GREEN_DUST_65, 16, 3.2, 13, 1.2, 8, ticks * .01);
             if (SkyEffectRules.shouldEmit(true, Config.on("Nebula"), ticks, lowFps ? 14 : 8, 2)) {
                 for (int i = 0; i < 3; i++)
                     skyParticle(mc, ParticleTypes.PORTAL, 11 + random.nextInt(8), random.nextInt(13) - 6,
@@ -162,13 +174,13 @@ public final class VisualEffects {
                 double orbitZ = z + Math.sin(phase) * 1.65;
                 double wingBeat = .12 + Math.abs(Math.sin(ticks * .22 + butterfly)) * .24;
                 double tilt = Math.sin(phase) * .10;
-                emit(mc, new DustParticleEffect(0x75E7FF, .9f),
+                emit(mc, BUTTERFLY_CYAN,
                         orbitX - wingBeat, orbitY + tilt + .10, orbitZ, 0, .006, 0);
-                emit(mc, new DustParticleEffect(0xB58CFF, .85f),
+                emit(mc, BUTTERFLY_PURPLE,
                         orbitX - wingBeat * .65, orbitY + tilt - .08, orbitZ, 0, .006, 0);
-                emit(mc, new DustParticleEffect(0xFF91D5, .9f),
+                emit(mc, BUTTERFLY_PINK,
                         orbitX + wingBeat, orbitY - tilt + .10, orbitZ, 0, .006, 0);
-                emit(mc, new DustParticleEffect(0x75E7FF, .85f),
+                emit(mc, BUTTERFLY_CYAN_SMALL,
                         orbitX + wingBeat * .65, orbitY - tilt - .08, orbitZ, 0, .006, 0);
                 emit(mc, ParticleTypes.END_ROD, orbitX, orbitY, orbitZ, 0, .008, 0);
             }
@@ -215,7 +227,7 @@ public final class VisualEffects {
                     z - Math.sin(a) * 1.05, 0, .01, 0);
         }
         if (Config.on("PulseAura") && ticks % 24 == 0)
-            ring(mc, greenDust(.65f), x, y + .08, z, .75, 12);
+            ring(mc, GREEN_DUST_65, x, y + .08, z, .75, 12);
         if (Config.on("SprintBurst") && p.isSprinting() && p.getVelocity().horizontalLengthSquared() > .02 && ticks % 4 == 0) {
             double len = Math.sqrt(dx * dx + dz * dz);
             if (len > .001) {
@@ -264,7 +276,7 @@ public final class VisualEffects {
         if (Config.on("WaterfallMist") && p.isTouchingWater() && ticks % 8 == 0)
             emit(mc, ParticleTypes.CLOUD, x + random.nextDouble() * 2 - 1, y + .5 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .008, 0);
         if (Config.on("FloatingDustRays") && sky && ticks % 9 == 0)
-            skyParticle(mc, new DustParticleEffect(0xFFE7A0, .75f), 8, random.nextInt(9) - 4, 6 + random.nextInt(4), 0, .004, 0);
+            skyParticle(mc, GOLD_DUST, 8, random.nextInt(9) - 4, 6 + random.nextInt(4), 0, .004, 0);
         if (Config.on("LavaFlowGlow") && mc.world.getBlockState(p.getBlockPos().down()).isOf(net.minecraft.block.Blocks.LAVA) && ticks % 7 == 0)
             emit(mc, ParticleTypes.SOUL_FIRE_FLAME, x + random.nextDouble() - .5, y + .1, z + random.nextDouble() - .5, 0, .016, 0);
         if (Config.on("BiomeAtmosphere") && ticks % 12 == 0)
@@ -272,14 +284,14 @@ public final class VisualEffects {
         if (Config.on("DepthFog") && sky && ticks % 13 == 0)
             skyParticle(mc, ParticleTypes.WHITE_ASH, 16, random.nextInt(13) - 6, 3 + random.nextInt(5), 0, 0, 0);
         if (Config.on("GlassShards") && ticks % 10 == 0)
-            emit(mc, new DustParticleEffect(0xA9E9FF, .7f), x + random.nextDouble() * 2 - 1, y + .6 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .012, 0);
+            emit(mc, WATER_DUST, x + random.nextDouble() * 2 - 1, y + .6 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .012, 0);
         if (Config.on("EnergyWings") && ticks % (lowFps ? 12 : 7) == 0) {
             double wing = Math.sin(ticks * .12) * .8;
-            emit(mc, new DustParticleEffect(0x7CCBFF, .85f), x - .7, y + 1.1 + wing, z - .25, -.008, .01, 0);
-            emit(mc, new DustParticleEffect(0xC58BFF, .85f), x + .7, y + 1.1 - wing, z - .25, .008, .01, 0);
+            emit(mc, WING_BLUE, x - .7, y + 1.1 + wing, z - .25, -.008, .01, 0);
+            emit(mc, WING_PURPLE, x + .7, y + 1.1 - wing, z - .25, .008, .01, 0);
         }
         if (Config.on("ShadowSilhouette") && ticks % 14 == 0)
-            emit(mc, new DustParticleEffect(0x8B83FF, .55f), x, y + 1.0, z - .55, 0, .003, 0);
+            emit(mc, WING_GLOW, x, y + 1.0, z - .55, 0, .003, 0);
         if (Config.on("AmbientOcclusionFx") && ticks % 15 == 0)
             emit(mc, ParticleTypes.SMOKE, x + random.nextDouble() * 1.5 - .75, y + .1, z + random.nextDouble() * 1.5 - .75, 0, .002, 0);
         if (Config.on("RainbowRefraction") && ticks % 6 == 0) {
@@ -296,7 +308,7 @@ public final class VisualEffects {
         // The skull burst is tied exclusively to the fifth (skull) totem skin.
         if (Config.on("TotemSoul") && Config.totem == 4 && totemUntil > System.currentTimeMillis()
                 && totemWorld == mc.world && ticks % 3 == 0) {
-            emit(mc, greenDust(1.05f), x + random.nextDouble() * .8 - .4, y + .8,
+            emit(mc, GREEN_DUST_105, x + random.nextDouble() * .8 - .4, y + .8,
                     z + random.nextDouble() * .8 - .4, 0, .035, 0);
             emit(mc, ParticleTypes.ELECTRIC_SPARK, x + random.nextDouble() * .8 - .4, y + 1.1,
                     z + random.nextDouble() * .8 - .4, 0, .025, 0);
