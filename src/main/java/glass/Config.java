@@ -1,6 +1,7 @@
 package glass;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -95,6 +96,15 @@ public final class Config {
     }
 
     public static int accent() {
+        if (on("WorldMood")) {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.world != null) {
+                if (mc.world.isRaining()) return 0xFF62B9E8;
+                long dayTime = Math.floorMod(mc.world.getTimeOfDay(), 24000L);
+                if (dayTime >= 12500L && dayTime < 23000L) return 0xFF9A8BE8;
+                if (dayTime >= 0L && dayTime < 1500L) return 0xFFFFB85C;
+            }
+        }
         if (on("Rainbow")) return 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, .6f, 1f);
         return 0xFF000000 | COLORS[Math.floorMod(color, COLORS.length)];
     }
