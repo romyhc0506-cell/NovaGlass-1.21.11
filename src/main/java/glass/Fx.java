@@ -18,7 +18,7 @@ public final class Fx {
     private static String deathPos = "";
 
     private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
-        ParticleBudget.add(mc.world, e, true, false, x, y, z, 0, 0, 0);
+        ParticleBudget.add(mc.world, e, false, false, x, y, z, 0, 0, 0);
     }
 
     static void reset() { deaths = 0; dead = false; deathPos = ""; sampleMs = 0; tps = 20; wasGround = true; }
