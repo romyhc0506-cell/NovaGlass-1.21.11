@@ -28,7 +28,7 @@ public final class MiniPetFeatureRenderer extends FeatureRenderer<PlayerEntityRe
         PlayerEntityModel model = getContextModel();
         matrices.push();
         try {
-            float bob = (float) Math.sin((mc.player.age + mc.getRenderTickCounter().getTickProgress(false)) * 0.12f) * 0.055f;
+            float bob = (float) Math.sin(mc.player.age * 0.12f) * 0.055f;
             // Keep the companion beside the player and slightly above the ground.
             matrices.translate(0.78, 0.72 + bob, 0.18);
             matrices.scale(0.32f, 0.32f, 0.32f);
