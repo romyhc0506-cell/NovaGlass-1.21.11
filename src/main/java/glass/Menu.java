@@ -228,7 +228,7 @@ public class Menu extends Screen {
             if (!MenuLayout.intersectsViewport(by - y)) continue;
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
-            boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
+            boolean hover = MenuLayout.containsItem(mx, my, bx, by);
             Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
             if (on) c.fill(bx, by + 3, bx + 2, by + 20, (titleAccent & 0x00FFFFFF) | 0xCC000000);
             else if (hover) c.fill(bx, by + 3, bx + 2, by + 20, 0x667F8499);
@@ -306,7 +306,7 @@ public class Menu extends Screen {
         for (int i = 0; i < mods.length; i++) {
             int bx = x + MenuLayout.itemX(i), by = y + MenuLayout.itemY(i, contentScroll);
             if (!MenuLayout.intersectsViewport(by - y)) continue;
-            if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
+            if (!MenuLayout.containsItem(mx, my, bx, by)) continue;
             String m = mods[i];
             String[] labels = NAMES.getOrDefault(m, new String[]{m, m, m});
             String name = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
