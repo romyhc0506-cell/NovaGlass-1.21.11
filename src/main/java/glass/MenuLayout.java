@@ -30,12 +30,15 @@ final class MenuLayout {
     }
 
     static int itemY(int index, int scroll) {
-        return GRID_TOP + Math.floorDiv(index, 2) * GRID_STEP - Math.max(0, scroll);
+        long row = Math.floorDiv((long) index, 2L);
+        long y = GRID_TOP + row * GRID_STEP - Math.max(0L, (long) scroll);
+        return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, y));
     }
 
     static int maxScroll(int itemCount) {
-        int rows = (Math.max(0, itemCount) + 1) / 2;
-        return Math.max(0, rows * GRID_STEP - GRID_HEIGHT);
+        long rows = (Math.max(0L, (long) itemCount) + 1L) / 2L;
+        long scroll = Math.max(0L, rows * GRID_STEP - GRID_HEIGHT);
+        return (int) Math.min(Integer.MAX_VALUE, scroll);
     }
 
     static int clampScroll(int scroll, int maxScroll) {
@@ -43,11 +46,12 @@ final class MenuLayout {
     }
 
     static boolean intersectsViewport(int itemTop) {
-        return itemTop + ITEM_HEIGHT >= GRID_TOP && itemTop <= GRID_BOTTOM;
+        long top = itemTop;
+        return top + ITEM_HEIGHT >= GRID_TOP && top <= GRID_BOTTOM;
     }
 
     static boolean containsItem(double mouseX, double mouseY, int itemLeft, int itemTop) {
-        return mouseX >= itemLeft && mouseX < itemLeft + ITEM_WIDTH
-                && mouseY >= itemTop && mouseY < itemTop + ITEM_HEIGHT;
+        return mouseX >= itemLeft && mouseX < (double) itemLeft + ITEM_WIDTH
+                && mouseY >= itemTop && mouseY < (double) itemTop + ITEM_HEIGHT;
     }
 }
