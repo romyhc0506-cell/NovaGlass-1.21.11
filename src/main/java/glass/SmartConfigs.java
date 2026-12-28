@@ -141,8 +141,17 @@ public final class SmartConfigs {
             try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
                 properties.store(writer, "NovaGlass Smart Configs");
             }
-            Files.move(temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException ignored) {
+            try {
+                Files.move(temporary, FILE, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException error) {
+            try {
+                Files.deleteIfExists(temporary);
+            } catch (IOException cleanupError) {
+                error.addSuppressed(cleanupError);
+            }
             Hud.toast("Не удалось сохранить Smart Configs");
         }
     }
