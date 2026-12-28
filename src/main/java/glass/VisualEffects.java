@@ -51,7 +51,7 @@ public final class VisualEffects {
         double rightX = forwardZ, rightZ = -forwardX;
         double px = player.getX() + forwardX * forward + rightX * lateral;
         double pz = player.getZ() + forwardZ * forward + rightZ * lateral;
-        ParticleBudget.add(mc.world, type, true, false, px, player.getY() + height, pz, vx, vy, vz);
+        ParticleBudget.add(mc.world, type, false, false, px, player.getY() + height, pz, vx, vy, vz);
     }
 
     private static void skyRing(MinecraftClient mc, ParticleEffect type, double forward,
