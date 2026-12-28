@@ -36,8 +36,8 @@ final class MenuAnimationTest {
     }
 
     @Test
-    void invalidCurrentOrTargetReturnsFiniteTarget() {
+    void invalidCurrentOrTargetKeepsTheFiniteValue() {
         assertEquals(1f, MenuAnimation.approach(Float.NaN, 1f, 8f, 1f / 60f));
-        assertEquals(0f, MenuAnimation.approach(0f, Float.NaN, 8f, 1f / 60f));
+        assertEquals(0.25f, MenuAnimation.approach(0.25f, Float.NaN, 8f, 1f / 60f));
     }
 }
