@@ -186,6 +186,25 @@ public final class Fifteen {
 
     private static void cosmetics(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
         double yaw = Math.toRadians(mc.player.bodyYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw), sx = -fz, sz = fx;
+        if (Config.on("GalaxyTrail")) {
+            for (int i = 0; i < 2; i++) {
+                double back = .35 + i * .24;
+                double phase = ticks * .22 + i * 1.7;
+                double sway = Math.sin(phase) * .16;
+                dot(mc, ParticleTypes.PORTAL, x - fx * back + sx * sway,
+                        y + .78 + Math.cos(phase) * .12, z - fz * back + sz * sway);
+            }
+            if (ticks % 6 == 0) dot(mc, ParticleTypes.END_ROD, x - fx * .55, y + .92, z - fz * .55);
+        }
+        if (Config.on("CrystalTrail")) {
+            for (int i = 0; i < 2; i++) {
+                double back = .30 + i * .27;
+                double sway = Math.sin(ticks * .18 + i * Math.PI) * .12;
+                dot(mc, ParticleTypes.SNOWFLAKE, x - fx * back + sx * sway,
+                        y + .72 + i * .12, z - fz * back + sz * sway);
+            }
+            if (ticks % 5 == 0) dot(mc, ParticleTypes.END_ROD, x - fx * .42, y + .86, z - fz * .42);
+        }
         // Wings are rendered by NovaWingsFeatureRenderer as one 3D model.
         // Do not generate the legacy wing particle cloud here.
         if (Config.on("Tail"))
