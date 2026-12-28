@@ -249,7 +249,7 @@ public class Menu extends Screen {
         c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 276, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
             int bx = x + MenuLayout.itemX(i) + Math.round((1 - cards) * (20 + i * 2)), by = y + MenuLayout.itemY(i, contentScroll);
-            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
+            if (by + 23 < y + MenuLayout.MenuLayout.GRID_TOP || by > y + MenuLayout.MenuLayout.GRID_BOTTOM) continue;
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
@@ -283,8 +283,8 @@ public class Menu extends Screen {
             }
         // every card is captioned: hovering shows what the function does
         for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132, by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
+            int bx = x + 100 + (i % 2) * 132, by = y + MenuLayout.GRID_TOP + (i / 2) * MenuLayout.GRID_STEP - contentScroll;
+            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
             if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
                 c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
         }
@@ -295,7 +295,7 @@ public class Menu extends Screen {
             c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
         }
         if (maxScroll > 0) {
-            int trackX = x + 372, trackY = y + GRID_TOP, trackH = MenuLayout.GRID_HEIGHT;
+            int trackX = x + 372, trackY = y + MenuLayout.GRID_TOP, trackH = MenuLayout.GRID_HEIGHT;
             int thumbH = Math.max(24, trackH * trackH / (trackH + maxScroll));
             int thumbY = trackY + (trackH - thumbH) * contentScroll / maxScroll;
             Glass.round(c, trackX, trackY, 3, trackH, 2, 0xFF292936);
@@ -334,8 +334,8 @@ public class Menu extends Screen {
                 }
         String[] mods = mods();
         for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132, by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
+            int bx = x + 100 + (i % 2) * 132, by = y + MenuLayout.GRID_TOP + (i / 2) * MenuLayout.GRID_STEP - contentScroll;
+            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
             if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
             String m = mods[i];
             String[] labels = NAMES.getOrDefault(m, new String[]{m, m, m});
@@ -405,12 +405,12 @@ public class Menu extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         int x = left(), y = top();
-        if (mouseX < x + 96 || mouseX > x + 376 || mouseY < y + GRID_TOP || mouseY > y + GRID_BOTTOM)
+        if (mouseX < x + 96 || mouseX > x + 376 || mouseY < y + MenuLayout.GRID_TOP || mouseY > y + MenuLayout.GRID_BOTTOM)
             return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         String[] visible = mods();
-        int maxScroll = Math.max(0, ((visible.length + 1) / 2) * GRID_STEP - (GRID_BOTTOM - GRID_TOP));
+        int maxScroll = Math.max(0, ((visible.length + 1) / 2) * MenuLayout.GRID_STEP - (MenuLayout.GRID_BOTTOM - MenuLayout.GRID_TOP));
         if (maxScroll == 0) return true;
-        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * MenuLayout.GRID_STEP * 2));
+        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * MenuLayout.MenuLayout.GRID_STEP * 2));
         return true;
     }
 
