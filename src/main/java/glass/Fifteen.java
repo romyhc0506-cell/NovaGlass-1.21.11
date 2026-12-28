@@ -17,6 +17,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
@@ -32,6 +33,8 @@ public final class Fifteen {
     private static final List<Entity> PROJECTILE_CACHE = new ArrayList<>();
     private static ClientWorld projectileWorld;
     private static long nextProjectileScan;
+    private static long holidayCountdownUpdated;
+    private static String holidayCountdown = "";
 
     private static void say(String s) {
         var p = MinecraftClient.getInstance().player;
@@ -111,6 +114,14 @@ public final class Fifteen {
         var r = p.getRandom();
         double x = p.getX(), y = p.getY(), z = p.getZ();
         ticks++;
+        if (Config.on("GiftSparkles") && ticks % 12 == 0) {
+            double a = ticks * .19;
+            dot(mc, ParticleTypes.END_ROD, x + Math.cos(a) * .8, y + 1.0 + Math.sin(a * .7) * .25,
+                    z + Math.sin(a) * .8);
+        }
+        if (Config.on("HolidaySnow") && ticks % 8 == 0)
+            dot(mc, ParticleTypes.SNOWFLAKE, x + r.nextDouble() * 2.8 - 1.4,
+                    y + 1.8 + r.nextDouble() * .8, z + r.nextDouble() * 2.8 - 1.4);
         boolean arrows = Config.on("ArrowTrail");
         boolean pearls = Config.on("PearlTrail");
         boolean tridents = Config.on("TridentTrail");
@@ -206,23 +217,68 @@ public final class Fifteen {
             String arrow = new String[]{"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"}[Math.floorMod(Math.round(turn / 45), 8)];
             c.drawCenteredTextWithShadow(mc.textRenderer, arrow + " смерть " + (int) Math.hypot(dx, dz) + " м", w / 2, 40, Config.accent());
         }
+        if (Config.on("NewYearCountdown")) {
+            long now = System.currentTimeMillis();
+            if (now - holidayCountdownUpdated >= 1000 || holidayCountdown.isEmpty()) {
+                holidayCountdownUpdated = now;
+                holidayCountdown = HolidayCountdown.format(LocalDateTime.now());
+            }
+            String label = "До Нового года: " + holidayCountdown;
+            int width = mc.textRenderer.getWidth(label) + 18;
+            int left = (w - width) / 2;
+            c.fill(left, h - 34, left + width, h - 14, 0xB0101820);
+            c.drawCenteredTextWithShadow(mc.textRenderer, label, w / 2, h - 29, 0xFFFFD56A);
+        }
         if (!note.isEmpty()) c.drawText(mc.textRenderer, "✎ " + note, 4, h - 104, -1, true);
         if (timerEnd > 0) c.drawCenteredTextWithShadow(mc.textRenderer, "Таймер " + (timerEnd - System.currentTimeMillis()) / 1000 + " с", w / 2, 52, -1);
     }
 
+    private static void treeTier(DrawContext c, int cx, int top, int height, int maxHalf, int color) {
+        for (int row = 0; row < height; row += 2) {
+            int half = Math.max(3, 3 + (maxHalf - 3) * row / height);
+            c.fill(cx - half - 1, top + row, cx + half + 2, top + row + 2, 0xFF103B2B);
+            c.fill(cx - half, top + row, cx + half + 1, top + row + 2, color);
+            c.fill(cx - half + 2, top + row, cx - half + 4, top + row + 1, 0xFF55A66C);
+        }
+    }
+
     static void tree(DrawContext c, int w, int h) {
         if (!Config.on("Tree")) return;
-        int x = w - 60, y = h - 130;
-        for (int i = 0; i < 90; i++) {
-            int half = i % 30 / 2 + i / 30 * 8 + 2;
-            c.fill(x - half, y + i, x + half, y + i + 1, 0xFF1F7A45);
+        int scale = Math.max(1, Math.min(2, Math.min(w / 720, h / 500)));
+        int cx = w - 66 * scale, top = h - 151 * scale;
+        long blink = System.currentTimeMillis() / 520L;
+
+        // Soft backdrop and a layered silhouette replace the old striped triangle.
+        c.fillGradient(cx - 48 * scale, top - 8 * scale, cx + 48 * scale,
+                top + 132 * scale, 0x1829A86A, 0x00000000);
+        treeTier(c, cx, top, 36 * scale, 16 * scale, 0xFF176B3B);
+        treeTier(c, cx, top + 27 * scale, 39 * scale, 23 * scale, 0xFF1B7D43);
+        treeTier(c, cx, top + 57 * scale, 42 * scale, 30 * scale, 0xFF176B39);
+
+        // Trunk and a small golden pixel star.
+        c.fill(cx - 5 * scale, top + 96 * scale, cx + 6 * scale, top + 119 * scale, 0xFF76502E);
+        c.fill(cx - 2 * scale, top - 8 * scale, cx + 3 * scale, top + 3 * scale, 0xFFFFD76A);
+        c.fill(cx - 7 * scale, top - 3 * scale, cx + 8 * scale, top + 1 * scale, 0xFFFFD76A);
+        c.fill(cx - 4 * scale, top - 6 * scale, cx + 5 * scale, top + 4 * scale, 0xFFFFF0A8);
+
+        // Individually blinking bulbs.
+        int[] bulbX = {-13, 0, 13, -19, -6, 8, 21, -22, -9, 5, 18};
+        int[] bulbY = {18, 25, 20, 45, 53, 47, 42, 75, 84, 78, 70};
+        int[] colors = {0xFFFF5555, 0xFFFFD45B, 0xFF62D7FF, 0xFFDF83FF, 0xFF8CFF9B};
+        for (int i = 0; i < bulbX.length; i++) {
+            int bx = cx + bulbX[i] * scale, by = top + bulbY[i] * scale;
+            boolean lit = (blink + i * 2L) % 5 != 0;
+            c.fill(bx - scale, by - scale, bx + 2 * scale, by + 2 * scale, 0x55303030);
+            c.fill(bx, by, bx + scale, by + scale, lit ? colors[i % colors.length] : 0xFF56615A);
         }
-        c.fill(x - 5, y + 90, x + 5, y + 108, 0xFF6B4428);
-        for (int i = 0; i < 14; i++) {
-            int lx = x + (i * 37 % 29) - 14, ly = y + 14 + i * 5;
-            boolean lit = (System.currentTimeMillis() / 400 + i) % 3 != 0;
-            c.fill(lx, ly, lx + 3, ly + 3, lit ? new int[]{0xFFFF5050, 0xFFFFD040, 0xFF50C0FF}[i % 3] : 0xFF333333);
-        }
+
+        // Presents at the foot of the tree.
+        c.fill(cx - 30 * scale, top + 112 * scale, cx - 11 * scale, top + 125 * scale, 0xFFB63F50);
+        c.fill(cx - 23 * scale, top + 112 * scale, cx - 20 * scale, top + 125 * scale, 0xFFFFD56A);
+        c.fill(cx + 10 * scale, top + 108 * scale, cx + 31 * scale, top + 125 * scale, 0xFF356EB8);
+        c.fill(cx + 19 * scale, top + 108 * scale, cx + 22 * scale, top + 125 * scale, 0xFFFFD56A);
+        c.fill(cx - 25 * scale, top + 109 * scale, cx - 15 * scale, top + 112 * scale, 0xFFFFD56A);
+        c.fill(cx + 15 * scale, top + 105 * scale, cx + 26 * scale, top + 108 * scale, 0xFFFFD56A);
     }
 
     static final class Snake extends Screen {
