@@ -22,13 +22,21 @@ public final class MiniMap {
     private static int centerX, centerZ;
     private static float cachedYaw;
     private static int lastUpdateTick = -1000;
-    private static boolean ready;
+    private static boolean ready, sampling;
+    private static int sampleRow, sampleCenterX, sampleCenterZ, samplePlayerY;
+    private static float sampleYaw;
+    private static net.minecraft.client.world.ClientWorld sampleWorld;
 
     private MiniMap() { }
 
     public static void tick(MinecraftClient mc) {
         if (!Config.on("MiniMap") || mc.player == null || mc.world == null) {
             if (mc.world == null || mc.player == null) reset();
+            return;
+        }
+        if (sampling) {
+            if (sampleWorld != mc.world) { reset(); return; }
+            sampleRows(mc, 5);
             return;
         }
         var player = mc.player;
@@ -38,6 +46,7 @@ public final class MiniMap {
                 || Math.abs(px - centerX) >= 2 || Math.abs(pz - centerZ) >= 2;
         float turn = Math.abs((yaw - cachedYaw + 540.0f) % 360.0f - 180.0f);
         boolean rotated = !ready || turn >= 10.0f;
+        if (player.age - lastUpdateTick < 5) return;
         if (!moved && !rotated && player.age - lastUpdateTick < 10) return;
 
         cachedWorld = mc.world;
@@ -45,21 +54,30 @@ public final class MiniMap {
         centerZ = pz;
         cachedYaw = yaw;
         lastUpdateTick = player.age;
-        sample(mc);
-        ready = true;
+        sampleWorld = mc.world;
+        sampleCenterX = px;
+        sampleCenterZ = pz;
+        samplePlayerY = player.getBlockY();
+        sampleYaw = yaw;
+        sampleRow = 0;
+        sampling = true;
+        if (!ready) java.util.Arrays.fill(COLORS, UNKNOWN);
+        sampleRows(mc, 5);
     }
 
-    private static void sample(MinecraftClient mc) {
-        var world = mc.world;
-        double angle = Math.toRadians(cachedYaw);
+    /** Process only five rows (125 columns) per tick to avoid a single-tick scan spike. */
+    private static void sampleRows(MinecraftClient mc, int rowBudget) {
+        var world = sampleWorld;
+        double angle = Math.toRadians(sampleYaw);
         double cos = Math.cos(angle), sin = Math.sin(angle);
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int row = 0; row < GRID; row++) {
+        int endRow = Math.min(GRID, sampleRow + rowBudget);
+        for (int row = sampleRow; row < endRow; row++) {
             double localZ = (row - GRID / 2.0) * STEP;
             for (int col = 0; col < GRID; col++) {
                 double localX = (col - GRID / 2.0) * STEP;
-                int wx = centerX + (int) Math.round(localX * cos + localZ * sin);
-                int wz = centerZ + (int) Math.round(localX * sin - localZ * cos);
+                int wx = sampleCenterX + (int) Math.round(localX * cos + localZ * sin);
+                int wz = sampleCenterZ + (int) Math.round(localX * sin - localZ * cos);
                 int index = row * GRID + col;
                 if (!world.isChunkLoaded(wx >> 4, wz >> 4)) {
                     COLORS[index] = UNKNOWN;
@@ -74,10 +92,15 @@ public final class MiniMap {
                 var state = world.getBlockState(pos);
                 MapColor mapColor = state.getMapColor(world, pos);
                 int rgb = mapColor == MapColor.CLEAR ? 0x303844 : mapColor.color;
-                int delta = top - mc.player.getBlockY();
+                int delta = top - samplePlayerY;
                 float shade = delta > 10 ? 1.13f : delta < -10 ? .78f : delta > 3 ? 1.06f : delta < -3 ? .90f : 1.0f;
                 COLORS[index] = shade(rgb, shade);
             }
+        }
+        sampleRow = endRow;
+        if (sampleRow >= GRID) {
+            sampling = false;
+            ready = true;
         }
     }
 
@@ -140,8 +163,7 @@ public final class MiniMap {
     }
 
     public static void reset() {
-        ready = false;
-        cachedWorld = null;
+        ready = false;\n        sampling = false;\n        sampleRow = 0;\n        sampleWorld = null;\n        cachedWorld = null;
         lastUpdateTick = -1000;
     }
 }
