@@ -20,7 +20,7 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class GlassVisuals implements ClientModInitializer {
-    private KeyBinding menu, zoom, pearl, vanilla, freecam;
+    private KeyBinding menu, zoom, pearl, vanilla, freecam, autoBuff;
     private int oldFov = -1, oldMax = -1, oldView = -1, oldSim = -1;
     private double oldGamma = -1.0;
     private boolean wasGround = true, sprinting, sneaking;
@@ -48,6 +48,7 @@ public class GlassVisuals implements ClientModInitializer {
         });
         vanilla = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals off", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
         pearl = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals PER", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        autoBuff = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Auto Buff", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
         freecam = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Free Camera", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
         Freecam.init();
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
@@ -62,6 +63,8 @@ public class GlassVisuals implements ClientModInitializer {
             if (screen instanceof GameMenuScreen) {
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
                         .dimensions(w / 2 + 104, h / 4 + 8, 92, 20).build());
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: Admin Menu"), b -> mc.setScreen(new AdminAddonScreen(screen)))
+                        .dimensions(w / 2 + 104, h / 4 + 80, 92, 20).build());
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: обучение"), b -> mc.setScreen(new TrainingScreen(screen)))
                         .dimensions(w / 2 + 104, h / 4 + 56, 92, 20).build());
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
@@ -151,6 +154,7 @@ public class GlassVisuals implements ClientModInitializer {
 
         Actions.totem(mc);
         while (pearl.wasPressed()) Actions.pearl(mc);
+        while (autoBuff.wasPressed()) Actions.queueBuff(mc);
         // Give sky effects the first share of the per-tick cosmetic particle budget.
         VisualEffects.tick(mc);
         Fx.tick(mc, dust(.6f));
