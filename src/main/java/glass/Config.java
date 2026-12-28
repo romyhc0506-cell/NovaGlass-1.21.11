@@ -53,6 +53,7 @@ public final class Config {
         MODS.put("TotemSoul", true);
         MODS.put("FrameTime", false);
         MODS.put("NewYearCountdown", false);
+        MODS.put("MiniMap", false);
         MODS.put("GiftSparkles", false);
         MODS.put("HolidaySnow", false);
         MODS.put("SkyFireflies", true);

@@ -114,6 +114,7 @@ public final class Hud {
         Fifteen.draw(c, mc, w, h);
         info(c, mc, h);
         CombatFeed.draw(c, mc, w, h);
+        if (Config.on("MiniMap")) MiniMap.render(c, mc, w);
         drawToast(c, mc, w, h);
         VisualEffects.renderTotem(c);
         if (Config.on("Keystrokes")) {
