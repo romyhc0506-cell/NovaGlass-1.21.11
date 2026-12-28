@@ -145,7 +145,8 @@ public class GlassVisuals implements ClientModInitializer {
             if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
             return;
         }
-        if (mc.player == null || mc.world == null) return;
+        if (mc.player == null || mc.world == null) { MiniMap.reset(); return; }
+        MiniMap.tick(mc);
         CombatFeed.tick(mc);
 
         if (Config.on("ToggleSprint") && mc.currentScreen == null) { mc.options.sprintKey.setPressed(true); sprinting = true; }
