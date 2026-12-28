@@ -223,7 +223,7 @@ public final class Fifteen {
                 holidayCountdownUpdated = now;
                 holidayCountdown = HolidayCountdown.format(LocalDateTime.now());
             }
-            String label = "До Нового года: " + holidayCountdown;
+            String label = Config.t("До Нового года: ", "New Year in: ") + holidayCountdown;
             int width = mc.textRenderer.getWidth(label) + 18;
             int left = (w - width) / 2;
             c.fill(left, h - 34, left + width, h - 14, 0xB0101820);
