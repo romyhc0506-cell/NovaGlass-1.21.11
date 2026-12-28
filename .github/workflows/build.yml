@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/pearl-visible-hand-transition
   pull_request:
     branches:
       - main
@@ -42,7 +43,7 @@ jobs:
       - name: Upload installable mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NovaGlass-v16.4.0-Minecraft-1.21.11
+          name: NovaGlass-v17.0.0-Minecraft-1.21.11
           path: |
             build/libs/*.jar
             !build/libs/*-dev.jar
@@ -53,7 +54,7 @@ jobs:
       - name: Upload source bundle for independent review
         uses: actions/upload-artifact@v4
         with:
-          name: NovaGlass-source-review-16.4.0
+          name: NovaGlass-source-review-17.0.0
           path: |
             src/
             build.gradle
@@ -69,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NovaGlass-test-reports-16.4.0
+          name: NovaGlass-test-reports-17.0.0
           path: |
             build/reports/tests/test/
             build/test-results/test/
