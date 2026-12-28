@@ -58,24 +58,50 @@ public final class Extras {
         if (forced != now) mc.world.setTime(mc.world.getTime(), forced, false);
     }
 
-    /** Card for the player you are looking at. Hidden behind walls and for invisible players. */
+    private static AbstractClientPlayerEntity cachedCardTarget;
+    private static net.minecraft.client.world.ClientWorld cachedCardWorld;
+    private static long cachedCardCheckAt;
+
+    /** Card for the nearest player in the crosshair. The world scan and raycast run at most 10 times/second. */
     public static void card(DrawContext c, MinecraftClient mc, int x, int y) {
-        var eye = mc.player.getCameraPosVec(1);
-        var look = mc.player.getRotationVec(1);
-        for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
-            var mid = p.getBoundingBox().getCenter();
-            double dist = eye.distanceTo(mid);
-            if (p == mc.player || p.isInvisible() || dist > 500 || mid.subtract(eye).normalize().dotProduct(look) < Math.cos(Math.atan(1.0 / dist))) continue;
-            if (mc.world.raycast(new RaycastContext(eye, mid, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, mc.player)).getType() != HitResult.Type.MISS) continue;
-            Glass.panel(c, x, y, 130, 52);
-            PlayerSkinDrawer.draw(c, p.getSkin(), x + 5, y + 5, 22);
-            c.drawText(mc.textRenderer, mc.textRenderer.trimToWidth(p.getName().getString(), 96), x + 31, y + 6, -1, true);
-            c.drawText(mc.textRenderer, String.format("%.0f m  HP %.0f", dist, p.getHealth()), x + 31, y + 17, Config.accent(), false);
-            for (int i = 0; i < 4; i++) {
-                ItemStack s = p.getEquippedStack(Hud.ARMOR[i]);
-                c.drawItem(s, x + 6 + i * 20, y + 31);
+        if (mc.player == null || mc.world == null) return;
+        long now = System.nanoTime();
+        if (cachedCardWorld != mc.world || now - cachedCardCheckAt >= 100_000_000L) {
+            cachedCardWorld = mc.world;
+            cachedCardCheckAt = now;
+            cachedCardTarget = null;
+            var eye = mc.player.getCameraPosVec(1);
+            var look = mc.player.getRotationVec(1);
+            AbstractClientPlayerEntity best = null;
+            double bestScore = -Double.MAX_VALUE;
+            for (AbstractClientPlayerEntity candidate : mc.world.getPlayers()) {
+                if (candidate == mc.player || candidate.isInvisible()) continue;
+                var mid = candidate.getBoundingBox().getCenter();
+                double dist = eye.distanceTo(mid);
+                if (dist < 0.001 || dist > 128) continue;
+                double score = mid.subtract(eye).normalize().dotProduct(look);
+                if (score < Math.cos(Math.atan(1.0 / dist)) || score <= bestScore) continue;
+                best = candidate;
+                bestScore = score;
             }
-            return;
+            if (best != null) {
+                var mid = best.getBoundingBox().getCenter();
+                if (mc.world.raycast(new RaycastContext(eye, mid, RaycastContext.ShapeType.VISUAL,
+                        RaycastContext.FluidHandling.NONE, mc.player)).getType() == HitResult.Type.MISS)
+                    cachedCardTarget = best;
+            }
+        }
+
+        AbstractClientPlayerEntity p = cachedCardTarget;
+        if (p == null || p.isInvisible() || p.isRemoved() || p.getHealth() <= 0) return;
+        double dist = mc.player.getCameraPosVec(1).distanceTo(p.getBoundingBox().getCenter());
+        Glass.panel(c, x, y, 130, 52);
+        PlayerSkinDrawer.draw(c, p.getSkin(), x + 5, y + 5, 22);
+        c.drawText(mc.textRenderer, mc.textRenderer.trimToWidth(p.getName().getString(), 96), x + 31, y + 6, -1, true);
+        c.drawText(mc.textRenderer, String.format(java.util.Locale.ROOT, "%.0f m  HP %.0f", dist, p.getHealth()), x + 31, y + 17, Config.accent(), false);
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = p.getEquippedStack(Hud.ARMOR[i]);
+            c.drawItem(stack, x + 6 + i * 20, y + 31);
         }
     }
 
