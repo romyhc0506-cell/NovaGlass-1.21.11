@@ -106,11 +106,13 @@ public class Menu extends Screen {
         }
     }
 
+    static {
         for (String s : "VolumetricSunrays:Объёмные лучи солнца:Sunrays:glowstone_dust;WaterCaustics:Световые узоры под водой:Caustics:prismarine_shard;GlassRefraction:Преломление света в стекле:Refraction:glass;HeatDistortion:Марево над лавой:Heat:fire_charge;DynamicClouds:Движущиеся облака:Clouds:white_wool;CloudShadows:Тени облаков:Cloud Shadows:gray_wool;LightShafts:Световые лучи в пещерах:Light Shafts:end_rod;WetSurface:Блики после дождя:Wet Surface:water_bucket;SnowAccumulationFx:Снежная пыль у земли:Snow FX:snowball;LightningFlash:Световые вспышки грозы:Lightning:lightning_rod;CrystalReflections:Переливы кристаллов:Crystal:amethyst_shard;PortalDistortion:Эффект портала:Portal:ender_eye;WaterfallMist:Дымка у водопадов:Mist:cloud;FloatingDustRays:Пылинки в лучах света:Dust Rays:glowstone_dust;LavaFlowGlow:Свечение лавы:Lava Glow:magma_cream;BiomeAtmosphere:Атмосфера биома:Biome FX:grass_block;DepthFog:Многослойная дальняя дымка:Depth Fog:gray_dye;GlassShards:Парящие осколки стекла:Glass Shards:glass;EnergyWings:Энергетические крылья:Energy Wings:elytra;ShadowSilhouette:Мягкий силуэт игрока:Silhouette:player_head;AmbientOcclusionFx:Мягкое затемнение углов:AO FX:black_dye;RainbowRefraction:Радужные переливы:Rainbow Refraction:prismarine_crystals;WindDirectionFx:Потоки частиц по ветру:Wind FX:feather;DimensionalRift:Декоративный разрыв пространства:Rift:crying_obsidian;CinematicFocus:Кинематографический фокус:Cinematic Focus:spyglass".split(";")) {
             String[] p = s.split(":");
             NAMES.put(p[0], new String[]{p[1], p[1], p[2]});
             ICONS.put(p[0], net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(p[3])));
         }
+    }
 
     private static final String[] ROWS = {"Тотем бессмертия", "Алмазный и незеритовый меч"};
     private static final String[][] SKINS = {{"Обычный", "Мандарин", "Старый", "Тёмный", "Череп"}, {"Обычный", "Неон", "Радуга", "Свой"}};
