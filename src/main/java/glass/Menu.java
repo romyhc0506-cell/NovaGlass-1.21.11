@@ -1,5 +1,7 @@
 package glass;
 
+import static glass.MenuCatalog.*;
+
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.CharInput;
@@ -7,66 +9,26 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.fabricmc.loader.api.FabricLoader;
 import java.util.*;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class Menu extends Screen {
-    private static final String[][] TABS = {
-        {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "Fullbright", "GlassButtons", "MenuBlur", "Snow", "GlassChat", "Vignette", "Cinema", "WarmFilter", "CineFilter"},
-        {"Watermark", "FPS", "FrameTime", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "Nearby", "Welcome", "Date", "NewYearCountdown", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks", "FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows", "Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand"},
-        {"Zoom", "ToggleSprint", "LowMemory", "AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke", "ArmorWarn", "LowHpWarn", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "DeathPoint", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase"},
-        {"Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail", "GalaxyTrail", "CrystalTrail", "SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles", "Leaves", "Wings", "Tail", "Ears", "Companion", "MiniPet", "MenuFps", "Tree", "GiftSparkles", "HolidaySnow", "WorldMood", "FireflyOrbit", "FrostMist", "CaveMotes", "WaterSparkles", "EmberField", "CherryVortex", "LeafDrift", "RainGlow", "Butterflies", "GlassShards", "EnergyWings", "FloatingDustRays", "WaterfallMist", "WindDirectionFx"},
-        {"SkyFireflies", "SkyBirds", "Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse", "SkyWireCubes", "VolumetricSunrays", "DynamicClouds", "CloudShadows", "LightShafts", "LightningFlash", "DepthFog", "BiomeAtmosphere", "DimensionalRift"},
-        {"RuneOrbit", "SpiritOrbit", "PulseAura", "SprintBurst", "JumpBurst", "LandingBurst", "FootstepGlow", "TotemSoul", "WaterCaustics", "GlassRefraction", "HeatDistortion", "WetSurface", "SnowAccumulationFx", "CrystalReflections", "PortalDistortion", "LavaFlowGlow", "ShadowSilhouette", "AmbientOcclusionFx", "RainbowRefraction", "CinematicFocus"},
-        {}, {}, {}, {}
-    };
-    private static final Map<String, String[]> NAMES = new HashMap<>();
-    static {
-        for (String s : ("MiniPet:Синий питомец:Blue pet;Crosshair:Прицел:Мушка;HitParticles:Искры:Искры из глаз;JumpCircle:Круги:Прыг-круг;Trail:След:Хвост;"
-                + "Halo:Нимб:Святой;AlwaysDay:Вечный день:Всегда день;Rainbow:Радуга:Цветняк;Fullbright:Макс. яркость:Свет;GlassButtons:Кнопки:Кнопочки;MenuBlur:Мягкий фон:Фон;"
-                + "Watermark:Верхняя плашка:Шапка;FPS:ФПС:Фэпэсы;Ping:Пинг:Лаги;Coordinates:Координаты:Где я;Direction:Сторона:Куда смотрю;"
-                + "Speed:Скорость:Газ;Clock:Часы:Котлы;CPS:Клики:Тыки;Keystrokes:Клавиши:Клавы;ArmorHUD:Броня:Доспех;PotionHUD:Зелья:Бафы;"
-                + "TargetHUD:Цель:Кто это;GlassHotbar:Хотбар:Панелька;InvText:Текст инв.:Подпись;Zoom:Зум:Бинокль;"
-                + "ToggleSprint:Автобег:Гонки;Durability:Прочность:Износ;Memory:Память:Оператива;Session:Сессия:Залип;Nether:Незер:Ад;Death:Место смерти:Где помер;Totems:Тотемы:Обереги;LowMemory:Эконом:Жмот;TabList:Таб игроков:Кто тут;Snow:Снег:Снежок;GlassChat:Чат:Базар").split(";")) {
-            String[] p = s.split(":");
-            NAMES.put(p[0], new String[]{p[2], p[1], p[0]});
-        }
-        NAMES.put("SkyFireflies", new String[]{"Sky Fireflies", "Небесные светлячки", "Sky Fireflies"});
-        NAMES.put("SkyBirds", new String[]{"Sky Birds", "Птицы в небе", "Sky Birds"});
-        NAMES.put("GalaxyTrail", new String[]{"Galaxy Trail", "Галактический след", "GalaxyTrail"});
-        NAMES.put("CrystalTrail", new String[]{"Crystal Trail", "Кристальный след", "CrystalTrail"});
-    }
-    static {
-        for (String s : "AutoTotem:TOT;AutoPearl:PER;NameTags:Таблички;HurtFlash:Вспышка урона;LowFire:Низкий огонь;TargetRing:Кольцо цели;LowShield:Низкий щит;MyF3:Свой F3;FpsGraph:График FPS;Shadow:Тени окон;SwordTrail:След меча;ChinaHat:Шляпа;Aura:Аура;Hearts:Сердечки;LandWave:Волна;LowHpSmoke:Дым при HP;Vignette:Виньетка;Cinema:Кинополосы;DeathPoint:Точка смерти;BreakRemind:Перерыв;BgLimit:FPS в фоне;HideFar:Скрыть дальнее;ArrayList:Список функций;Biome:Биом;Light:Свет;Chunk:Чанк;DayCount:День;WorldTime:Время мира;ArmorPoints:Защита;Food:Сытость;Level:Уровень;Arrows:Стрелы;Gapples:Гэпплы;Pearls:Перки;FreeSlots:Слоты;HeldDur:Прочность руки;Server:Сервер;Air:Воздух;Stopwatch:Секундомер;Distance:Пройдено;Jumps:Прыжки;InHand:Кол-во в руке;WarmFilter:Тёплый фильтр;Sakura:Сакура;Fireflies:Светлячки;CritStars:Звёзды удара;Footsteps:Следы;ElytraTrail:След элитр;ArmorWarn:Треск брони;LowHpWarn:Мало HP;CombatFeed:Лента боя:clock".split(";")) {
-            String[] p = s.split(":");
-            NAMES.put(p[0], new String[]{p[1], p[1], p[0]});
-        }
-    }
-    private static final String[][] TAB_NAMES = {
-        {"Визуалы", "HUD и инфо", "Бой и управление", "Окружение", "Небо", "FX и графика", "Модели", "Стиль", "Анимации", "КФГ"},
-        {"Visuals", "HUD & Info", "Combat & Controls", "Environment", "Sky", "FX & Graphics", "Models", "Style", "Animations", "Config"},
-        {"Visuals", "HUD & Info", "Combat & Controls", "Environment", "Sky", "FX & Graphics", "Models", "Style", "Animations", "Config"}
-    };
     private static int tab;
+    private static final String VERSION = FabricLoader.getInstance().getModContainer("glassvisuals")
+            .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+    private long lastAnimationNanos;
+    private float frameDeltaSeconds = 1f / 60f;
     private final Map<String, Float> knobs = new HashMap<>();
     private float anim, sel = tab, cards;
     private int contentScroll;
-    private static final int GRID_TOP = 14, GRID_BOTTOM = 246, GRID_STEP = 27;
     private String query = "";
-    private String cachedSearch = null;
-    private String[] cachedSearchResults = new String[0];
     private static final String SIZED = " FPS Ping Coordinates Direction Speed Clock CPS Memory Session Nether Totems Death ";
+    private static final DateTimeFormatter MENU_CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private String[] mods() {
-        if (query.isEmpty()) return TABS[tab];
-        if (!query.equals(cachedSearch)) {
-            cachedSearch = query;
-            String q = query.toLowerCase(Locale.ROOT);
-            cachedSearchResults = Arrays.stream(TABS).flatMap(Arrays::stream)
-                    .filter(m -> String.join(" ", NAMES.getOrDefault(m, new String[]{m, m, m}))
-                            .toLowerCase(Locale.ROOT).contains(q))
-                    .limit(16).toArray(String[]::new);
-        }
-        return cachedSearchResults;
+        return MenuSearch.find(query, TABS, NAMES, tab);
     }
 
     @Override public boolean charTyped(CharInput input) {
@@ -182,13 +144,34 @@ public class Menu extends Screen {
         c.fillGradient(0, 0, width, height, 0xD8000000 | Config.bg(), 0xF6000000 | Config.bg());
         c.fillGradient(0, 0, width, Math.max(1, height / 2), glow, 0x00000000);
         c.fill(0, 0, width, 1, (accent & 0x00FFFFFF) | 0x66000000);
+        drawAmbientParticles(c, accent);
         Fun.snow(c, width, height);
         Fifteen.tree(c, width, height);
     }
 
-    private int left() { return width >= 500 ? width / 2 - 248 : width / 2 - 190; }
-    private static final int PANEL_HEIGHT = 300;
-    private int top() { return height / 2 - PANEL_HEIGHT / 2; }
+    /**
+     * Low-cost ambient motion for the menu background. Particle positions are
+     * derived from the clock, so no per-particle objects or mutable state are needed.
+     */
+    private void drawAmbientParticles(DrawContext c, int accent) {
+        long now = System.currentTimeMillis();
+        int rgb = accent & 0x00FFFFFF;
+        for (int i = 0; i < 14; i++) {
+            double phase = now / 1800.0 + i * 2.399963229728653;
+            double drift = now / 9500.0 + i * 0.73;
+            int px = (int) Math.round((i * 83.0 + Math.sin(drift) * 28.0) % Math.max(1, width));
+            int py = (int) Math.round((height * (0.12 + (i % 7) * 0.125)
+                    + Math.cos(phase * 0.7) * 18.0) % Math.max(1, height));
+            int pulse = (int) (Math.sin(phase) * 0.5 + 0.5);
+            int size = pulse == 0 ? 2 : 3;
+            int alpha = 18 + pulse * 18;
+            c.fill(px - 3, py - 3, px + size + 3, py + size + 3, (alpha / 3) << 24 | rgb);
+            c.fill(px, py, px + size, py + size, alpha << 24 | rgb);
+        }
+    }
+
+    private int left() { return MenuLayout.left(width); }
+    private int top() { return MenuLayout.top(height); }
 
     private String[] extra() {
         if (tab == TABS.length - 3) return new String[]{"Клинок: " + Config.PICK_NAMES[Config.swordColor], "Небо: " + Config.PICK_NAMES[Config.sky],
@@ -213,19 +196,24 @@ public class Menu extends Screen {
 
     @Override public void render(DrawContext c, int mx, int my, float d) {
         super.render(c, mx, my, d);
-        anim += (1 - anim) * Math.min(1, d * .5f);
+        long now = System.nanoTime();
+        if (lastAnimationNanos != 0L) {
+            frameDeltaSeconds = Math.max(0.001f, Math.min(0.05f, (now - lastAnimationNanos) / 1_000_000_000f));
+        }
+        lastAnimationNanos = now;
+        anim = MenuAnimation.approach(anim, 1f, 8f, frameDeltaSeconds);
         c.getMatrices().pushMatrix();
-        float fit = Math.min(1f, Math.max(.55f, (height - 24f) / PANEL_HEIGHT));
+        float fit = Math.min(1f, Math.max(.55f, (height - 24f) / MenuLayout.PANEL_HEIGHT));
         float zoom = (.85f + .15f * anim) * fit;
         c.getMatrices().translate(width / 2f, height / 2f);
         c.getMatrices().scale(zoom, zoom);
         c.getMatrices().translate(-width / 2f, -height / 2f);
-        sel += (tab - sel) * Math.min(1, d * .5f);
-        cards += (1 - cards) * Math.min(1, d * .35f);
+        sel = MenuAnimation.approach(sel, tab, 10f, frameDeltaSeconds);
+        cards = MenuAnimation.approach(cards, 1f, 7f, frameDeltaSeconds);
         int x = left(), y = top();
-        Glass.round(c, x, y, 380, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
+        Glass.round(c, x, y, 380, MenuLayout.PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
         int titleAccent = Config.accent();
-        Glass.frame(c, x, y, 380, PANEL_HEIGHT, titleAccent);
+        Glass.frame(c, x, y, 380, MenuLayout.PANEL_HEIGHT, titleAccent);
         c.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("glassvisuals", "icon.png"), x + 10, y + 9, 0, 0, 16, 16, 16, 16);
         int gx = x + 30;
         long titleTime = System.currentTimeMillis();
@@ -237,7 +225,10 @@ public class Menu extends Screen {
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
-        c.drawText(textRenderer, "17.5.1", x + 334, y + 13, 0xFF8F90A5, false);
+        String clock = LocalTime.now().format(MENU_CLOCK);
+        Glass.round(c, x + 264, y + 6, 62, 18, 6, 0x6620202D);
+        c.drawCenteredTextWithShadow(textRenderer, clock, x + 295, y + 11, 0xFFE5DFFF);
+        c.drawText(textRenderer, VERSION, x + 334, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
         c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
                 (titleAccent & 0x00FFFFFF) | 0xDD000000);
@@ -245,16 +236,16 @@ public class Menu extends Screen {
             c.drawText(textRenderer, TAB_NAMES[Config.lang][t], x + 18, y + 32 + t * 21, t == tab ? -1 : 0xFF777788, false);
         }
         String[] mods = mods();
-        int maxScroll = Math.max(0, ((mods.length + 1) / 2) * GRID_STEP - (GRID_BOTTOM - GRID_TOP));
-        contentScroll = Math.max(0, Math.min(contentScroll, maxScroll));
+        int maxScroll = MenuLayout.maxScroll(mods.length);
+        contentScroll = MenuLayout.clampScroll(contentScroll, maxScroll);
         c.drawText(textRenderer, query.isEmpty() ? Config.t("Поиск: печатай", "Type to search") : query + "_", x + 12, y + 263, query.isEmpty() ? 0xFF555566 : -1, false);
         c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 276, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132 + Math.round((1 - cards) * (20 + i * 2)), by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
+            int bx = x + MenuLayout.itemX(i) + Math.round((1 - cards) * (20 + i * 2)), by = y + MenuLayout.itemY(i, contentScroll);
+            if (!MenuLayout.intersectsViewport(by - y)) continue;
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
-            boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
+            boolean hover = MenuLayout.containsItem(mx, my, bx, by);
             Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
             if (on) c.fill(bx, by + 3, bx + 2, by + 20, (titleAccent & 0x00FFFFFF) | 0xCC000000);
             else if (hover) c.fill(bx, by + 3, bx + 2, by + 20, 0x667F8499);
@@ -264,10 +255,11 @@ public class Menu extends Screen {
             String label = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
             c.drawText(textRenderer, textRenderer.trimToWidth(label, 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
             float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
-            k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
+            k = MenuAnimation.approach(k, on ? 1f : 0f, 12f, frameDeltaSeconds);
             knobs.put(mods[i], k);
             Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : selected ? 0xFF70552B : 0xFF2C2C38);
             Glass.round(c, bx + 106 + (int) (k * 11), by + 8, 7, 7, 4, on ? -1 : 0xFF777788);
+            if (hover) c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
         }
         if (query.isEmpty() && tab == TABS.length - 4)
             for (int row = 0; row < 2; row++) {
@@ -283,13 +275,6 @@ public class Menu extends Screen {
                     c.drawCenteredTextWithShadow(textRenderer, SKINS[row][v], bx + 25, ry + 80, chosen ? -1 : 0xFF888899);
                 }
             }
-        // every card is captioned: hovering shows what the function does
-        for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132, by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
-            if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
-                c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
-        }
         String[] ex = query.isEmpty() ? extra() : new String[0];
         for (int i = 0; i < ex.length; i++) {
             int bx = x + 100 + (i % 2) * 138, by = y + (tab >= TABS.length - 3 ? 14 : 76) + (i / 2) * 27;
@@ -297,7 +282,7 @@ public class Menu extends Screen {
             c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
         }
         if (maxScroll > 0) {
-            int trackX = x + 372, trackY = y + GRID_TOP, trackH = GRID_BOTTOM - GRID_TOP;
+            int trackX = x + 372, trackY = y + MenuLayout.GRID_TOP, trackH = MenuLayout.GRID_HEIGHT;
             int thumbH = Math.max(24, trackH * trackH / (trackH + maxScroll));
             int thumbY = trackY + (trackH - thumbH) * contentScroll / maxScroll;
             Glass.round(c, trackX, trackY, 3, trackH, 2, 0xFF292936);
@@ -309,8 +294,8 @@ public class Menu extends Screen {
 
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
     private void player(DrawContext c, int x, int y, int mx, int my) {
-        Glass.round(c, x, y, 110, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
-        Glass.frame(c, x, y, 110, PANEL_HEIGHT, Config.accent());
+        Glass.round(c, x, y, 110, MenuLayout.PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
+        Glass.frame(c, x, y, 110, MenuLayout.PANEL_HEIGHT, Config.accent());
         c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(client.player.getName().getString(), 100), x + 55, y + 12, Config.accent());
         net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 43, x + 105, y + 245, 72, 0.0625f, mx, my, client.player);
         String server = client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address;
@@ -336,9 +321,9 @@ public class Menu extends Screen {
                 }
         String[] mods = mods();
         for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132, by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
-            if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
+            int bx = x + MenuLayout.itemX(i), by = y + MenuLayout.itemY(i, contentScroll);
+            if (!MenuLayout.intersectsViewport(by - y)) continue;
+            if (!MenuLayout.containsItem(mx, my, bx, by)) continue;
             String m = mods[i];
             String[] labels = NAMES.getOrDefault(m, new String[]{m, m, m});
             String name = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
@@ -407,12 +392,12 @@ public class Menu extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         int x = left(), y = top();
-        if (mouseX < x + 96 || mouseX > x + 376 || mouseY < y + GRID_TOP || mouseY > y + GRID_BOTTOM)
+        if (mouseX < x + 96 || mouseX > x + 376 || mouseY < y + MenuLayout.GRID_TOP || mouseY > y + MenuLayout.GRID_BOTTOM)
             return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         String[] visible = mods();
-        int maxScroll = Math.max(0, ((visible.length + 1) / 2) * GRID_STEP - (GRID_BOTTOM - GRID_TOP));
+        int maxScroll = MenuLayout.maxScroll(visible.length);
         if (maxScroll == 0) return true;
-        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * GRID_STEP * 2));
+        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * MenuLayout.GRID_STEP * 2));
         return true;
     }
 
