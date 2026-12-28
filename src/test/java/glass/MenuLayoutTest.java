@@ -39,7 +39,7 @@ final class MenuLayoutTest {
 
     @Test
     void scrollMovesRowsUpWithoutChangingTheirColumn() {
-        assertEquals(MenuLayout.GRID_TOP - 54, MenuLayout.itemY(4, 54));
+        assertEquals(MenuLayout.GRID_TOP + MenuLayout.GRID_STEP * 2 - 54, MenuLayout.itemY(4, 54));
         assertEquals(100, MenuLayout.itemX(4));
         assertEquals(232, MenuLayout.itemX(5));
     }
