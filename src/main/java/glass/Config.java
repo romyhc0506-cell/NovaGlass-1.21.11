@@ -49,6 +49,9 @@ public final class Config {
         for (String s : "SwingTune HideHand ArrowTrail PearlTrail TridentTrail EatFx LevelFx BreakSparks DamageNumbers ShootingStars CaveDust Bubbles Leaves Wings Tail Ears Companion CineFilter MenuFps DeathArrow SneakToggle HideNick DeathPhrase Tree Date Weekday Angles Compass GameMode Online Entities Hostiles Height Gold Blocks FoodCount XpPercent Health Fall Weather Moon LookBlock LookDist Offhand PearlCd Vertical TopSpeed SunTimer Hitboxes LowShield FpsGraph SwordTrail ChinaHat Aura Hearts LandWave LowHpSmoke Vignette Cinema DeathPoint BreakRemind HideFar ArrayList Biome Light Chunk DayCount WorldTime ArmorPoints Food Level Arrows Gapples Pearls FreeSlots HeldDur Server Air Stopwatch Distance Jumps InHand WarmFilter Sakura Fireflies CritStars Footsteps ElytraTrail ArmorWarn LowHpWarn CombatFeed Fullbright Aurora Constellations MeteorShower Starfield MoonHalo Nebula SkySparks SkyComet Eclipse FireflyOrbit FrostMist CaveMotes WaterSparkles EmberField CherryVortex LeafDrift RainGlow RuneOrbit SpiritOrbit PulseAura SprintBurst JumpBurst LandingBurst FootstepGlow TotemSoul Butterflies SkyWireCubes VolumetricSunrays WaterCaustics GlassRefraction HeatDistortion DynamicClouds CloudShadows LightShafts WetSurface SnowAccumulationFx LightningFlash CrystalReflections PortalDistortion WaterfallMist FloatingDustRays LavaFlowGlow BiomeAtmosphere DepthFog GlassShards EnergyWings ShadowSilhouette AmbientOcclusionFx RainbowRefraction WindDirectionFx DimensionalRift CinematicFocus".split(" ")) MODS.put(s, false);
         MODS.put("TotemSoul", true);
         MODS.put("FrameTime", false);
+        MODS.put("NewYearCountdown", false);
+        MODS.put("GiftSparkles", false);
+        MODS.put("HolidaySnow", false);
     }
 
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
