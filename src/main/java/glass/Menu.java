@@ -99,6 +99,7 @@ public class Menu extends Screen {
 
     static {
         NAMES.put("FrameTime", new String[]{"Время кадра", "Время кадра", "Frame time"});
+        NAMES.put("MiniMap", new String[]{"MiniMap", "Мини-карта", "MiniMap"});
         NAMES.put("NewYearCountdown", new String[]{"До Нового года", "До Нового года", "New Year countdown"});
         NAMES.put("GiftSparkles", new String[]{"Искры подарков", "Искры подарков", "Gift sparkles"});
         NAMES.put("HolidaySnow", new String[]{"Праздничный снег", "Праздничный снег", "Holiday snow"});
