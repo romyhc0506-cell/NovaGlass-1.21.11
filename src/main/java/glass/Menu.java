@@ -15,7 +15,7 @@ public class Menu extends Screen {
         {"Watermark", "FPS", "FrameTime", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "Nearby", "Welcome", "Date", "NewYearCountdown", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks", "FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows", "Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand"},
         {"Zoom", "ToggleSprint", "LowMemory", "AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke", "ArmorWarn", "LowHpWarn", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "DeathPoint", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase"},
         {"Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail", "GalaxyTrail", "CrystalTrail", "SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles", "Leaves", "Wings", "Tail", "Ears", "Companion", "MiniPet", "MenuFps", "Tree", "GiftSparkles", "HolidaySnow", "WorldMood", "FireflyOrbit", "FrostMist", "CaveMotes", "WaterSparkles", "EmberField", "CherryVortex", "LeafDrift", "RainGlow", "Butterflies", "GlassShards", "EnergyWings", "FloatingDustRays", "WaterfallMist", "WindDirectionFx"},
-        {"Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse", "SkyWireCubes", "VolumetricSunrays", "DynamicClouds", "CloudShadows", "LightShafts", "LightningFlash", "DepthFog", "BiomeAtmosphere", "DimensionalRift"},
+        {"SkyFireflies", "SkyBirds", "Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse", "SkyWireCubes", "VolumetricSunrays", "DynamicClouds", "CloudShadows", "LightShafts", "LightningFlash", "DepthFog", "BiomeAtmosphere", "DimensionalRift"},
         {"RuneOrbit", "SpiritOrbit", "PulseAura", "SprintBurst", "JumpBurst", "LandingBurst", "FootstepGlow", "TotemSoul", "WaterCaustics", "GlassRefraction", "HeatDistortion", "WetSurface", "SnowAccumulationFx", "CrystalReflections", "PortalDistortion", "LavaFlowGlow", "ShadowSilhouette", "AmbientOcclusionFx", "RainbowRefraction", "CinematicFocus"},
         {}, {}, {}, {}
     };
@@ -30,6 +30,8 @@ public class Menu extends Screen {
             String[] p = s.split(":");
             NAMES.put(p[0], new String[]{p[2], p[1], p[0]});
         }
+        NAMES.put("SkyFireflies", new String[]{"Sky Fireflies", "Небесные светлячки", "Sky Fireflies"});
+        NAMES.put("SkyBirds", new String[]{"Sky Birds", "Птицы в небе", "Sky Birds"});
         NAMES.put("GalaxyTrail", new String[]{"Galaxy Trail", "Галактический след", "GalaxyTrail"});
         NAMES.put("CrystalTrail", new String[]{"Crystal Trail", "Кристальный след", "CrystalTrail"});
     }
@@ -146,6 +148,7 @@ public class Menu extends Screen {
 
     static {
         String[] visualNames = {
+            "SkyFireflies:Небесные светлячки:Sky Fireflies:glow_berries","SkyBirds:Птицы в небе:Sky Birds:feather",
             "Aurora:Северное сияние:Aurora:amethyst_shard","Constellations:Созвездия:Constellations:nether_star",
             "SkyWireCubes:Кубы из света:Sky Wire Cubes:amethyst_cluster",
             "Butterflies:Светящиеся бабочки:Butterflies:glow_berries",
