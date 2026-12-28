@@ -189,7 +189,7 @@ public class Menu extends Screen {
         lastAnimationNanos = now;
         anim = MenuAnimation.approach(anim, 1f, 8f, frameDeltaSeconds);
         c.getMatrices().pushMatrix();
-        float fit = Math.min(1f, Math.max(.55f, (height - 24f) / PANEL_HEIGHT));
+        float fit = Math.min(1f, Math.max(.55f, (height - 24f) / MenuLayout.PANEL_HEIGHT));
         float zoom = (.85f + .15f * anim) * fit;
         c.getMatrices().translate(width / 2f, height / 2f);
         c.getMatrices().scale(zoom, zoom);
@@ -197,9 +197,9 @@ public class Menu extends Screen {
         sel = MenuAnimation.approach(sel, tab, 10f, frameDeltaSeconds);
         cards = MenuAnimation.approach(cards, 1f, 7f, frameDeltaSeconds);
         int x = left(), y = top();
-        Glass.round(c, x, y, 380, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
+        Glass.round(c, x, y, 380, MenuLayout.PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
         int titleAccent = Config.accent();
-        Glass.frame(c, x, y, 380, PANEL_HEIGHT, titleAccent);
+        Glass.frame(c, x, y, 380, MenuLayout.PANEL_HEIGHT, titleAccent);
         c.drawTexture(RenderPipelines.GUI_TEXTURED, net.minecraft.util.Identifier.of("glassvisuals", "icon.png"), x + 10, y + 9, 0, 0, 16, 16, 16, 16);
         int gx = x + 30;
         long titleTime = System.currentTimeMillis();
@@ -277,8 +277,8 @@ public class Menu extends Screen {
 
     /** Full-height model of the player with armor and held item; it turns towards the mouse. */
     private void player(DrawContext c, int x, int y, int mx, int my) {
-        Glass.round(c, x, y, 110, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
-        Glass.frame(c, x, y, 110, PANEL_HEIGHT, Config.accent());
+        Glass.round(c, x, y, 110, MenuLayout.PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
+        Glass.frame(c, x, y, 110, MenuLayout.PANEL_HEIGHT, Config.accent());
         c.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(client.player.getName().getString(), 100), x + 55, y + 12, Config.accent());
         net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c, x + 5, y + 43, x + 105, y + 245, 72, 0.0625f, mx, my, client.player);
         String server = client.getCurrentServerEntry() == null ? "Одиночная игра" : client.getCurrentServerEntry().address;
