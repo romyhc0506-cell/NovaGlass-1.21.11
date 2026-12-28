@@ -249,7 +249,7 @@ public class Menu extends Screen {
         c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 276, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
             int bx = x + MenuLayout.itemX(i) + Math.round((1 - cards) * (20 + i * 2)), by = y + MenuLayout.itemY(i, contentScroll);
-            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
+            if (!MenuLayout.intersectsViewport(by - y)) continue;
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
@@ -284,7 +284,7 @@ public class Menu extends Screen {
         // every card is captioned: hovering shows what the function does
         for (int i = 0; i < mods.length; i++) {
             int bx = x + MenuLayout.itemX(i), by = y + MenuLayout.itemY(i, contentScroll);
-            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
+            if (!MenuLayout.intersectsViewport(by - y)) continue;
             if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
                 c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
         }
@@ -335,7 +335,7 @@ public class Menu extends Screen {
         String[] mods = mods();
         for (int i = 0; i < mods.length; i++) {
             int bx = x + MenuLayout.itemX(i), by = y + MenuLayout.itemY(i, contentScroll);
-            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
+            if (!MenuLayout.intersectsViewport(by - y)) continue;
             if (mx < bx || mx >= bx + 132 || my < by || my >= by + 23) continue;
             String m = mods[i];
             String[] labels = NAMES.getOrDefault(m, new String[]{m, m, m});
