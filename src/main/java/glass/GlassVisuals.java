@@ -139,6 +139,7 @@ public class GlassVisuals implements ClientModInitializer {
             oldView = oldSim = -1;
         }
         Actions.tickPearl(mc);
+        Actions.tickBuff(mc);
         if (Config.off) {
             if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
             if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
