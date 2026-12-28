@@ -15,6 +15,24 @@ public final class Actions {
     private static int pearlReturnSlot = -1;
     private static int pearlActiveSlot = -1;
     private static int pearlPhase;
+    private static int buffDelay;
+
+    static void queueBuff(MinecraftClient mc) {
+        if (mc.player == null || mc.world == null || mc.currentScreen != null || mc.player.isSpectator()) return;
+        if (mc.player.getMainHandStack().isEmpty()) return;
+        buffDelay = 3;
+        Hud.toast("Auto Buff: применение через 3 тика");
+    }
+
+    static void tickBuff(MinecraftClient mc) {
+        if (buffDelay <= 0) return;
+        if (mc.player == null || mc.world == null || mc.interactionManager == null || mc.currentScreen != null || Config.off) {
+            buffDelay = 0;
+            return;
+        }
+        if (--buffDelay == 0 && !mc.player.getMainHandStack().isEmpty() && !mc.player.isSpectator())
+            mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);
+    }
 
     static void totem(MinecraftClient mc) {
         if (wait > 0) { wait--; return; }
