@@ -61,6 +61,8 @@ public class GlassVisuals implements ClientModInitializer {
             if (screen instanceof GameMenuScreen) {
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
                         .dimensions(w / 2 + 104, h / 4 + 8, 92, 20).build());
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: обучение"), b -> mc.setScreen(new TrainingScreen(screen)))
+                        .dimensions(w / 2 + 104, h / 4 + 56, 92, 20).build());
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
                     Config.off = !Config.off;
                     Config.save();
