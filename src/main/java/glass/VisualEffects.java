@@ -25,15 +25,15 @@ public final class VisualEffects {
     private static final DustParticleEffect GREEN_DUST_80 = new DustParticleEffect(0x8CFF38, .8f);
     private static final DustParticleEffect GREEN_DUST_65 = new DustParticleEffect(0x8CFF38, .65f);
     private static final DustParticleEffect GREEN_DUST_105 = new DustParticleEffect(0x8CFF38, 1.05f);
-    private static final DustParticleEffect BUTTERFLY_CYAN = BUTTERFLY_CYAN;
-    private static final DustParticleEffect BUTTERFLY_PURPLE = BUTTERFLY_PURPLE;
-    private static final DustParticleEffect BUTTERFLY_PINK = BUTTERFLY_PINK;
-    private static final DustParticleEffect BUTTERFLY_CYAN_SMALL = BUTTERFLY_CYAN_SMALL;
-    private static final DustParticleEffect GOLD_DUST = GOLD_DUST;
-    private static final DustParticleEffect WATER_DUST = WATER_DUST;
-    private static final DustParticleEffect WING_BLUE = WING_BLUE;
-    private static final DustParticleEffect WING_PURPLE = WING_PURPLE;
-    private static final DustParticleEffect WING_GLOW = WING_GLOW;
+    private static final DustParticleEffect BUTTERFLY_CYAN = new DustParticleEffect(0x75E7FF, .9f);
+    private static final DustParticleEffect BUTTERFLY_PURPLE = new DustParticleEffect(0xB58CFF, .85f);
+    private static final DustParticleEffect BUTTERFLY_PINK = new DustParticleEffect(0xFF91D5, .9f);
+    private static final DustParticleEffect BUTTERFLY_CYAN_SMALL = new DustParticleEffect(0x75E7FF, .85f);
+    private static final DustParticleEffect GOLD_DUST = new DustParticleEffect(0xFFE7A0, .75f);
+    private static final DustParticleEffect WATER_DUST = new DustParticleEffect(0xA9E9FF, .7f);
+    private static final DustParticleEffect WING_BLUE = new DustParticleEffect(0x7CCBFF, .85f);
+    private static final DustParticleEffect WING_PURPLE = new DustParticleEffect(0xC58BFF, .85f);
+    private static final DustParticleEffect WING_GLOW = new DustParticleEffect(0x8B83FF, .55f);
 
     private VisualEffects() { }
 
