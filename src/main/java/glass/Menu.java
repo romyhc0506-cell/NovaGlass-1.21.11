@@ -15,8 +15,8 @@ public class Menu extends Screen {
         {"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList"},
         {"Zoom", "ToggleSprint", "LowMemory"},
         {"Durability", "Memory", "Session", "Nether", "Death", "Totems", "Hitboxes"}, {"AutoTotem", "AutoPearl", "CombatFeed", "NameTags", "HurtFlash", "LowFire", "TargetRing", "LowShield", "MyF3", "FpsGraph", "Shadow", "SwordTrail", "ChinaHat", "Aura", "Hearts", "LandWave", "LowHpSmoke"}, {"Vignette", "Cinema", "DeathPoint", "BreakRemind", "BgLimit", "HideFar", "ArrayList", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows"}, {"Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand", "WarmFilter", "Sakura", "Fireflies", "CritStars", "Footsteps", "ElytraTrail"}, {"ArmorWarn", "LowHpWarn"}, {"Nearby", "Welcome", "AutoClean", "Date", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks"}, {"FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer"}, {"SwingTune", "HideHand", "ArrowTrail", "PearlTrail", "TridentTrail", "EatFx", "LevelFx", "BreakSparks", "DamageNumbers", "ShootingStars", "CaveDust", "Bubbles"}, {"Leaves", "Wings", "Tail", "Ears", "Companion", "CineFilter", "MenuFps", "DeathArrow", "SneakToggle", "HideNick", "DeathPhrase", "Tree"},
-        {"Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse"},
-        {"FireflyOrbit", "FrostMist", "CaveMotes", "WaterSparkles", "EmberField", "CherryVortex", "LeafDrift", "RainGlow"},
+        {"Aurora", "Constellations", "MeteorShower", "Starfield", "MoonHalo", "Nebula", "SkySparks", "SkyComet", "Eclipse", "SkyWireCubes"},
+        {"FireflyOrbit", "FrostMist", "CaveMotes", "WaterSparkles", "EmberField", "CherryVortex", "LeafDrift", "RainGlow", "Butterflies"},
         {"RuneOrbit", "SpiritOrbit", "PulseAura", "SprintBurst", "JumpBurst", "LandingBurst", "FootstepGlow", "TotemSoul"},
         {}, {}, {}, {}};
     private static final Map<String, String[]> NAMES = new HashMap<>();
@@ -125,6 +125,8 @@ public class Menu extends Screen {
     static {
         String[] visualNames = {
             "Aurora:Северное сияние:Aurora:amethyst_shard","Constellations:Созвездия:Constellations:nether_star",
+            "SkyWireCubes:Кубы из света:Sky Wire Cubes:amethyst_cluster",
+            "Butterflies:Светящиеся бабочки:Butterflies:glow_berries",
             "MeteorShower:Метеорный дождь:Meteor Shower:firework_rocket","Starfield:Звёздное небо:Starfield:glowstone_dust",
             "MoonHalo:Ореол луны:Moon Halo:end_crystal","Nebula:Туманность:Nebula:purple_dye",
             "SkySparks:Искры в небе:Sky Sparks:blaze_powder","SkyComet:Комета:Sky Comet:blaze_rod","Eclipse:Затмение:Eclipse:black_dye",

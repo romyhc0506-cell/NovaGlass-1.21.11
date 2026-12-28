@@ -153,6 +153,27 @@ public final class VisualEffects {
                         z + Math.sin(a) * 1.4, 0, .006, 0);
             }
         }
+        // Delicate particle butterflies: paired luminous wings, a bright body and a slow figure-eight flight.
+        if (Config.on("Butterflies") && ticks % (lowFps ? 10 : 6) == 0) {
+            for (int butterfly = 0; butterfly < 2; butterfly++) {
+                double phase = ticks * .045 + butterfly * Math.PI;
+                double orbitX = x + Math.cos(phase) * 2.15;
+                double orbitY = y + 1.25 + Math.sin(phase * 2.0) * .42;
+                double orbitZ = z + Math.sin(phase) * 1.65;
+                double wingBeat = .12 + Math.abs(Math.sin(ticks * .22 + butterfly)) * .24;
+                double tilt = Math.sin(phase) * .10;
+                emit(mc, new DustParticleEffect(0x75E7FF, .9f),
+                        orbitX - wingBeat, orbitY + tilt + .10, orbitZ, 0, .006, 0);
+                emit(mc, new DustParticleEffect(0xB58CFF, .85f),
+                        orbitX - wingBeat * .65, orbitY + tilt - .08, orbitZ, 0, .006, 0);
+                emit(mc, new DustParticleEffect(0xFF91D5, .9f),
+                        orbitX + wingBeat, orbitY - tilt + .10, orbitZ, 0, .006, 0);
+                emit(mc, new DustParticleEffect(0x75E7FF, .85f),
+                        orbitX + wingBeat * .65, orbitY - tilt - .08, orbitZ, 0, .006, 0);
+                emit(mc, ParticleTypes.END_ROD, orbitX, orbitY, orbitZ, 0, .008, 0);
+            }
+        }
+
         if (Config.on("FrostMist") && sky && night && ticks % 11 == 0)
             emit(mc, ParticleTypes.WHITE_ASH, x + random.nextDouble() * 3 - 1.5, y + .4,
                     z + random.nextDouble() * 3 - 1.5, 0, .008, 0);

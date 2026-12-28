@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.text.Text;
 import java.util.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
@@ -62,6 +63,8 @@ public final class Plus {
 
 
     static {
+        INFO.put("Butterflies", "Две светящиеся бабочки из бирюзовых, розовых и фиолетовых частиц плавно летают по траектории восьмёрки.");
+        INFO.put("SkyWireCubes", "Три лёгких проволочных куба медленно вращаются и парят высоко в небе.");
         INFO.put("Offhand", "Показывает реальный предмет в левой руке и обновляет его без задержки");
         INFO.put("Aurora", "Северное сияние над игроком — работает при открытом небе днём и ночью");
         INFO.put("Constellations", "Созвездия из светящихся точек над открытым небом");
@@ -177,7 +180,9 @@ public final class Plus {
 
     private static void boxes(WorldRenderContext ctx) {
         var mc = MinecraftClient.getInstance();
-        if (!Config.on("Hitboxes") || mc.player == null || mc.world == null) return;
+        if (mc.player == null || mc.world == null) return;
+        skyWireCubes(mc);
+        if (!Config.on("Hitboxes")) return;
         String who = val("Hitboxes", "who"), color = val("Hitboxes", "color");
         int argb = color.equals("белый") ? 0xFFFFFFFF : color.equals("красный") ? 0xFFFF4040 : Config.accent();
         double max = num("Hitboxes", "dist");
@@ -199,8 +204,87 @@ public final class Plus {
             if (e.isRemoved() || e.isSpectator() || e.squaredDistanceTo(cam) > max * max) continue;
             if (who.equals("игроки") && !player || who.equals("мобы") && player) continue;
             var box = e.getBoundingBox().offset(e.getLerpedPos(td).subtract(e.getEntityPos()));
-            var gizmo = GizmoDrawing.box(box, DrawStyle.stroked(argb));
-            if (walls) gizmo.ignoreOcclusion();
+            if (player) {
+                drawPlayerContour(box, argb, walls, (float) Math.min(1.0, Math.max(.45, 64.0 / Math.max(1.0, Math.sqrt(e.squaredDistanceTo(cam))))));
+            } else {
+                var gizmo = GizmoDrawing.box(box, DrawStyle.stroked(argb));
+                if (walls) gizmo.ignoreOcclusion();
+            }
+        }
+    }
+
+    private static void drawPlayerContour(net.minecraft.util.math.Box box, int color, boolean throughWalls, float scale) {
+        double cx = (box.minX + box.maxX) * .5;
+        double cz = (box.minZ + box.maxZ) * .5;
+        double halfWidth = Math.max(.25, (box.maxX - box.minX) * .5 + .025);
+        double bottom = box.minY + .025;
+        double top = box.maxY - .025;
+        double middle = bottom + (top - bottom) * .54;
+        // A rounded, body-shaped contour: two soft elliptical rings and curved side rails.
+        drawContourPass(cx, cz, halfWidth, bottom, middle, top, color & 0x00FFFFFF | 0x50000000, 4.2f * scale, throughWalls);
+        drawContourPass(cx, cz, halfWidth, bottom, middle, top, color | 0xFF000000, 1.65f * scale, throughWalls);
+    }
+
+    private static void drawContourPass(double cx, double cz, double radius, double bottom, double middle,
+                                        double top, int color, float width, boolean throughWalls) {
+        int segments = 12;
+        double[] levels = {bottom, middle, top};
+        for (double level : levels) {
+            double r = level == middle ? radius * .94 : radius * (level == top ? .78 : 1.0);
+            for (int i = 0; i < segments; i++) {
+                double a = Math.PI * 2.0 * i / segments;
+                double b = Math.PI * 2.0 * (i + 1) / segments;
+                drawContourLine(new Vec3d(cx + Math.cos(a) * r, level, cz + Math.sin(a) * r),
+                        new Vec3d(cx + Math.cos(b) * r, level, cz + Math.sin(b) * r), color, width, throughWalls);
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI * 2.0 * i / 8.0;
+            double x = Math.cos(a), z = Math.sin(a);
+            drawContourLine(new Vec3d(cx + x * radius, bottom, cz + z * radius),
+                    new Vec3d(cx + x * radius * .94, middle, cz + z * radius * .94), color, width, throughWalls);
+            drawContourLine(new Vec3d(cx + x * radius * .94, middle, cz + z * radius * .94),
+                    new Vec3d(cx + x * radius * .78, top, cz + z * radius * .78), color, width, throughWalls);
+        }
+    }
+
+    private static void drawContourLine(Vec3d start, Vec3d end, int color, float width, boolean throughWalls) {
+        var line = GizmoDrawing.line(start, end, color, width);
+        if (throughWalls) line.ignoreOcclusion();
+    }
+
+    private static void skyWireCubes(MinecraftClient mc) {
+        if (!Config.on("SkyWireCubes") || mc.player == null || mc.world == null
+                || !mc.world.isSkyVisible(mc.player.getBlockPos())) return;
+        var p = mc.player;
+        double time = System.currentTimeMillis() * .00022;
+        for (int cube = 0; cube < 3; cube++) {
+            double radius = 5.5 + cube * 2.4;
+            double angle = time * (cube % 2 == 0 ? 1 : -0.72) + cube * 2.1;
+            double cx = p.getX() + Math.cos(angle) * radius;
+            double cz = p.getZ() + Math.sin(angle) * radius;
+            double cy = p.getY() + 10.0 + cube * 2.1 + Math.sin(time * 1.4 + cube) * .7;
+            double size = .75 + cube * .12;
+            double rot = time * (cube + 1) * .45;
+            Vec3d[] corners = new Vec3d[8];
+            for (int i = 0; i < 8; i++) {
+                double lx = ((i & 1) == 0 ? -size : size);
+                double ly = ((i & 2) == 0 ? -size : size);
+                double lz = ((i & 4) == 0 ? -size : size);
+                double rx = lx * Math.cos(rot) - lz * Math.sin(rot);
+                double rz = lx * Math.sin(rot) + lz * Math.cos(rot);
+                corners[i] = new Vec3d(cx + rx, cy + ly, cz + rz);
+            }
+            int color = cube == 0 ? 0xB060DFFF : cube == 1 ? 0xA0C58BFF : 0xA0FF9BCB;
+            for (int i = 0; i < 8; i++) for (int bit = 0; bit < 3; bit++) {
+                int other = i ^ (1 << bit);
+                if (i < other) {
+                    var glow = GizmoDrawing.line(corners[i], corners[other], color & 0x00FFFFFF | 0x35000000, 4.0f);
+                    glow.ignoreOcclusion();
+                    var core = GizmoDrawing.line(corners[i], corners[other], color, 1.15f);
+                    core.ignoreOcclusion();
+                }
+            }
         }
     }
 
