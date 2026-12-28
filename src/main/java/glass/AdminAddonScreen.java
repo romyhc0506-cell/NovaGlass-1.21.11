@@ -23,7 +23,6 @@ public final class AdminAddonScreen extends Screen {
 
     @Override
     protected void init() {
-        clearChildren();
         int cx = width / 2;
         if (!unlocked) {
             addDrawableChild(ButtonWidget.builder(Text.literal("Подтвердить"), b -> authenticate())
