@@ -54,6 +54,8 @@ public final class Config {
         MODS.put("NewYearCountdown", false);
         MODS.put("GiftSparkles", false);
         MODS.put("HolidaySnow", false);
+        MODS.put("SkyFireflies", true);
+        MODS.put("SkyBirds", true);
     }
 
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
