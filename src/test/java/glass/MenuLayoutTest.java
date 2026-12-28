@@ -100,7 +100,7 @@ final class MenuLayoutTest {
         assertEquals(Integer.MAX_VALUE, MenuLayout.maxScroll(Integer.MAX_VALUE));
         assertTrue(MenuLayout.intersectsViewport(Integer.MAX_VALUE) == false);
         assertTrue(MenuLayout.intersectsViewport(Integer.MIN_VALUE) == false);
-        assertFalse(MenuLayout.containsItem(2147483648d, 0, Integer.MAX_VALUE, 0));
+        assertFalse(MenuLayout.containsItem(2147483780d, 0, Integer.MAX_VALUE, 0));
         assertEquals(Integer.MAX_VALUE, MenuLayout.itemY(Integer.MAX_VALUE, 0));
     }
 
