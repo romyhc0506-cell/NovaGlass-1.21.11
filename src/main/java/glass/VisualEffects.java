@@ -111,6 +111,32 @@ public final class VisualEffects {
 
         // Sky particles are anchored in front of the camera and work at any time of day.
         if (sky) {
+            // Sky Life: client-only ambient fireflies and tiny bird silhouettes.
+            if (Config.on("SkyFireflies") && ticks % (lowFps ? 9 : 5) == 0) {
+                int density = Math.max(1, Math.min(4, Config.OPT.getOrDefault("skyLifeDensity", 2)));
+                for (int i = 0; i < density; i++) {
+                    double phase = ticks * .035 + i * 2.1;
+                    skyParticle(mc, i % 2 == 0 ? GOLD_DUST : BUTTERFLY_CYAN,
+                            16 + i * 1.5, Math.sin(phase) * 7, 9 + Math.cos(phase * 1.4) * 2,
+                            -Math.sin(phase) * .008, .002, Math.cos(phase) * .008);
+                    if (ticks % 15 == 0)
+                        skyParticle(mc, ParticleTypes.END_ROD, 16 + i * 1.5,
+                                Math.sin(phase) * 7, 9 + Math.cos(phase * 1.4) * 2, 0, 0, 0);
+                }
+            }
+            if (Config.on("SkyBirds") && ticks % (lowFps ? 12 : 7) == 0) {
+                for (int flock = 0; flock < 2; flock++) {
+                    double phase = ticks * .025 + flock * Math.PI;
+                    double forward = 20 + flock * 4;
+                    double lateral = Math.sin(phase) * 8;
+                    double height = 13 + Math.cos(phase * .7) * 2;
+                    double vx = -.012, vz = .008 * Math.cos(phase);
+                    // Three tiny particle strokes suggest a distant flying bird.
+                    skyParticle(mc, ParticleTypes.WHITE_ASH, forward, lateral, height, vx, .001, vz);
+                    skyParticle(mc, ParticleTypes.WHITE_ASH, forward, lateral - .22, height + .12, vx, .001, vz);
+                    skyParticle(mc, ParticleTypes.WHITE_ASH, forward, lateral + .22, height + .12, vx, .001, vz);
+                }
+            }
             if (SkyEffectRules.shouldEmit(true, Config.on("Aurora"), ticks, 5, 0)) {
                 for (int i = 0; i < 4; i++) {
                     double a = ticks * .018 + i * .72;
