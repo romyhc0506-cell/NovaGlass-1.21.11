@@ -11,6 +11,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.fabricmc.loader.api.FabricLoader;
 import java.util.*;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class Menu extends Screen {
     private static int tab;
@@ -23,6 +25,7 @@ public class Menu extends Screen {
     private int contentScroll;
     private String query = "";
     private static final String SIZED = " FPS Ping Coordinates Direction Speed Clock CPS Memory Session Nether Totems Death ";
+    private static final DateTimeFormatter MENU_CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private String[] mods() {
         return MenuSearch.find(query, TABS, NAMES, tab);
@@ -141,8 +144,30 @@ public class Menu extends Screen {
         c.fillGradient(0, 0, width, height, 0xD8000000 | Config.bg(), 0xF6000000 | Config.bg());
         c.fillGradient(0, 0, width, Math.max(1, height / 2), glow, 0x00000000);
         c.fill(0, 0, width, 1, (accent & 0x00FFFFFF) | 0x66000000);
+        drawAmbientParticles(c, accent);
         Fun.snow(c, width, height);
         Fifteen.tree(c, width, height);
+    }
+
+    /**
+     * Low-cost ambient motion for the menu background. Particle positions are
+     * derived from the clock, so no per-particle objects or mutable state are needed.
+     */
+    private void drawAmbientParticles(DrawContext c, int accent) {
+        long now = System.currentTimeMillis();
+        int rgb = accent & 0x00FFFFFF;
+        for (int i = 0; i < 14; i++) {
+            double phase = now / 1800.0 + i * 2.399963229728653;
+            double drift = now / 9500.0 + i * 0.73;
+            int px = (int) Math.round((i * 83.0 + Math.sin(drift) * 28.0) % Math.max(1, width));
+            int py = (int) Math.round((height * (0.12 + (i % 7) * 0.125)
+                    + Math.cos(phase * 0.7) * 18.0) % Math.max(1, height));
+            int pulse = (int) (Math.sin(phase) * 0.5 + 0.5);
+            int size = pulse == 0 ? 2 : 3;
+            int alpha = 18 + pulse * 18;
+            c.fill(px - 3, py - 3, px + size + 3, py + size + 3, (alpha / 3) << 24 | rgb);
+            c.fill(px, py, px + size, py + size, alpha << 24 | rgb);
+        }
     }
 
     private int left() { return MenuLayout.left(width); }
@@ -200,6 +225,9 @@ public class Menu extends Screen {
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
+        String clock = LocalTime.now().format(MENU_CLOCK);
+        Glass.round(c, x + 264, y + 6, 62, 18, 6, 0x6620202D);
+        c.drawCenteredTextWithShadow(textRenderer, clock, x + 295, y + 11, 0xFFE5DFFF);
         c.drawText(textRenderer, VERSION, x + 334, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
         c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
