@@ -22,7 +22,7 @@ public final class MiniMap {
     private static net.minecraft.client.world.ClientWorld cachedWorld;
     private static int centerX, centerZ;
     private static float cachedYaw;
-    private static int lastUpdateTick = -1000;
+    private static long lastUpdateTick = -1000L;
     private static boolean ready, sampling;
     private static int sampleRow, sampleCenterX, sampleCenterZ, samplePlayerY;
     private static float sampleYaw;
@@ -51,7 +51,7 @@ public final class MiniMap {
         if (worldTick - lastUpdateTick < 5) return;
         if (!moved && !rotated && worldTick - lastUpdateTick < 10) return;
 
-        lastUpdateTick = (int) worldTick;
+        lastUpdateTick = worldTick;
         sampleWorld = mc.world;
         sampleCenterX = px;
         sampleCenterZ = pz;
@@ -173,6 +173,6 @@ public final class MiniMap {
         sampleRow = 0;
         sampleWorld = null;
         cachedWorld = null;
-        lastUpdateTick = -1000;
+        lastUpdateTick = -1000L;
     }
 }
