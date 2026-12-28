@@ -110,7 +110,8 @@ public class Menu extends Screen {
         ICONS.put("GiftSparkles", net.minecraft.item.Items.GOLD_INGOT);
         ICONS.put("HolidaySnow", net.minecraft.item.Items.SNOWBALL);
         ICONS.put("WorldMood", net.minecraft.item.Items.COMPASS);
-        ICONS.put("Hitboxes", net.minecraft.item.Items.GLASS);\n        ICONS.put("MiniMap", net.minecraft.item.Items.MAP);
+        ICONS.put("Hitboxes", net.minecraft.item.Items.GLASS);
+        ICONS.put("MiniMap", net.minecraft.item.Items.MAP);
     }
 
     static {
