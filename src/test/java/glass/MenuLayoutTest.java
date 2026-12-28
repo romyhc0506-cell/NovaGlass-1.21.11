@@ -1,0 +1,98 @@
+package glass;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+final class MenuLayoutTest {
+    @Test
+    void centersPanelAtBothSupportedWidths() {
+        assertEquals(252, MenuLayout.left(1000));
+        assertEquals(310, MenuLayout.left(1000 + 116));
+        assertEquals(310, MenuLayout.left(1000 + 116));
+        assertEquals(310, MenuLayout.left(1000 + 116));
+        assertEquals(310, MenuLayout.left(1000 + 116));
+        assertEquals(310, MenuLayout.left(1000 + 116));
+    }
+
+    @Test
+    void usesCompactLayoutBelowBreakpoint() {
+        assertEquals(60, MenuLayout.left(500));
+        assertEquals(59, MenuLayout.left(499));
+        assertEquals(-190, MenuLayout.left(0));
+    }
+
+    @Test
+    void verticallyCentersFixedHeightPanel() {
+        assertEquals(250, MenuLayout.top(400));
+        assertEquals(362, MenuLayout.top(512));
+        assertEquals(-150, MenuLayout.top(0));
+    }
+
+    @Test
+    void itemColumnsAlternateAndRowsAdvanceByStep() {
+        assertEquals(100, MenuLayout.itemX(0));
+        assertEquals(232, MenuLayout.itemX(1));
+        assertEquals(100, MenuLayout.itemX(2));
+        assertEquals(232, MenuLayout.itemX(3));
+        assertEquals(MenuLayout.GRID_TOP, MenuLayout.itemY(0, 0));
+        assertEquals(MenuLayout.GRID_TOP, MenuLayout.itemY(1, 0));
+        assertEquals(MenuLayout.GRID_TOP + MenuLayout.GRID_STEP, MenuLayout.itemY(2, 0));
+        assertEquals(MenuLayout.GRID_TOP + MenuLayout.GRID_STEP * 2, MenuLayout.itemY(4, 0));
+    }
+
+    @Test
+    void scrollMovesRowsUpWithoutChangingTheirColumn() {
+        assertEquals(MenuLayout.GRID_TOP - 54, MenuLayout.itemY(4, 54));
+        assertEquals(100, MenuLayout.itemX(4));
+        assertEquals(232, MenuLayout.itemX(5));
+    }
+
+    @Test
+    void negativeScrollIsTreatedAsZero() {
+        assertEquals(MenuLayout.itemY(4, 0), MenuLayout.itemY(4, -10));
+    }
+
+    @Test
+    void emptyAndSmallTabsDoNotScroll() {
+        assertEquals(0, MenuLayout.maxScroll(0));
+        assertEquals(0, MenuLayout.maxScroll(1));
+        assertEquals(0, MenuLayout.maxScroll(16));
+    }
+
+    @Test
+    void scrollAppearsOnlyWhenContentExceedsViewport() {
+        assertEquals(0, MenuLayout.maxScroll(17));
+        assertEquals(11, MenuLayout.maxScroll(18));
+        assertEquals(38, MenuLayout.maxScroll(20));
+    }
+
+    @Test
+    void oddItemCountsReserveTheLastHalfRow() {
+        assertEquals(MenuLayout.maxScroll(18), MenuLayout.maxScroll(17 + 1));
+        assertEquals(MenuLayout.maxScroll(19), MenuLayout.maxScroll(18 + 1));
+    }
+
+    @Test
+    void scrollClampHandlesNegativeAndOversizedValues() {
+        assertEquals(0, MenuLayout.clampScroll(-5, 100));
+        assertEquals(45, MenuLayout.clampScroll(45, 100));
+        assertEquals(100, MenuLayout.clampScroll(145, 100));
+        assertEquals(0, MenuLayout.clampScroll(10, -1));
+    }
+
+    @Test
+    void viewportIntersectionIncludesTouchingEdges() {
+        assertTrue(MenuLayout.intersectsViewport(MenuLayout.GRID_TOP - MenuLayout.ITEM_HEIGHT));
+        assertTrue(MenuLayout.intersectsViewport(MenuLayout.GRID_BOTTOM));
+        assertFalse(MenuLayout.intersectsViewport(MenuLayout.GRID_TOP - MenuLayout.ITEM_HEIGHT - 1));
+        assertFalse(MenuLayout.intersectsViewport(MenuLayout.GRID_BOTTOM + 1));
+    }
+
+    @Test
+    void maxScrollNeverNegativeAcrossReasonableItemCounts() {
+        for (int count = -10; count <= 500; count++) {
+            assertTrue(MenuLayout.maxScroll(count) >= 0);
+        }
+    }
+}
