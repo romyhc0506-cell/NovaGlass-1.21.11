@@ -236,6 +236,63 @@ public final class VisualEffects {
             emit(mc, ParticleTypes.END_ROD, x, y + .08, z, 0, .018, 0);
         wasGround = onGround;
 
+        // Extra Visual Studio ambience: conservative particle-based fallbacks, all budgeted.
+        if (sky && Config.on("VolumetricSunrays") && ticks % 18 == 0)
+            skyParticle(mc, ParticleTypes.END_ROD, 9, random.nextInt(7) - 3, 5 + random.nextInt(4), 0, -.006, 0);
+        if (Config.on("WaterCaustics") && p.isSubmergedInWater() && ticks % 8 == 0)
+            emit(mc, ParticleTypes.BUBBLE_POP, x + random.nextDouble() - .5, y + .25, z + random.nextDouble() - .5, 0, .012, 0);
+        if (Config.on("GlassRefraction") && ticks % 13 == 0)
+            emit(mc, ParticleTypes.END_ROD, x + random.nextDouble() * 2 - 1, y + 1 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .004, 0);
+        if (Config.on("HeatDistortion") && mc.world.getBlockState(p.getBlockPos().down()).isOf(net.minecraft.block.Blocks.LAVA) && ticks % 5 == 0)
+            emit(mc, ParticleTypes.FLAME, x + random.nextDouble() - .5, y + .2, z + random.nextDouble() - .5, 0, .025, 0);
+        if (Config.on("DynamicClouds") && sky && ticks % 12 == 0)
+            skyParticle(mc, ParticleTypes.CLOUD, 12, random.nextInt(11) - 5, 8 + random.nextInt(4), .008, 0, 0);
+        if (Config.on("CloudShadows") && sky && ticks % 16 == 0)
+            emit(mc, ParticleTypes.WHITE_ASH, x + random.nextInt(9) - 4, y + 4, z + random.nextInt(9) - 4, .002, 0, .002);
+        if (Config.on("LightShafts") && !sky && ticks % 9 == 0)
+            emit(mc, ParticleTypes.END_ROD, x + random.nextDouble() * 3 - 1.5, y + 1 + random.nextDouble() * 2, z + random.nextDouble() * 3 - 1.5, 0, -.008, 0);
+        if (Config.on("WetSurface") && mc.world.isRaining() && ticks % 10 == 0)
+            emit(mc, ParticleTypes.DRIPPING_WATER, x + random.nextDouble() * 3 - 1.5, y + 2, z + random.nextDouble() * 3 - 1.5, 0, -.02, 0);
+        if (Config.on("SnowAccumulationFx") && sky && mc.world.isRaining() && ticks % 11 == 0)
+            emit(mc, ParticleTypes.SNOWFLAKE, x + random.nextDouble() * 4 - 2, y + 2.5, z + random.nextDouble() * 4 - 2, 0, -.012, 0);
+        if (Config.on("LightningFlash") && mc.world.isThundering() && ticks % 28 == 0)
+            emit(mc, ParticleTypes.ELECTRIC_SPARK, x + random.nextDouble() * 8 - 4, y + 3, z + random.nextDouble() * 8 - 4, 0, .04, 0);
+        if (Config.on("CrystalReflections") && ticks % 10 == 0)
+            emit(mc, ParticleTypes.END_ROD, x + random.nextDouble() * 2 - 1, y + .8 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .006, 0);
+        if (Config.on("PortalDistortion") && mc.world.getRegistryKey() == World.END && ticks % 8 == 0)
+            emit(mc, ParticleTypes.PORTAL, x + random.nextDouble() * 3 - 1.5, y + 1, z + random.nextDouble() * 3 - 1.5, 0, .012, 0);
+        if (Config.on("WaterfallMist") && p.isTouchingWater() && ticks % 8 == 0)
+            emit(mc, ParticleTypes.CLOUD, x + random.nextDouble() * 2 - 1, y + .5 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .008, 0);
+        if (Config.on("FloatingDustRays") && sky && ticks % 9 == 0)
+            skyParticle(mc, new DustParticleEffect(0xFFE7A0, .75f), 8, random.nextInt(9) - 4, 6 + random.nextInt(4), 0, .004, 0);
+        if (Config.on("LavaFlowGlow") && mc.world.getBlockState(p.getBlockPos().down()).isOf(net.minecraft.block.Blocks.LAVA) && ticks % 7 == 0)
+            emit(mc, ParticleTypes.SOUL_FIRE_FLAME, x + random.nextDouble() - .5, y + .1, z + random.nextDouble() - .5, 0, .016, 0);
+        if (Config.on("BiomeAtmosphere") && ticks % 12 == 0)
+            emit(mc, ParticleTypes.END_ROD, x + random.nextDouble() * 4 - 2, y + 1 + random.nextDouble() * 2, z + random.nextDouble() * 4 - 2, 0, .004, 0);
+        if (Config.on("DepthFog") && sky && ticks % 13 == 0)
+            skyParticle(mc, ParticleTypes.WHITE_ASH, 16, random.nextInt(13) - 6, 3 + random.nextInt(5), 0, 0, 0);
+        if (Config.on("GlassShards") && ticks % 10 == 0)
+            emit(mc, new DustParticleEffect(0xA9E9FF, .7f), x + random.nextDouble() * 2 - 1, y + .6 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .012, 0);
+        if (Config.on("EnergyWings") && ticks % (lowFps ? 12 : 7) == 0) {
+            double wing = Math.sin(ticks * .12) * .8;
+            emit(mc, new DustParticleEffect(0x7CCBFF, .85f), x - .7, y + 1.1 + wing, z - .25, -.008, .01, 0);
+            emit(mc, new DustParticleEffect(0xC58BFF, .85f), x + .7, y + 1.1 - wing, z - .25, .008, .01, 0);
+        }
+        if (Config.on("ShadowSilhouette") && ticks % 14 == 0)
+            emit(mc, new DustParticleEffect(0x8B83FF, .55f), x, y + 1.0, z - .55, 0, .003, 0);
+        if (Config.on("AmbientOcclusionFx") && ticks % 15 == 0)
+            emit(mc, ParticleTypes.SMOKE, x + random.nextDouble() * 1.5 - .75, y + .1, z + random.nextDouble() * 1.5 - .75, 0, .002, 0);
+        if (Config.on("RainbowRefraction") && ticks % 6 == 0) {
+            int rgb = java.awt.Color.HSBtoRGB((ticks % 120) / 120f, .8f, 1f) & 0xFFFFFF;
+            emit(mc, new DustParticleEffect(rgb, .7f), x + random.nextDouble() * 2 - 1, y + .8 + random.nextDouble(), z + random.nextDouble() * 2 - 1, 0, .006, 0);
+        }
+        if (Config.on("WindDirectionFx") && sky && ticks % 8 == 0)
+            skyParticle(mc, ParticleTypes.CLOUD, 7, random.nextInt(9) - 4, 2 + random.nextInt(3), .018, 0, .004);
+        if (Config.on("DimensionalRift") && ticks % 9 == 0)
+            emit(mc, ParticleTypes.PORTAL, x + Math.cos(ticks * .08) * 1.6, y + 1 + Math.sin(ticks * .08) * .5, z + Math.sin(ticks * .08) * 1.6, 0, .008, 0);
+        if (Config.on("CinematicFocus") && ticks % 18 == 0)
+            emit(mc, ParticleTypes.END_ROD, x + random.nextDouble() * 2 - 1, y + 1.4, z + random.nextDouble() * 2 - 1, 0, .002, 0);
+
         // The skull burst is tied exclusively to the fifth (skull) totem skin.
         if (Config.on("TotemSoul") && Config.totem == 4 && totemUntil > System.currentTimeMillis()
                 && totemWorld == mc.world && ticks % 3 == 0) {
