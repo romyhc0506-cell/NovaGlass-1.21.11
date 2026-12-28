@@ -39,7 +39,7 @@ public final class Fun {
     public static void snow(DrawContext c, int w, int h) {
         if (!Config.on("Snow")) return;
         double t = System.currentTimeMillis() % 1_000_000 / 1000.0;
-        for (int i = 0; i < 140; i++) {
+        for (int i = 0; i < 96; i++) {
             int x = Math.floorMod((int) (i * 137 + Math.sin(t + i) * 8), Math.max(1, w));
             int y = (int) ((i * 71 + t * (14 + i % 5 * 7)) % (h + 4));
             int size = i % 7 == 0 ? 2 : 1;
@@ -78,12 +78,24 @@ public final class Fun {
             case "Наковальня" -> { if (p != null) p.playSound(SoundEvents.BLOCK_ANVIL_LAND, .4f, 1.6f); }
             case "Опыт" -> { if (p != null) p.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, .8f, 1f); }
             default -> SOUND_WORKER.execute(() -> {
+                Clip clip = null;
                 try {
-                    Clip clip = AudioSystem.getClip();
-                    clip.addLineListener(e -> { if (e.getType() == LineEvent.Type.STOP) clip.close(); });
-                    clip.open(AudioSystem.getAudioInputStream(new File(SOUNDS, Config.sound)));
-                    clip.start();
-                } catch (Exception ignored) { }
+                    File root = SOUNDS.getCanonicalFile();
+                    File file = new File(SOUNDS, Config.sound).getCanonicalFile();
+                    if (!file.toPath().startsWith(root.toPath()) || !file.isFile()
+                            || !file.getName().toLowerCase(Locale.ROOT).endsWith(".wav")) return;
+                    clip = AudioSystem.getClip();
+                    Clip active = clip;
+                    active.addLineListener(e -> {
+                        if (e.getType() == LineEvent.Type.STOP) active.close();
+                    });
+                    try (var stream = AudioSystem.getAudioInputStream(file)) {
+                        active.open(stream);
+                    }
+                    active.start();
+                } catch (Exception ignored) {
+                    if (clip != null) clip.close();
+                }
             });
         }
     }

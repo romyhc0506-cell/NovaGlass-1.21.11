@@ -30,6 +30,16 @@ public final class Glass {
         c.fill(x + cap, y + h - cap, x + w - cap, y + h, color);
     }
 
+    /** Restrained glass edge for major panels only. */
+    public static void frame(DrawContext c, int x, int y, int w, int h, int color) {
+        if (w < 8 || h < 8) return;
+        int rgb = color & 0x00FFFFFF;
+        c.fill(x + 4, y, x + w - 4, y + 1, 0xAA000000 | rgb);
+        c.fill(x + 1, y + 4, x + 2, y + h - 4, 0x44000000 | rgb);
+        c.fill(x + w - 2, y + 4, x + w - 1, y + h - 4, 0x44000000 | rgb);
+        c.fill(x + 4, y + h - 1, x + w - 4, y + h, 0x33000000 | rgb);
+    }
+
     public static void panel(DrawContext c, int x, int y, int w, int h) {
         panel(c, x, y, w, h, Config.alpha + 100);
     }

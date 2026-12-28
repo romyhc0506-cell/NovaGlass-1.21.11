@@ -45,10 +45,16 @@ public final class GraphicsScreen extends Screen {
     private static void set(String key, boolean value) { Config.MODS.put(key, value); }
     private static String label(String key) { return key + ": " + (Config.configured(key) ? "ВКЛ" : "ВЫКЛ"); }
 
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // This screen intentionally uses a plain fill, not Minecraft post-processing shaders.
+        context.fill(0, 0, width, height, Config.on("MenuBlur") ? 0x78000000 : 0x60000000);
+    }
+
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0x90000000);
         Glass.round(context, width / 2 - 132, height / 2 - 105, 264, 222, 12, 0xF2000000 | Config.bg());
+        Glass.frame(context, width / 2 - 132, height / 2 - 105, 264, 222, Config.accent());
         context.drawCenteredTextWithShadow(textRenderer, "NovaGlass — Графика", width / 2, height / 2 - 94, Config.accent());
         context.drawCenteredTextWithShadow(textRenderer, "Лёгкие фильтры без настоящих шейдеров", width / 2, height / 2 - 80, 0xFFAAAAAA);
         super.render(context, mouseX, mouseY, delta);

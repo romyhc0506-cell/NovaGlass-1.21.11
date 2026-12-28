@@ -31,15 +31,15 @@ public final class More {
         footstepWingsActive = Config.on("Footsteps")
                 && "Крылья".equals(Plus.val("Footsteps", "style"))
                 && ground && step > .05;
-        if (Config.on("Sakura") && ticks % 3 == 0) mc.world.addParticleClient(ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
-        if (Config.on("Fireflies") && mc.world.getTimeOfDay() % 24000 > 13000 && ticks % 4 == 0)
-            mc.world.addParticleClient(ParticleTypes.END_ROD, x + r.nextInt(17) - 8, y + r.nextInt(4), z + r.nextInt(17) - 8, 0, .005, 0);
-        if (Config.on("Footsteps") && ground && step > .05 && ticks % 4 == 0) {
+        if (Config.on("Sakura") && ticks % (mc.getCurrentFps() < 40 ? 7 : 3) == 0) ParticleBudget.add(mc.world, ParticleTypes.CHERRY_LEAVES, x + r.nextInt(17) - 8, y + 5, z + r.nextInt(17) - 8, 0, 0, 0);
+        if (Config.on("Fireflies") && mc.world.getTimeOfDay() % 24000 > 13000 && ticks % (mc.getCurrentFps() < 40 ? 8 : 4) == 0)
+            ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x + r.nextInt(17) - 8, y + r.nextInt(4), z + r.nextInt(17) - 8, 0, .005, 0);
+        if (Config.on("Footsteps") && ground && step > .05 && ticks % (mc.getCurrentFps() < 40 ? 8 : 4) == 0) {
             switch (Plus.val("Footsteps", "style")) {
                 case "Кольца" -> {
                     for (int i = 0; i < 12; i++) {
                         double a = i * Math.PI * 2.0 / 12.0;
-                        mc.world.addParticleClient(ParticleTypes.END_ROD,
+                        ParticleBudget.add(mc.world, ParticleTypes.END_ROD,
                                 x + Math.cos(a) * .38, y + .035, z + Math.sin(a) * .38,
                                 0, 0, 0);
                     }
@@ -49,15 +49,15 @@ public final class More {
                     if (length > .001) {
                         double bx = -dx / length * .22;
                         double bz = -dz / length * .22;
-                        mc.world.addParticleClient(ParticleTypes.CLOUD, x + bx, y + .035, z + bz, 0, 0, 0);
-                        mc.world.addParticleClient(ParticleTypes.CLOUD, x + bx * 2, y + .035, z + bz * 2, 0, 0, 0);
+                        ParticleBudget.add(mc.world, ParticleTypes.CLOUD, x + bx, y + .035, z + bz, 0, 0, 0);
+                        ParticleBudget.add(mc.world, ParticleTypes.CLOUD, x + bx * 2, y + .035, z + bz * 2, 0, 0, 0);
                     }
                 }
                 case "Крылья" -> { /* Drawn as 3D model by NovaWingsFeatureRenderer. */ }
-                default -> mc.world.addParticleClient(ParticleTypes.WHITE_ASH, x, y + .1, z, 0, 0, 0);
+                default -> ParticleBudget.add(mc.world, ParticleTypes.WHITE_ASH, x, y + .1, z, 0, 0, 0);
             }
         }
-        if (Config.on("ElytraTrail") && p.isGliding()) mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
+        if (Config.on("ElytraTrail") && p.isGliding() && ticks % (mc.getCurrentFps() < 40 ? 2 : 1) == 0) ParticleBudget.add(mc.world, ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
         if (ticks % 5 != 0) return;
         lines.clear();
         var pos = p.getBlockPos();
@@ -110,6 +110,17 @@ public final class More {
                     break;
                 }
             }
+        // Read the live stack during rendering so rapid offhand swaps never show a stale item.
+        if (Config.on("Offhand")) {
+            // Read the live stack on every HUD frame; no ten-tick cache or duplicate News entry.
+            ItemStack offhand = mc.player.getOffHandStack();
+            String empty = Config.t("Пусто", "Empty");
+            String itemName = offhand.isEmpty() ? empty : offhand.getName().getString();
+            String label = OffhandLabel.format(Config.t("Левая рука: ", "Offhand: "),
+                    empty, itemName, offhand.isEmpty() ? 0 : offhand.getCount());
+            label = mc.textRenderer.trimToWidth(label, Math.max(32, w - 20));
+            Hud.plate(c, mc, "Offhand", label, 4, h - 42);
+        }
         if (Config.on("ArrayList")) {
             int ly = 4;
             for (var e : Config.MODS.entrySet()) {

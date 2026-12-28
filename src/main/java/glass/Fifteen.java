@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.component.DataComponentTypes;
@@ -15,6 +17,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
@@ -27,6 +30,11 @@ public final class Fifteen {
     private static long damageAt, timerEnd;
     private static String alarm = "", note = "";
     private static int[] deathPos;
+    private static final List<Entity> PROJECTILE_CACHE = new ArrayList<>();
+    private static ClientWorld projectileWorld;
+    private static long nextProjectileScan;
+    private static long holidayCountdownUpdated;
+    private static String holidayCountdown = "";
 
     private static void say(String s) {
         var p = MinecraftClient.getInstance().player;
@@ -37,7 +45,7 @@ public final class Fifteen {
         ClientPlayerBlockBreakEvents.AFTER.register((world, player, pos, state) -> {
             if (Config.on("BreakSparks"))
                 for (int i = 0; i < 12; i++)
-                    world.addParticleClient(ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
+                    ParticleBudget.add(world, ParticleTypes.CRIT, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, .1, 0);
         });
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> d.register(literal("nova")
                 .executes(c -> { Plus.toggle(); return 1; })
@@ -82,12 +90,23 @@ public final class Fifteen {
         } catch (NumberFormatException e) { return "Не понял числа"; }
     }
 
-    static void reset() { hit = null; deathPos = null; level = -1; dead = false; damageAt = 0; }
+    static void reset() {
+        hit = null;
+        deathPos = null;
+        level = -1;
+        dead = false;
+        damageAt = 0;
+        PROJECTILE_CACHE.clear();
+        ParticleBudget.reset();
+        projectileWorld = null;
+        nextProjectileScan = 0;
+        CombatFeed.reset();
+    }
 
     static void attack(LivingEntity e) { hit = e; hitHp = e.getHealth(); }
 
     private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
-        mc.world.addParticleClient(e, true, false, x, y, z, 0, 0, 0);
+        ParticleBudget.add(mc.world, e, true, false, x, y, z, 0, 0, 0);
     }
 
     static void tick(MinecraftClient mc, ParticleEffect color) {
@@ -95,21 +114,57 @@ public final class Fifteen {
         var r = p.getRandom();
         double x = p.getX(), y = p.getY(), z = p.getZ();
         ticks++;
-        if (Config.on("ArrowTrail") || Config.on("PearlTrail") || Config.on("TridentTrail")) for (var e : mc.world.getEntities()) {
-            boolean flying = e.getVelocity().lengthSquared() > .05;
-            if (flying && (e instanceof ArrowEntity && Config.on("ArrowTrail") || e instanceof EnderPearlEntity && Config.on("PearlTrail")
-                    || e instanceof TridentEntity && Config.on("TridentTrail"))) dot(mc, color, e.getX(), e.getY(), e.getZ());
+        if (Config.on("GiftSparkles") && ticks % 12 == 0) {
+            double a = ticks * .19;
+            dot(mc, ParticleTypes.END_ROD, x + Math.cos(a) * .8, y + 1.0 + Math.sin(a * .7) * .25,
+                    z + Math.sin(a) * .8);
+        }
+        if (Config.on("HolidaySnow") && ticks % 8 == 0)
+            dot(mc, ParticleTypes.SNOWFLAKE, x + r.nextDouble() * 2.8 - 1.4,
+                    y + 1.8 + r.nextDouble() * .8, z + r.nextDouble() * 2.8 - 1.4);
+        boolean arrows = Config.on("ArrowTrail");
+        boolean pearls = Config.on("PearlTrail");
+        boolean tridents = Config.on("TridentTrail");
+        if (arrows || pearls || tridents) {
+            long now = System.currentTimeMillis();
+            if (projectileWorld != mc.world || now >= nextProjectileScan) {
+                projectileWorld = mc.world;
+                nextProjectileScan = now + 100;
+                PROJECTILE_CACHE.clear();
+                for (Entity entity : mc.world.getEntities()) {
+                    if (arrows && entity instanceof ArrowEntity
+                            || pearls && entity instanceof EnderPearlEntity
+                            || tridents && entity instanceof TridentEntity) {
+                        PROJECTILE_CACHE.add(entity);
+                    }
+                }
+            }
+            for (Entity entity : PROJECTILE_CACHE) {
+                if (entity.isRemoved() || entity.getVelocity().lengthSquared() <= .05) continue;
+                if (entity instanceof ArrowEntity && arrows
+                        || entity instanceof EnderPearlEntity && pearls
+                        || entity instanceof TridentEntity && tridents) {
+                    dot(mc, color, entity.getX(), entity.getY(), entity.getZ());
+                }
+            }
+        } else if (!PROJECTILE_CACHE.isEmpty()) {
+            PROJECTILE_CACHE.clear();
+            projectileWorld = null;
+            nextProjectileScan = 0;
         }
         if (Config.on("EatFx") && p.isUsingItem() && p.getActiveItem().contains(DataComponentTypes.FOOD) && ticks % 5 == 0)
             dot(mc, ParticleTypes.HEART, x, y + p.getHeight() + .2, z);
         if (Config.on("LevelFx") && level >= 0 && p.experienceLevel > level)
             for (int i = 0; i < 40; i++)
-                mc.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
+                ParticleBudget.add(mc.world, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, r.nextGaussian() * .3, r.nextGaussian() * .3, r.nextGaussian() * .3);
         level = p.experienceLevel;
         if (hit != null && hit.getHealth() < hitHp) {
             damage = hitHp - hit.getHealth();
             damageAt = System.currentTimeMillis();
+            boolean killed = hit.getHealth() <= 0.0f;
+            CombatFeed.recordHit(hit.getName().getString(), damage, killed);
             hitHp = hit.getHealth();
+            if (killed) hit = null;
         }
         double rx = x + r.nextInt(17) - 8, rz = z + r.nextInt(17) - 8;
         boolean night = mc.world.getTimeOfDay() % 24000 > 13000;
@@ -131,15 +186,27 @@ public final class Fifteen {
 
     private static void cosmetics(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
         double yaw = Math.toRadians(mc.player.bodyYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw), sx = -fz, sz = fx;
-        if (Config.on("Wings")) {
-            double size = Plus.num("Wings", "size") / 100.0, flap = .15 * Math.sin(ticks * .25);
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = 1; i <= 7; i++) {
-                    double out = i * .14 * size, back = .3 + i * flap * .2, top = y + 1.35 + Math.sin(i * .45) * .45 * size;
-                    for (int k = 0; k < 2; k++)
-                        dot(mc, e, x + sx * out * side - fx * back, top - k * .2, z + sz * out * side - fz * back);
-                }
+        if (Config.on("GalaxyTrail")) {
+            for (int i = 0; i < 2; i++) {
+                double back = .35 + i * .24;
+                double phase = ticks * .22 + i * 1.7;
+                double sway = Math.sin(phase) * .16;
+                dot(mc, ParticleTypes.PORTAL, x - fx * back + sx * sway,
+                        y + .78 + Math.cos(phase) * .12, z - fz * back + sz * sway);
+            }
+            if (ticks % 6 == 0) dot(mc, ParticleTypes.END_ROD, x - fx * .55, y + .92, z - fz * .55);
         }
+        if (Config.on("CrystalTrail")) {
+            for (int i = 0; i < 2; i++) {
+                double back = .30 + i * .27;
+                double sway = Math.sin(ticks * .18 + i * Math.PI) * .12;
+                dot(mc, ParticleTypes.SNOWFLAKE, x - fx * back + sx * sway,
+                        y + .72 + i * .12, z - fz * back + sz * sway);
+            }
+            if (ticks % 5 == 0) dot(mc, ParticleTypes.END_ROD, x - fx * .42, y + .86, z - fz * .42);
+        }
+        // Wings are rendered by NovaWingsFeatureRenderer as one 3D model.
+        // Do not generate the legacy wing particle cloud here.
         if (Config.on("Tail"))
             for (int i = 0; i < 6; i++) {
                 double wave = Math.sin(ticks * .2 + i * .6) * i * .04, back = .25 + i * .14;
@@ -169,23 +236,68 @@ public final class Fifteen {
             String arrow = new String[]{"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"}[Math.floorMod(Math.round(turn / 45), 8)];
             c.drawCenteredTextWithShadow(mc.textRenderer, arrow + " смерть " + (int) Math.hypot(dx, dz) + " м", w / 2, 40, Config.accent());
         }
+        if (Config.on("NewYearCountdown")) {
+            long now = System.currentTimeMillis();
+            if (now - holidayCountdownUpdated >= 1000 || holidayCountdown.isEmpty()) {
+                holidayCountdownUpdated = now;
+                holidayCountdown = HolidayCountdown.format(LocalDateTime.now());
+            }
+            String label = Config.t("До Нового года: ", "New Year in: ") + holidayCountdown;
+            int width = mc.textRenderer.getWidth(label) + 18;
+            int left = (w - width) / 2;
+            c.fill(left, h - 34, left + width, h - 14, 0xB0101820);
+            c.drawCenteredTextWithShadow(mc.textRenderer, label, w / 2, h - 29, 0xFFFFD56A);
+        }
         if (!note.isEmpty()) c.drawText(mc.textRenderer, "✎ " + note, 4, h - 104, -1, true);
         if (timerEnd > 0) c.drawCenteredTextWithShadow(mc.textRenderer, "Таймер " + (timerEnd - System.currentTimeMillis()) / 1000 + " с", w / 2, 52, -1);
     }
 
+    private static void treeTier(DrawContext c, int cx, int top, int height, int maxHalf, int color) {
+        for (int row = 0; row < height; row += 2) {
+            int half = Math.max(3, 3 + (maxHalf - 3) * row / height);
+            c.fill(cx - half - 1, top + row, cx + half + 2, top + row + 2, 0xFF103B2B);
+            c.fill(cx - half, top + row, cx + half + 1, top + row + 2, color);
+            c.fill(cx - half + 2, top + row, cx - half + 4, top + row + 1, 0xFF55A66C);
+        }
+    }
+
     static void tree(DrawContext c, int w, int h) {
         if (!Config.on("Tree")) return;
-        int x = w - 60, y = h - 130;
-        for (int i = 0; i < 90; i++) {
-            int half = i % 30 / 2 + i / 30 * 8 + 2;
-            c.fill(x - half, y + i, x + half, y + i + 1, 0xFF1F7A45);
+        int scale = Math.max(1, Math.min(2, Math.min(w / 720, h / 500)));
+        int cx = w - 66 * scale, top = h - 151 * scale;
+        long blink = System.currentTimeMillis() / 520L;
+
+        // Soft backdrop and a layered silhouette replace the old striped triangle.
+        c.fillGradient(cx - 48 * scale, top - 8 * scale, cx + 48 * scale,
+                top + 132 * scale, 0x1829A86A, 0x00000000);
+        treeTier(c, cx, top, 36 * scale, 16 * scale, 0xFF176B3B);
+        treeTier(c, cx, top + 27 * scale, 39 * scale, 23 * scale, 0xFF1B7D43);
+        treeTier(c, cx, top + 57 * scale, 42 * scale, 30 * scale, 0xFF176B39);
+
+        // Trunk and a small golden pixel star.
+        c.fill(cx - 5 * scale, top + 96 * scale, cx + 6 * scale, top + 119 * scale, 0xFF76502E);
+        c.fill(cx - 2 * scale, top - 8 * scale, cx + 3 * scale, top + 3 * scale, 0xFFFFD76A);
+        c.fill(cx - 7 * scale, top - 3 * scale, cx + 8 * scale, top + 1 * scale, 0xFFFFD76A);
+        c.fill(cx - 4 * scale, top - 6 * scale, cx + 5 * scale, top + 4 * scale, 0xFFFFF0A8);
+
+        // Individually blinking bulbs.
+        int[] bulbX = {-13, 0, 13, -19, -6, 8, 21, -22, -9, 5, 18};
+        int[] bulbY = {18, 25, 20, 45, 53, 47, 42, 75, 84, 78, 70};
+        int[] colors = {0xFFFF5555, 0xFFFFD45B, 0xFF62D7FF, 0xFFDF83FF, 0xFF8CFF9B};
+        for (int i = 0; i < bulbX.length; i++) {
+            int bx = cx + bulbX[i] * scale, by = top + bulbY[i] * scale;
+            boolean lit = (blink + i * 2L) % 5 != 0;
+            c.fill(bx - scale, by - scale, bx + 2 * scale, by + 2 * scale, 0x55303030);
+            c.fill(bx, by, bx + scale, by + scale, lit ? colors[i % colors.length] : 0xFF56615A);
         }
-        c.fill(x - 5, y + 90, x + 5, y + 108, 0xFF6B4428);
-        for (int i = 0; i < 14; i++) {
-            int lx = x + (i * 37 % 29) - 14, ly = y + 14 + i * 5;
-            boolean lit = (System.currentTimeMillis() / 400 + i) % 3 != 0;
-            c.fill(lx, ly, lx + 3, ly + 3, lit ? new int[]{0xFFFF5050, 0xFFFFD040, 0xFF50C0FF}[i % 3] : 0xFF333333);
-        }
+
+        // Presents at the foot of the tree.
+        c.fill(cx - 30 * scale, top + 112 * scale, cx - 11 * scale, top + 125 * scale, 0xFFB63F50);
+        c.fill(cx - 23 * scale, top + 112 * scale, cx - 20 * scale, top + 125 * scale, 0xFFFFD56A);
+        c.fill(cx + 10 * scale, top + 108 * scale, cx + 31 * scale, top + 125 * scale, 0xFF356EB8);
+        c.fill(cx + 19 * scale, top + 108 * scale, cx + 22 * scale, top + 125 * scale, 0xFFFFD56A);
+        c.fill(cx - 25 * scale, top + 109 * scale, cx - 15 * scale, top + 112 * scale, 0xFFFFD56A);
+        c.fill(cx + 15 * scale, top + 105 * scale, cx + 26 * scale, top + 108 * scale, 0xFFFFD56A);
     }
 
     static final class Snake extends Screen {

@@ -20,12 +20,14 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class GlassVisuals implements ClientModInitializer {
-    private KeyBinding menu, zoom, pearl, vanilla, freecam;
+    private KeyBinding menu, zoom, pearl, vanilla, freecam, autoBuff;
     private int oldFov = -1, oldMax = -1, oldView = -1, oldSim = -1;
+    private double oldGamma = -1.0;
     private boolean wasGround = true, sprinting, sneaking;
 
     @Override public void onInitializeClient() {
         Config.load();
+        SmartConfigs.init();
         Extras.init();
         Fun.init();
         var category = KeyBinding.Category.create(Identifier.of("glassvisuals", "main"));
@@ -39,12 +41,14 @@ public class GlassVisuals implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.of("glassvisuals", "solo_tab"), (ctx, counter) -> {
             var mc = MinecraftClient.getInstance();
             if (Config.on("TabList") && mc.options.playerListKey.isPressed() && mc.isInSingleplayer() && mc.world != null
+                    && mc.player != null && mc.player.networkHandler != null
                     && mc.player.networkHandler.getListedPlayerListEntries().size() <= 1
                     && mc.world.getScoreboard().getObjectiveForSlot(net.minecraft.scoreboard.ScoreboardDisplaySlot.LIST) == null)
                 mc.inGameHud.getPlayerListHud().render(ctx, ctx.getScaledWindowWidth(), mc.world.getScoreboard(), null);
         });
         vanilla = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals off", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
         pearl = KeyBindingHelper.registerKeyBinding(new KeyBinding("Glass Visuals PER", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        autoBuff = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Auto Buff", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
         freecam = KeyBindingHelper.registerKeyBinding(new KeyBinding("NovaGlass Free Camera", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
         Freecam.init();
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
@@ -52,12 +56,17 @@ public class GlassVisuals implements ClientModInitializer {
                 @SuppressWarnings({"rawtypes", "unchecked"})
                 var feature = new NovaWingsFeatureRenderer(playerRenderer, context);
                 helper.register(feature);
+                helper.register(new MiniPetFeatureRenderer(playerRenderer));
             }
         });
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (screen instanceof GameMenuScreen) {
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: меню"), b -> mc.setScreen(new Menu()))
                         .dimensions(w / 2 + 104, h / 4 + 8, 92, 20).build());
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: Admin Menu"), b -> mc.setScreen(new AdminAddonScreen(screen)))
+                        .dimensions(w / 2 + 104, h / 4 + 80, 92, 20).build());
+                ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal("NovaGlass: обучение"), b -> mc.setScreen(new TrainingScreen(screen)))
+                        .dimensions(w / 2 + 104, h / 4 + 56, 92, 20).build());
                 ((ScreenAccessor) screen).nova$addDrawableChild(ButtonWidget.builder(Text.literal(Config.off ? "NovaGlass: ВКЛ" : "NovaGlass: ВЫКЛ"), b -> {
                     Config.off = !Config.off;
                     Config.save();
@@ -73,6 +82,7 @@ public class GlassVisuals implements ClientModInitializer {
             if (oldMax >= 0) mc.options.getMaxFps().setValue(oldMax);
             if (oldView > 0) mc.options.getViewDistance().setValue(oldView);
             if (oldSim > 0) mc.options.getSimulationDistance().setValue(oldSim);
+            if (oldGamma >= 0) mc.options.getGamma().setValue(oldGamma);
             mc.options.write();
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -81,13 +91,13 @@ public class GlassVisuals implements ClientModInitializer {
                 if (entity instanceof net.minecraft.entity.LivingEntity living) Fifteen.attack(living);
                 Actions.targetTime = System.currentTimeMillis();
                 for (int i = 0; i < 6; i++) {
-                    if (Config.on("Hearts")) world.addParticleClient(net.minecraft.particle.ParticleTypes.HEART, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
-                    if (Config.on("CritStars")) world.addParticleClient(net.minecraft.particle.ParticleTypes.ENCHANTED_HIT, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                    if (Config.on("Hearts")) ParticleBudget.add(world, net.minecraft.particle.ParticleTypes.HEART, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                    if (Config.on("CritStars")) ParticleBudget.add(world, net.minecraft.particle.ParticleTypes.ENCHANTED_HIT, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
                 }
             }
             if (world.isClient() && Config.on("HitParticles"))
                 for (int i = 0; i < 24; i++)
-                    world.addParticleClient(dust(1.0f), true, false, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                    ParticleBudget.add(world, dust(1.0f), true, false, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
             return ActionResult.PASS;
         });
     }
@@ -106,6 +116,15 @@ public class GlassVisuals implements ClientModInitializer {
         boolean z = Config.on("Zoom") && zoom.isPressed() && mc.currentScreen == null;
         if (z && oldFov < 0) { oldFov = mc.options.getFov().getValue(); mc.options.getFov().setValue(Plus.num("Zoom", "fov")); }
         else if (!z && oldFov >= 0) { mc.options.getFov().setValue(oldFov); oldFov = -1; }
+
+        boolean fullbright = Config.on("Fullbright");
+        if (fullbright) {
+            if (oldGamma < 0) oldGamma = mc.options.getGamma().getValue();
+            mc.options.getGamma().setValue(1.0);
+        } else if (oldGamma >= 0) {
+            mc.options.getGamma().setValue(oldGamma);
+            oldGamma = -1.0;
+        }
         if (Config.on("LowMemory") && !mc.isWindowFocused()) {
             if (oldMax < 0) { oldMax = mc.options.getMaxFps().getValue(); mc.options.getMaxFps().setValue(30); }
         } else if (oldMax >= 0) { mc.options.getMaxFps().setValue(oldMax); oldMax = -1; }
@@ -119,12 +138,15 @@ public class GlassVisuals implements ClientModInitializer {
             if (oldSim > 0) sim.setValue(oldSim);
             oldView = oldSim = -1;
         }
+        Actions.tickPearl(mc);
+        Actions.tickBuff(mc);
         if (Config.off) {
             if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
             if (sneaking) { mc.options.sneakKey.setPressed(false); sneaking = false; }
             return;
         }
         if (mc.player == null || mc.world == null) return;
+        CombatFeed.tick(mc);
 
         if (Config.on("ToggleSprint") && mc.currentScreen == null) { mc.options.sprintKey.setPressed(true); sprinting = true; }
         else if (sprinting) { mc.options.sprintKey.setPressed(false); sprinting = false; }
@@ -133,6 +155,9 @@ public class GlassVisuals implements ClientModInitializer {
 
         Actions.totem(mc);
         while (pearl.wasPressed()) Actions.pearl(mc);
+        while (autoBuff.wasPressed()) Actions.queueBuff(mc);
+        // Give sky effects the first share of the per-tick cosmetic particle budget.
+        VisualEffects.tick(mc);
         Fx.tick(mc, dust(.6f));
         More.tick(mc);
         News.tick(mc);
@@ -146,7 +171,7 @@ public class GlassVisuals implements ClientModInitializer {
             int dots = Plus.num("TargetRing", "count");
             for (int i = 0; i < dots; i++) {
                 double a = i * Math.PI * 2 / dots;
-                mc.world.addParticleClient(dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
             }
         }
         var p = mc.player;
@@ -155,16 +180,16 @@ public class GlassVisuals implements ClientModInitializer {
         if (Config.on("JumpCircle") && wasGround && !ground && p.getVelocity().y > 0)
             for (int i = 0; i < 40; i++) {
                 double a = i * Math.PI / 20;
-                mc.world.addParticleClient(dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
             }
         wasGround = ground;
         boolean third = !mc.options.getPerspective().isFirstPerson();
         if (Config.on("Trail") && third && p.getVelocity().horizontalLengthSquared() > .002)
-            mc.world.addParticleClient(dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
+            ParticleBudget.add(mc.world, dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
         if (Config.on("Halo") && third && p.age % 4 == 0)
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8;
-                mc.world.addParticleClient(dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
             }
     }
 }

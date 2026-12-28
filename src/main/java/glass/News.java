@@ -54,8 +54,8 @@ public final class News {
         if (greet) {
             greet = false;
             if (Config.on("Welcome")) {
-                String text = "Welcome to ENIC, " + p.getName().getString();
-                mc.inGameHud.setTitle(Text.literal("Welcome to ENIC"));
+                String text = Config.t("Добро пожаловать в NovaGlass, ", "Welcome to NovaGlass, ") + p.getName().getString();
+                mc.inGameHud.setTitle(Text.literal(Config.t("Добро пожаловать в NovaGlass", "Welcome to NovaGlass")));
                 mc.inGameHud.setSubtitle(Text.literal(p.getName().getString()));
                 p.sendMessage(Text.literal(text), false);
             }
@@ -79,7 +79,7 @@ public final class News {
         add("Angles", String.format("Угол %.0f / %.0f", net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw()), p.getPitch()));
         add("Compass", "Компас " + new String[]{"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"}[Math.floorMod(Math.round(p.getYaw() / 45), 8)]);
         if (mc.interactionManager != null) add("GameMode", "Режим " + mc.interactionManager.getCurrentGameMode().getId());
-        add("Online", "Онлайн " + p.networkHandler.getPlayerList().size());
+        if (p.networkHandler != null) add("Online", "Онлайн " + p.networkHandler.getPlayerList().size());
         int all = 0, bad = 0;
         if (Config.on("Entities") || Config.on("Hostiles")) for (var e : mc.world.getEntities())
             if (e != p && e.squaredDistanceTo(p) < 1024) { all++; if (e instanceof Monster) bad++; }
@@ -100,7 +100,6 @@ public final class News {
             add("LookBlock", mc.world.getBlockState(hit.getBlockPos()).getBlock().getName().getString());
             add("LookDist", String.format("До блока %.1f", Math.sqrt(p.squaredDistanceTo(hit.getPos()))));
         }
-        if (!p.getOffHandStack().isEmpty()) add("Offhand", p.getOffHandStack().getName().getString() + " x" + p.getOffHandStack().getCount());
         if (p.getItemCooldownManager().isCoolingDown(new ItemStack(Items.ENDER_PEARL))) add("PearlCd", "Перка перезаряжается");
         add("Vertical", String.format("Вверх %.1f", (p.getY() - p.lastY) * 20));
         add("TopSpeed", String.format("Рекорд %.1f", top));

@@ -2,10 +2,20 @@ name: Build NovaGlass
 
 on:
   push:
+    branches:
+      - main
+      - fix/pearl-visible-hand-transition
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: novaglass-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -14,7 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -27,69 +37,42 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
-      - name: Import NovaGlass sources on first run
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [[ ! -f settings.gradle && ! -f settings.gradle.kts ]]; then
-            SOURCE_ZIP="$RUNNER_TEMP/novaglass-v16.zip"
-            SOURCE_DIR="$RUNNER_TEMP/novaglass-source"
-
-            curl --fail --location --retry 3 \
-              "https://raw.githubusercontent.com/akkmeta50-spec/234-/main/NovaGlass-v16-1.21.11-with-build-yml.zip" \
-              --output "$SOURCE_ZIP"
-
-            mkdir -p "$SOURCE_DIR"
-            unzip -q "$SOURCE_ZIP" -d "$SOURCE_DIR"
-
-            SETTINGS_FILE="$(find "$SOURCE_DIR" -type f \
-              \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
-
-            if [[ -z "$SETTINGS_FILE" ]]; then
-              echo "::error::The source ZIP does not contain settings.gradle."
-              exit 1
-            fi
-
-            PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
-            cp -rn "$PROJECT_DIR"/. "$GITHUB_WORKSPACE"/
-          fi
-
-          test -f settings.gradle || test -f settings.gradle.kts
-          test -f build.gradle || test -f build.gradle.kts
-          test -f src/main/java/glass/Menu.java
-
-          # In Minecraft 1.21.11 Yarn, the old master() factory is named ui().
-          # The RegistryEntry overload accepts SoundEvents.UI_BUTTON_CLICK directly.
-          sed -i 's/PositionedSoundInstance\.master(/PositionedSoundInstance.ui(/g' \
-            src/main/java/glass/Menu.java
-
-          echo "NovaGlass source files are ready."
-
-      - name: Compile NovaGlass
+      - name: Build and test NovaGlass
         run: gradle clean build --no-daemon --stacktrace
-
-      - name: Save imported sources into this repository
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add build.gradle settings.gradle gradle.properties src .gitignore
-          if ! git diff --cached --quiet; then
-            git commit -m "Import NovaGlass v16 Minecraft 1.21.11 sources"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
 
       - name: Upload installable mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NovaGlass-v16.2.1-Minecraft-1.21.11
+          name: NovaGlass-v17.5.1-Minecraft-1.21.11
           path: |
             build/libs/*.jar
             !build/libs/*-dev.jar
             !build/libs/*-sources.jar
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload source bundle for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaGlass-source-review-17.5.1
+          path: |
+            src/
+            build.gradle
+            gradle.properties
+            settings.gradle
+            README.md
+            PERFORMANCE-RU.md
+            .github/workflows/build.yml
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test reports for independent review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaGlass-test-reports-17.5.1
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
+          if-no-files-found: warn
           retention-days: 30

@@ -18,7 +18,7 @@ public final class Fx {
     private static String deathPos = "";
 
     private static void dot(MinecraftClient mc, ParticleEffect e, double x, double y, double z) {
-        mc.world.addParticleClient(e, true, false, x, y, z, 0, 0, 0);
+        ParticleBudget.add(mc.world, e, true, false, x, y, z, 0, 0, 0);
     }
 
     static void reset() { deaths = 0; dead = false; deathPos = ""; sampleMs = 0; tps = 20; wasGround = true; }
@@ -38,7 +38,7 @@ public final class Fx {
         }
         if (ticks % 20 == 0 && (Config.on("FpsGraph") || Config.on("MyF3")) && ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os)
             cpu = Math.max(0, os.getProcessCpuLoad() * 100);
-        if (Config.on("SwordTrail") && p.handSwinging) {
+        if (Config.on("SwordTrail") && p.handSwinging && ticks % (mc.getCurrentFps() < 40 ? 2 : 1) == 0) {
             double yaw = Math.toRadians(p.getYaw() + 60 - 120 * p.getHandSwingProgress(1));
             double k = Plus.num("SwordTrail", "radius") / 100.0;
             int n = Plus.num("SwordTrail", "count");
@@ -47,13 +47,13 @@ public final class Fx {
                 dot(mc, e, x - Math.sin(yaw) * r, y + 1.1, z + Math.cos(yaw) * r);
             }
         }
-        if (Config.on("ChinaHat") && third && ticks % 3 == 0)
+        if (Config.on("ChinaHat") && third && ticks % (mc.getCurrentFps() < 40 ? 6 : 3) == 0)
             for (int ring = 1; ring <= 3; ring++)
                 for (int i = 0; i < ring * 7; i++) {
                     double a = i * Math.PI * 2 / (ring * 7);
                     dot(mc, e, x + Math.cos(a) * ring * .2, y + p.getHeight() + .35 - ring * .09, z + Math.sin(a) * ring * .2);
                 }
-        if (Config.on("Aura") && (third || Plus.val("Aura", "first").equals("да"))) {
+        if (Config.on("Aura") && (third || Plus.val("Aura", "first").equals("да")) && ticks % (mc.getCurrentFps() < 40 ? 2 : 1) == 0) {
             int n = Plus.num("Aura", "count");
             double r = Plus.num("Aura", "radius") / 100.0;
             for (int i = 0; i < n; i++) {
@@ -61,13 +61,15 @@ public final class Fx {
                 dot(mc, e, x + Math.cos(a) * r, y + 1 + Math.sin(a * 2) * .4, z + Math.sin(a) * r);
             }
         }
-        if (Config.on("LandWave") && !wasGround && p.isOnGround())
-            for (int i = 0; i < 48; i++) {
-                double a = i * Math.PI / 24;
+        if (Config.on("LandWave") && !wasGround && p.isOnGround()) {
+            int points = mc.getCurrentFps() < 35 ? 20 : 36;
+            for (int i = 0; i < points; i++) {
+                double a = i * Math.PI * 2 / points;
                 dot(mc, e, x + Math.cos(a) * 1.4, y + .05, z + Math.sin(a) * 1.4);
             }
+        }
         wasGround = p.isOnGround();
-        if (Config.on("LowHpSmoke") && p.getHealth() < 7 && third) dot(mc, ParticleTypes.SMOKE, x, y + 1, z);
+        if (Config.on("LowHpSmoke") && p.getHealth() < 7 && third && ticks % 4 == 0) dot(mc, ParticleTypes.SMOKE, x, y + 1, z);
         if (p.getHealth() <= 0 && !dead) {
             deaths++;
             deathPos = p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ();

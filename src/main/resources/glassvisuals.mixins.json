@@ -20,7 +20,11 @@
     "SpeedMixin",
     "LimitMixin",
     "NumericIds",
-    "TintIds"
+    "TintIds",
+    "TotemPopMixin",
+    "TitleScreenMixin",
+    "LanguageManagerMixin",
+    "SplashOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

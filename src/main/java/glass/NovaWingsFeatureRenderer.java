@@ -36,15 +36,21 @@ public final class NovaWingsFeatureRenderer extends FeatureRenderer<PlayerEntity
         if (!standalone && !walking) return;
 
         boolean wasGliding = state.isGliding;
-        state.isGliding = true;
-        wings.setAngles(state);
-        state.isGliding = wasGliding;
-
-        float scale = standalone ? Plus.num("Wings", "size") / 100.0f : 1.0f;
         matrices.push();
-        matrices.translate(0.0, 0.0, 0.125);
-        matrices.scale(scale, scale, scale);
-        renderModel(wings, TEXTURE, matrices, queue, light, state, 0xFFFFFFFF, 0);
-        matrices.pop();
+        try {
+            state.isGliding = true;
+            wings.setAngles(state);
+            state.isGliding = wasGliding;
+
+            float scale = standalone ? Plus.num("Wings", "size") / 100.0f : 1.0f;
+            if (!Float.isFinite(scale)) scale = 1.0f;
+            scale = Math.max(0.5f, Math.min(1.4f, scale));
+            matrices.translate(0.0, 0.0, 0.125);
+            matrices.scale(scale, scale, scale);
+            renderModel(wings, TEXTURE, matrices, queue, light, state, 0xFFFFFFFF, 0);
+        } finally {
+            state.isGliding = wasGliding;
+            matrices.pop();
+        }
     }
 }
