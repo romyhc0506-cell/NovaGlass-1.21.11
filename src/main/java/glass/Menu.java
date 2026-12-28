@@ -22,21 +22,10 @@ public class Menu extends Screen {
     private float anim, sel = tab, cards;
     private int contentScroll;
     private String query = "";
-    private String cachedSearch = null;
-    private String[] cachedSearchResults = new String[0];
     private static final String SIZED = " FPS Ping Coordinates Direction Speed Clock CPS Memory Session Nether Totems Death ";
 
     private String[] mods() {
-        if (query.isEmpty()) return TABS[tab];
-        if (!query.equals(cachedSearch)) {
-            cachedSearch = query;
-            String q = query.toLowerCase(Locale.ROOT);
-            cachedSearchResults = Arrays.stream(TABS).flatMap(Arrays::stream)
-                    .filter(m -> String.join(" ", NAMES.getOrDefault(m, new String[]{m, m, m}))
-                            .toLowerCase(Locale.ROOT).contains(q))
-                    .limit(16).toArray(String[]::new);
-        }
-        return cachedSearchResults;
+        return MenuSearch.find(query, TABS, NAMES, tab);
     }
 
     @Override public boolean charTyped(CharInput input) {
