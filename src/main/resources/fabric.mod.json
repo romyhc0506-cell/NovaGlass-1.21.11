@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "glassvisuals",
   "version": "${version}",
-  "name": "NovaGlass 16.4.0 — ROMYHC Edition",
+  "name": "NovaGlass 17.0.0 — ROMYHC Edition",
   "icon": "assets/glassvisuals/icon.png",
   "environment": "client",
   "mixins": [
