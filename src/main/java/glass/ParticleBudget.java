@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 /**
  * Shared per-client-tick particle budget for NovaGlass cosmetic effects.
- * The per-tick cap adapts to FPS; performance mode allows 12–32 and normal mode 20–64.
+ * The per-tick cap adapts to both FPS and smoothed frame time; vanilla/server particles are untouched.
  * Vanilla/server particles are not affected.
  */
 public final class ParticleBudget {
@@ -21,17 +21,7 @@ public final class ParticleBudget {
 
     private static int currentLimit() {
         int fps = MinecraftClient.getInstance().getCurrentFps();
-        if (fps <= 0) fps = 60;
-        if (Config.performanceMode) {
-            if (fps < 24) return 12;
-            if (fps < 40) return 18;
-            if (fps < 55) return 24;
-            return 32;
-        }
-        if (fps < 24) return 20;
-        if (fps < 40) return 30;
-        if (fps < 55) return 44;
-        return 64;
+        return PerformanceBudget.particleLimit(fps, Hud.smoothedFrameTimeMs(), Config.performanceMode);
     }
 
     private static boolean acquire(World world) {
