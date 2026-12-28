@@ -47,10 +47,11 @@ public final class MiniMap {
                 || Math.abs(px - centerX) >= 2 || Math.abs(pz - centerZ) >= 2;
         float turn = Math.abs((yaw - cachedYaw + 540.0f) % 360.0f - 180.0f);
         boolean rotated = !ready || turn >= 10.0f;
-        if (player.age - lastUpdateTick < 5) return;
-        if (!moved && !rotated && player.age - lastUpdateTick < 10) return;
+        long worldTick = mc.world.getTime();
+        if (worldTick - lastUpdateTick < 5) return;
+        if (!moved && !rotated && worldTick - lastUpdateTick < 10) return;
 
-        lastUpdateTick = player.age;
+        lastUpdateTick = (int) worldTick;
         sampleWorld = mc.world;
         sampleCenterX = px;
         sampleCenterZ = pz;
