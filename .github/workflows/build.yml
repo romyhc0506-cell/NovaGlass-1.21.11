@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/pearl-visible-hand-transition
+      - fix/full-project-stability
   pull_request:
     branches:
       - main

@@ -16,7 +16,8 @@ public final class MiniMap {
     private static final int PIXEL = 3;
     private static final int STEP = 4;
     private static final int MAP_SIZE = GRID * PIXEL;
-    private static final int[] COLORS = new int[GRID * GRID];
+    private static int[] colors = new int[GRID * GRID];
+    private static int[] sampleColors = new int[GRID * GRID];
     private static final int UNKNOWN = 0xFF202631;
     private static net.minecraft.client.world.ClientWorld cachedWorld;
     private static int centerX, centerZ;
@@ -49,10 +50,6 @@ public final class MiniMap {
         if (player.age - lastUpdateTick < 5) return;
         if (!moved && !rotated && player.age - lastUpdateTick < 10) return;
 
-        cachedWorld = mc.world;
-        centerX = px;
-        centerZ = pz;
-        cachedYaw = yaw;
         lastUpdateTick = player.age;
         sampleWorld = mc.world;
         sampleCenterX = px;
@@ -61,7 +58,7 @@ public final class MiniMap {
         sampleYaw = yaw;
         sampleRow = 0;
         sampling = true;
-        if (!ready) java.util.Arrays.fill(COLORS, UNKNOWN);
+        if (!ready) java.util.Arrays.fill(sampleColors, UNKNOWN);
         sampleRows(mc, 5);
     }
 
@@ -80,12 +77,12 @@ public final class MiniMap {
                 int wz = sampleCenterZ + (int) Math.round(localX * sin - localZ * cos);
                 int index = row * GRID + col;
                 if (!world.isChunkLoaded(wx >> 4, wz >> 4)) {
-                    COLORS[index] = UNKNOWN;
+                    sampleColors[index] = UNKNOWN;
                     continue;
                 }
                 int top = world.getTopY(Heightmap.Type.WORLD_SURFACE, wx, wz);
                 if (top <= world.getBottomY()) {
-                    COLORS[index] = UNKNOWN;
+                    sampleColors[index] = UNKNOWN;
                     continue;
                 }
                 pos.set(wx, top - 1, wz);
@@ -94,11 +91,18 @@ public final class MiniMap {
                 int rgb = mapColor == MapColor.CLEAR ? 0x303844 : mapColor.color;
                 int delta = top - samplePlayerY;
                 float shade = delta > 10 ? 1.13f : delta < -10 ? .78f : delta > 3 ? 1.06f : delta < -3 ? .90f : 1.0f;
-                COLORS[index] = shade(rgb, shade);
+                sampleColors[index] = shade(rgb, shade);
             }
         }
         sampleRow = endRow;
         if (sampleRow >= GRID) {
+            int[] previous = colors;
+            colors = sampleColors;
+            sampleColors = previous;
+            cachedWorld = sampleWorld;
+            centerX = sampleCenterX;
+            centerZ = sampleCenterZ;
+            cachedYaw = sampleYaw;
             sampling = false;
             ready = true;
         }
@@ -130,9 +134,9 @@ public final class MiniMap {
         for (int row = 0; row < GRID; row++) {
             int col = 0;
             while (col < GRID) {
-                int color = COLORS[row * GRID + col];
+                int color = colors[row * GRID + col];
                 int end = col + 1;
-                while (end < GRID && COLORS[row * GRID + end] == color) end++;
+                while (end < GRID && colors[row * GRID + end] == color) end++;
                 ctx.fill(mapX + col * PIXEL, mapY + row * PIXEL,
                         mapX + end * PIXEL, mapY + (row + 1) * PIXEL, color);
                 col = end;
