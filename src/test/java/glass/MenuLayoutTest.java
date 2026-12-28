@@ -96,6 +96,15 @@ final class MenuLayoutTest {
     }
 
     @Test
+    void geometryHelpersHandleIntegerExtremesWithoutOverflow() {
+        assertEquals(Integer.MAX_VALUE, MenuLayout.maxScroll(Integer.MAX_VALUE));
+        assertTrue(MenuLayout.intersectsViewport(Integer.MAX_VALUE) == false);
+        assertTrue(MenuLayout.intersectsViewport(Integer.MIN_VALUE) == false);
+        assertFalse(MenuLayout.containsItem(2147483648d, 0, Integer.MAX_VALUE, 0));
+        assertEquals(Integer.MAX_VALUE, MenuLayout.itemY(Integer.MAX_VALUE, 0));
+    }
+
+    @Test
     void maxScrollNeverNegativeAcrossReasonableItemCounts() {
         for (int count = -10; count <= 500; count++) {
             assertTrue(MenuLayout.maxScroll(count) >= 0);
