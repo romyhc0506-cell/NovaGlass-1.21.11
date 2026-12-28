@@ -87,6 +87,15 @@ final class MenuLayoutTest {
     }
 
     @Test
+    void cardHitTestingUsesHalfOpenBounds() {
+        assertTrue(MenuLayout.containsItem(100, 14, 100, 14));
+        assertTrue(MenuLayout.containsItem(231.99, 36.99, 100, 14));
+        assertFalse(MenuLayout.containsItem(232, 14, 100, 14));
+        assertFalse(MenuLayout.containsItem(100, 37, 100, 14));
+        assertFalse(MenuLayout.containsItem(99.99, 20, 100, 14));
+    }
+
+    @Test
     void maxScrollNeverNegativeAcrossReasonableItemCounts() {
         for (int count = -10; count <= 500; count++) {
             assertTrue(MenuLayout.maxScroll(count) >= 0);
