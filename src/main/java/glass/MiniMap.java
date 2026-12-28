@@ -163,7 +163,11 @@ public final class MiniMap {
     }
 
     public static void reset() {
-        ready = false;\n        sampling = false;\n        sampleRow = 0;\n        sampleWorld = null;\n        cachedWorld = null;
+        ready = false;
+        sampling = false;
+        sampleRow = 0;
+        sampleWorld = null;
+        cachedWorld = null;
         lastUpdateTick = -1000;
     }
 }
