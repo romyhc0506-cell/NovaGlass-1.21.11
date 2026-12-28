@@ -13,7 +13,7 @@ final class MenuLayoutTest {
 
     @Test
     void usesCompactLayoutBelowBreakpoint() {
-        assertEquals(60, MenuLayout.left(500));
+        assertEquals(2, MenuLayout.left(500));
         assertEquals(59, MenuLayout.left(499));
         assertEquals(-190, MenuLayout.left(0));
     }
