@@ -19,8 +19,8 @@ public final class Glass {
             return;
         }
 
-        // Two-pixel inset caps retain a subtle rounded look with very few draws.
-        int cap = Math.min(r, 2);
+        // Radius-based clipped corners keep the three-draw path while making cards visibly softer.
+        int cap = r;
         if (h <= cap * 2) {
             c.fill(x, y, x + w, y + h, color);
             return;
