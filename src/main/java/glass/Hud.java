@@ -259,7 +259,6 @@ public final class Hud {
     }
 
     private static void bar(DrawContext c, MinecraftClient mc, int w) {
-        var e = mc.getNetworkHandler() == null ? null : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
         String[] parts = {"NOVA", Config.on("HideNick") ? "Игрок" : mc.player.getName().getString(), mc.getCurrentFps() + " FPS",
                 (cachedPing < 0 ? 0 : cachedPing) + " ms", LocalTime.now().format(HM)};
         int total = 8;
