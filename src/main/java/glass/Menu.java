@@ -50,7 +50,6 @@ public class Menu extends Screen {
     private final Map<String, Float> knobs = new HashMap<>();
     private float anim, sel = tab, cards;
     private int contentScroll;
-    private static final int GRID_TOP = 14, GRID_BOTTOM = 246, GRID_STEP = 27;
     private String query = "";
     private String cachedSearch = null;
     private String[] cachedSearchResults = new String[0];
@@ -186,9 +185,8 @@ public class Menu extends Screen {
         Fifteen.tree(c, width, height);
     }
 
-    private int left() { return width >= 500 ? width / 2 - 248 : width / 2 - 190; }
-    private static final int PANEL_HEIGHT = 300;
-    private int top() { return height / 2 - PANEL_HEIGHT / 2; }
+    private int left() { return MenuLayout.left(width); }
+    private int top() { return MenuLayout.top(height); }
 
     private String[] extra() {
         if (tab == TABS.length - 3) return new String[]{"Клинок: " + Config.PICK_NAMES[Config.swordColor], "Небо: " + Config.PICK_NAMES[Config.sky],
@@ -245,13 +243,13 @@ public class Menu extends Screen {
             c.drawText(textRenderer, TAB_NAMES[Config.lang][t], x + 18, y + 32 + t * 21, t == tab ? -1 : 0xFF777788, false);
         }
         String[] mods = mods();
-        int maxScroll = Math.max(0, ((mods.length + 1) / 2) * GRID_STEP - (GRID_BOTTOM - GRID_TOP));
-        contentScroll = Math.max(0, Math.min(contentScroll, maxScroll));
+        int maxScroll = MenuLayout.maxScroll(mods.length);
+        contentScroll = MenuLayout.clampScroll(contentScroll, maxScroll);
         c.drawText(textRenderer, query.isEmpty() ? Config.t("Поиск: печатай", "Type to search") : query + "_", x + 12, y + 263, query.isEmpty() ? 0xFF555566 : -1, false);
         c.drawText(textRenderer, Config.t("ПКМ: настройки", "RMB: settings"), x + 12, y + 276, 0xFF555566, false);
         for (int i = 0; i < mods.length; i++) {
-            int bx = x + 100 + (i % 2) * 132 + Math.round((1 - cards) * (20 + i * 2)), by = y + GRID_TOP + (i / 2) * GRID_STEP - contentScroll;
-            if (by + 23 < y + GRID_TOP || by > y + GRID_BOTTOM) continue;
+            int bx = x + MenuLayout.itemX(i) + Math.round((1 - cards) * (20 + i * 2)), by = y + MenuLayout.itemY(i, contentScroll);
+            if (by + 23 < y + MenuLayout.GRID_TOP || by > y + MenuLayout.GRID_BOTTOM) continue;
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
@@ -297,7 +295,7 @@ public class Menu extends Screen {
             c.drawCenteredTextWithShadow(textRenderer, ex[i], bx + 66, by + 8, -1);
         }
         if (maxScroll > 0) {
-            int trackX = x + 372, trackY = y + GRID_TOP, trackH = GRID_BOTTOM - GRID_TOP;
+            int trackX = x + 372, trackY = y + GRID_TOP, trackH = MenuLayout.GRID_HEIGHT;
             int thumbH = Math.max(24, trackH * trackH / (trackH + maxScroll));
             int thumbY = trackY + (trackH - thumbH) * contentScroll / maxScroll;
             Glass.round(c, trackX, trackY, 3, trackH, 2, 0xFF292936);
@@ -412,7 +410,7 @@ public class Menu extends Screen {
         String[] visible = mods();
         int maxScroll = Math.max(0, ((visible.length + 1) / 2) * GRID_STEP - (GRID_BOTTOM - GRID_TOP));
         if (maxScroll == 0) return true;
-        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * GRID_STEP * 2));
+        contentScroll = Math.max(0, Math.min(maxScroll, contentScroll - (int) Math.signum(verticalAmount) * MenuLayout.GRID_STEP * 2));
         return true;
     }
 
