@@ -17,7 +17,12 @@ public final class Hud {
     private static boolean wasAttack;
     private static float slotX = -1;
     private static long lastFrameNanos, frameWindowStartNanos;
-    private static float frameTimeMs, peakFrameTimeMs;
+    private static float frameTimeMs, smoothedFrameTimeMs, peakFrameTimeMs;
+    private static long basicHudCacheAt;
+    private static net.minecraft.entity.player.PlayerEntity cachedHudPlayer;
+    private static String cachedCoordinates = "XYZ 0 0 0", cachedDirection = "Facing north";
+    private static String cachedSpeed = "0.0 b/s", cachedFrameTime = "Frame -- ms";
+    private static int cachedPing = -1;
     private static long potionCacheAt;
     private static net.minecraft.entity.player.PlayerEntity potionCachePlayer;
     private static List<String[]> potionCache = List.of();
@@ -25,7 +30,23 @@ public final class Hud {
     static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     public static float frameTimeMs() { return frameTimeMs; }
+    public static float smoothedFrameTimeMs() { return smoothedFrameTimeMs; }
     public static float peakFrameTimeMs() { return peakFrameTimeMs; }
+
+    private static void updateBasicHudCache(MinecraftClient mc, long now) {
+        if (cachedHudPlayer == mc.player && now - basicHudCacheAt < 100) return;
+        cachedHudPlayer = mc.player;
+        basicHudCacheAt = now;
+        cachedCoordinates = String.format(Locale.ROOT, "XYZ %d %d %d", mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ());
+        cachedDirection = "Facing " + mc.player.getHorizontalFacing().asString();
+        double dx = mc.player.getX() - mc.player.lastX, dz = mc.player.getZ() - mc.player.lastZ;
+        cachedSpeed = String.format(Locale.ROOT, "%.1f b/s", Math.sqrt(dx * dx + dz * dz) * 20);
+        cachedFrameTime = smoothedFrameTimeMs > 0
+                ? String.format(Locale.ROOT, "Frame %.1f ms", smoothedFrameTimeMs) : "Frame -- ms";
+        var handler = mc.getNetworkHandler();
+        var entry = handler == null ? null : handler.getPlayerListEntry(mc.player.getUuid());
+        cachedPing = entry == null ? -1 : entry.getLatency();
+    }
 
     private static void sampleFrameTime() {
         long now = System.nanoTime();
@@ -37,6 +58,7 @@ public final class Hud {
             float delta = (now - lastFrameNanos) / 1_000_000f;
             if (delta >= 0 && delta < 1000) {
                 frameTimeMs = delta;
+                smoothedFrameTimeMs = smoothedFrameTimeMs <= 0 ? delta : smoothedFrameTimeMs * 0.82f + delta * 0.18f;
                 peakFrameTimeMs = Math.max(peakFrameTimeMs, delta);
             }
         }
@@ -68,6 +90,7 @@ public final class Hud {
 
         SIZE.clear();
         long now = System.currentTimeMillis();
+        updateBasicHudCache(mc, now);
         boolean attack = mc.options.attackKey.isPressed();
         if (attack && !wasAttack) clicks.add(now);
         wasAttack = attack;
@@ -76,16 +99,12 @@ public final class Hud {
         int y = 4;
         if (Config.on("Watermark")) bar(c, mc, w);
         if (!Config.on("Watermark") && Config.on("FPS")) y = plate(c, mc, "FPS", "FPS " + mc.getCurrentFps(), 4, y);
-        if (!Config.on("Watermark") && Config.on("Ping") && mc.getNetworkHandler() != null) {
-            var e = mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
-            if (e != null) y = plate(c, mc, "Ping", "Ping " + e.getLatency() + " ms", 4, y);
-        }
-        if (Config.on("Coordinates")) y = plate(c, mc, "Coordinates", String.format("XYZ %d %d %d", mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()), 4, y);
-        if (Config.on("Direction")) y = plate(c, mc, "Direction", "Facing " + mc.player.getHorizontalFacing().asString(), 4, y);
-        if (Config.on("Speed")) {
-            double dx = mc.player.getX() - mc.player.lastX, dz = mc.player.getZ() - mc.player.lastZ;
-            y = plate(c, mc, "Speed", String.format("%.1f b/s", Math.sqrt(dx * dx + dz * dz) * 20), 4, y);
-        }
+        if (Config.on("FrameTime")) y = plate(c, mc, "FrameTime", cachedFrameTime, 4, y);
+        if (!Config.on("Watermark") && Config.on("Ping") && cachedPing >= 0)
+            y = plate(c, mc, "Ping", "Ping " + cachedPing + " ms", 4, y);
+        if (Config.on("Coordinates")) y = plate(c, mc, "Coordinates", cachedCoordinates, 4, y);
+        if (Config.on("Direction")) y = plate(c, mc, "Direction", cachedDirection, 4, y);
+        if (Config.on("Speed")) y = plate(c, mc, "Speed", cachedSpeed, 4, y);
         if (!Config.on("Watermark") && Config.on("Clock")) y = plate(c, mc, "Clock", LocalTime.now().format(HM), 4, y);
         if (Config.on("CPS")) plate(c, mc, "CPS", "CPS " + clicks.size(), 4, y);
 
@@ -242,7 +261,7 @@ public final class Hud {
     private static void bar(DrawContext c, MinecraftClient mc, int w) {
         var e = mc.getNetworkHandler() == null ? null : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
         String[] parts = {"NOVA", Config.on("HideNick") ? "Игрок" : mc.player.getName().getString(), mc.getCurrentFps() + " FPS",
-                (e == null ? 0 : e.getLatency()) + " ms", LocalTime.now().format(HM)};
+                (cachedPing < 0 ? 0 : cachedPing) + " ms", LocalTime.now().format(HM)};
         int total = 8;
         for (String s : parts) total += mc.textRenderer.getWidth(s) + 12;
         int width = total;
