@@ -45,4 +45,9 @@ final class MenuLayout {
     static boolean intersectsViewport(int itemTop) {
         return itemTop + ITEM_HEIGHT >= GRID_TOP && itemTop <= GRID_BOTTOM;
     }
+
+    static boolean containsItem(double mouseX, double mouseY, int itemLeft, int itemTop) {
+        return mouseX >= itemLeft && mouseX < itemLeft + ITEM_WIDTH
+                && mouseY >= itemTop && mouseY < itemTop + ITEM_HEIGHT;
+    }
 }
