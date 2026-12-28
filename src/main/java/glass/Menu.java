@@ -48,8 +48,28 @@ public class Menu extends Screen {
     };
     private static int tab;
     private final Map<String, Float> knobs = new HashMap<>();
+    private final Map<String, Float> hoverStates = new HashMap<>();
     private float anim, sel = tab, cards;
+    private long lastAnimationNanos;
+    private float frameDeltaSeconds = 1f / 60f;
     private int contentScroll;
+
+    /** Frame-rate independent exponential easing; clamped after pauses/debugger stops. */
+    private float ease(float current, float target, float speed) {
+        float dt = Math.max(0.001f, Math.min(0.05f, frameDeltaSeconds));
+        float amount = 1f - (float) Math.exp(-speed * dt);
+        float next = current + (target - current) * amount;
+        return Math.abs(target - next) < 0.0015f ? target : next;
+    }
+
+    private static int blend(int from, int to, float amount) {
+        float t = Math.max(0f, Math.min(1f, amount));
+        int a = Math.round(((from >>> 24) & 255) + (((to >>> 24) & 255) - ((from >>> 24) & 255)) * t);
+        int r = Math.round(((from >>> 16) & 255) + (((to >>> 16) & 255) - ((from >>> 16) & 255)) * t);
+        int g = Math.round(((from >>> 8) & 255) + (((to >>> 8) & 255) - ((from >>> 8) & 255)) * t);
+        int b = Math.round((from & 255) + ((to & 255) - (from & 255)) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
     private static final int GRID_TOP = 14, GRID_BOTTOM = 246, GRID_STEP = 27;
     private String query = "";
     private String cachedSearch = null;
@@ -213,15 +233,22 @@ public class Menu extends Screen {
 
     @Override public void render(DrawContext c, int mx, int my, float d) {
         super.render(c, mx, my, d);
-        anim += (1 - anim) * Math.min(1, d * .5f);
+        long nowNanos = System.nanoTime();
+        if (lastAnimationNanos != 0L) {
+            frameDeltaSeconds = Math.max(0.001f, Math.min(0.05f,
+                    (nowNanos - lastAnimationNanos) / 1_000_000_000f));
+        }
+        lastAnimationNanos = nowNanos;
+        // All menu motion is time-based, so 30/60/144+ FPS look consistent.
+        anim = ease(anim, 1f, 13f);
         c.getMatrices().pushMatrix();
         float fit = Math.min(1f, Math.max(.55f, (height - 24f) / PANEL_HEIGHT));
         float zoom = (.85f + .15f * anim) * fit;
         c.getMatrices().translate(width / 2f, height / 2f);
         c.getMatrices().scale(zoom, zoom);
         c.getMatrices().translate(-width / 2f, -height / 2f);
-        sel += (tab - sel) * Math.min(1, d * .5f);
-        cards += (1 - cards) * Math.min(1, d * .35f);
+        sel = ease(sel, tab, 18f);
+        cards = ease(cards, 1f, 11f);
         int x = left(), y = top();
         Glass.round(c, x, y, 380, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
         int titleAccent = Config.accent();
@@ -255,16 +282,19 @@ public class Menu extends Screen {
             boolean selected = Config.configured(mods[i]);
             boolean on = Config.on(mods[i]);
             boolean hover = mx >= bx && mx < bx + 132 && my >= by && my < by + 23;
-            Glass.round(c, bx, by, 132, 23, 6, hover ? 0xFF22222E : on ? 0xFF1B1B25 : 0xFF15151C);
+            float hoverAmount = ease(hoverStates.getOrDefault(mods[i], 0f), hover ? 1f : 0f, 20f);
+            hoverStates.put(mods[i], hoverAmount);
+            int baseCard = on ? 0xFF1B1B25 : 0xFF15151C;
+            int hoverCard = on ? 0xFF292438 : 0xFF242331;
+            Glass.round(c, bx, by, 132, 23, 7, blend(baseCard, hoverCard, hoverAmount));
             if (on) c.fill(bx, by + 3, bx + 2, by + 20, (titleAccent & 0x00FFFFFF) | 0xCC000000);
-            else if (hover) c.fill(bx, by + 3, bx + 2, by + 20, 0x667F8499);
+            else if (hoverAmount > 0.01f) c.fill(bx, by + 3, bx + 2, by + 20, blend(0x00000000, 0x667F8499, hoverAmount));
             net.minecraft.item.Item icon = ICONS.getOrDefault(mods[i], net.minecraft.item.Items.PAPER);
             c.drawItem(STACKS.computeIfAbsent(icon, net.minecraft.item.ItemStack::new), bx + 4, by + 3);
             String[] labels = NAMES.getOrDefault(mods[i], new String[]{mods[i], mods[i], mods[i]});
             String label = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
             c.drawText(textRenderer, textRenderer.trimToWidth(label, 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
-            float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
-            k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
+            float k = ease(knobs.getOrDefault(mods[i], on ? 1f : 0f), on ? 1f : 0f, 19f);
             knobs.put(mods[i], k);
             Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : selected ? 0xFF70552B : 0xFF2C2C38);
             Glass.round(c, bx + 106 + (int) (k * 11), by + 8, 7, 7, 4, on ? -1 : 0xFF777788);
