@@ -1,5 +1,6 @@
 package glass;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.CharInput;
@@ -10,6 +11,10 @@ import net.minecraft.text.Text;
 import java.util.*;
 
 public class Menu extends Screen {
+    private static final String VERSION = FabricLoader.getInstance()
+            .getModContainer("glassvisuals")
+            .map(container -> container.getMetadata().getVersion().getFriendlyString())
+            .orElse("unknown");
     private static final String[][] TABS = {
         {"Crosshair", "HitParticles", "JumpCircle", "Trail", "Halo", "AlwaysDay", "Rainbow", "Fullbright", "GlassButtons", "MenuBlur", "Snow", "GlassChat", "Vignette", "Cinema", "WarmFilter", "CineFilter"},
         {"Watermark", "FPS", "FrameTime", "Ping", "Coordinates", "Direction", "Speed", "Clock", "CPS", "Keystrokes", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "InvText", "TabList", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "Nearby", "Welcome", "Date", "NewYearCountdown", "Weekday", "Angles", "Compass", "GameMode", "Online", "Entities", "Hostiles", "Height", "Gold", "Blocks", "FoodCount", "XpPercent", "Health", "Fall", "Weather", "Moon", "LookBlock", "LookDist", "Offhand", "PearlCd", "Vertical", "TopSpeed", "SunTimer", "Biome", "Light", "Chunk", "DayCount", "WorldTime", "ArmorPoints", "Food", "Level", "Arrows", "Gapples", "Pearls", "FreeSlots", "HeldDur", "Server", "Air", "Stopwatch", "Distance", "Jumps", "InHand"},
@@ -237,7 +242,7 @@ public class Menu extends Screen {
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
-        c.drawText(textRenderer, "17.5.1", x + 334, y + 13, 0xFF8F90A5, false);
+        c.drawText(textRenderer, VERSION, x + 334, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
         c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
                 (titleAccent & 0x00FFFFFF) | 0xDD000000);
