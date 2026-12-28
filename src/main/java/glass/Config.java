@@ -41,6 +41,7 @@ public final class Config {
     public static final int[] keys = new int[5];
     public static final Map<String, int[]> POS = new LinkedHashMap<>();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("glassvisuals.properties");
+    private static final Map<String, Boolean> DEFAULT_MODS;
 
     static {
         for (String s : new String[]{"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed",
@@ -56,6 +57,7 @@ public final class Config {
         MODS.put("HolidaySnow", false);
         MODS.put("SkyFireflies", true);
         MODS.put("SkyBirds", true);
+        DEFAULT_MODS = Map.copyOf(MODS);
     }
 
     private static final int[] BG = {0x111118, 0x0C1A26, 0x1E0E16, 0x0C1C14, 0x1E160A, 0x121212};
@@ -175,14 +177,7 @@ public final class Config {
      * loaded profile cannot leak into the next one.
      */
     private static void resetLoadDefaults() {
-        MODS.replaceAll((key, value) -> false);
-        for (String key : new String[]{"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed",
-                "Clock", "Keystrokes", "CPS", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "Crosshair",
-                "Zoom", "ToggleSprint", "HitParticles", "JumpCircle", "Halo", "GlassButtons", "TabList", "Snow",
-                "GlassChat", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "SwingTune",
-                "HideHand", "Tree", "TotemSoul", "SkyFireflies", "SkyBirds"}) {
-            if (MODS.containsKey(key)) MODS.put(key, true);
-        }
+        DEFAULT_MODS.forEach(MODS::put);
         color = 0;
         alpha = 110;
         totem = 1;
