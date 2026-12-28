@@ -9,10 +9,15 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.fabricmc.loader.api.FabricLoader;
 import java.util.*;
 
 public class Menu extends Screen {
     private static int tab;
+    private static final String VERSION = FabricLoader.getInstance().getModContainer("glassvisuals")
+            .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+    private long lastAnimationNanos;
+    private float frameDeltaSeconds = 1f / 60f;
     private final Map<String, Float> knobs = new HashMap<>();
     private float anim, sel = tab, cards;
     private int contentScroll;
@@ -177,15 +182,20 @@ public class Menu extends Screen {
 
     @Override public void render(DrawContext c, int mx, int my, float d) {
         super.render(c, mx, my, d);
-        anim += (1 - anim) * Math.min(1, d * .5f);
+        long now = System.nanoTime();
+        if (lastAnimationNanos != 0L) {
+            frameDeltaSeconds = Math.max(0.001f, Math.min(0.05f, (now - lastAnimationNanos) / 1_000_000_000f));
+        }
+        lastAnimationNanos = now;
+        anim = MenuAnimation.approach(anim, 1f, 8f, frameDeltaSeconds);
         c.getMatrices().pushMatrix();
         float fit = Math.min(1f, Math.max(.55f, (height - 24f) / PANEL_HEIGHT));
         float zoom = (.85f + .15f * anim) * fit;
         c.getMatrices().translate(width / 2f, height / 2f);
         c.getMatrices().scale(zoom, zoom);
         c.getMatrices().translate(-width / 2f, -height / 2f);
-        sel += (tab - sel) * Math.min(1, d * .5f);
-        cards += (1 - cards) * Math.min(1, d * .35f);
+        sel = MenuAnimation.approach(sel, tab, 10f, frameDeltaSeconds);
+        cards = MenuAnimation.approach(cards, 1f, 7f, frameDeltaSeconds);
         int x = left(), y = top();
         Glass.round(c, x, y, 380, PANEL_HEIGHT, 10, 0xF2000000 | Config.bg());
         int titleAccent = Config.accent();
@@ -201,7 +211,7 @@ public class Menu extends Screen {
             c.drawText(textRenderer, ch, gx, y + 13, col, true);
             gx += textRenderer.getWidth(ch);
         }
-        c.drawText(textRenderer, "17.5.1", x + 334, y + 13, 0xFF8F90A5, false);
+        c.drawText(textRenderer, VERSION, x + 334, y + 13, 0xFF8F90A5, false);
         Glass.round(c, x + 8, y + 30 + Math.round(sel * 11), 82, 11, 6, 0xFF23232F);
         c.fill(x + 8, y + 32 + Math.round(sel * 11), x + 10, y + 39 + Math.round(sel * 11),
                 (titleAccent & 0x00FFFFFF) | 0xDD000000);
@@ -228,10 +238,11 @@ public class Menu extends Screen {
             String label = labels[Math.max(0, Math.min(Config.lang, labels.length - 1))];
             c.drawText(textRenderer, textRenderer.trimToWidth(label, 78), bx + 23, by + 8, on ? -1 : selected ? 0xFFFFC060 : 0xFF666677, false);
             float k = knobs.getOrDefault(mods[i], on ? 1f : 0f);
-            k += ((on ? 1 : 0) - k) * Math.min(1, d * .6f);
+            k = MenuAnimation.approach(k, on ? 1f : 0f, 12f, frameDeltaSeconds);
             knobs.put(mods[i], k);
             Glass.round(c, bx + 104, by + 6, 22, 11, 6, on ? Config.accent() : selected ? 0xFF70552B : 0xFF2C2C38);
             Glass.round(c, bx + 106 + (int) (k * 11), by + 8, 7, 7, 4, on ? -1 : 0xFF777788);
+            if (hover) c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
         }
         if (query.isEmpty() && tab == TABS.length - 4)
             for (int row = 0; row < 2; row++) {
@@ -247,13 +258,6 @@ public class Menu extends Screen {
                     c.drawCenteredTextWithShadow(textRenderer, SKINS[row][v], bx + 25, ry + 80, chosen ? -1 : 0xFF888899);
                 }
             }
-        // every card is captioned: hovering shows what the function does
-        for (int i = 0; i < mods.length; i++) {
-            int bx = x + MenuLayout.itemX(i), by = y + MenuLayout.itemY(i, contentScroll);
-            if (!MenuLayout.intersectsViewport(by - y)) continue;
-            if (mx >= bx && mx < bx + 132 && my >= by && my < by + 23)
-                c.drawCenteredTextWithShadow(textRenderer, Plus.info(mods[i]), x + 190, y + 286, -1);
-        }
         String[] ex = query.isEmpty() ? extra() : new String[0];
         for (int i = 0; i < ex.length; i++) {
             int bx = x + 100 + (i % 2) * 138, by = y + (tab >= TABS.length - 3 ? 14 : 76) + (i / 2) * 27;
