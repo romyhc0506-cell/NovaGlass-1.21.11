@@ -97,7 +97,7 @@ public class GlassVisuals implements ClientModInitializer {
             }
             if (world.isClient() && Config.on("HitParticles"))
                 for (int i = 0; i < 24; i++)
-                    ParticleBudget.add(world, dust(1.0f), true, false, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
+                    ParticleBudget.add(world, dust(1.0f), false, false, entity.getParticleX(.8), entity.getRandomBodyY(), entity.getParticleZ(.8), 0, 0, 0);
             return ActionResult.PASS;
         });
     }
@@ -171,7 +171,7 @@ public class GlassVisuals implements ClientModInitializer {
             int dots = Plus.num("TargetRing", "count");
             for (int i = 0; i < dots; i++) {
                 double a = i * Math.PI * 2 / dots;
-                ParticleBudget.add(mc.world, dust(.5f), true, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), false, false, t.getX() + Math.cos(a) * t.getWidth(), ry, t.getZ() + Math.sin(a) * t.getWidth(), 0, 0, 0);
             }
         }
         var p = mc.player;
@@ -180,16 +180,16 @@ public class GlassVisuals implements ClientModInitializer {
         if (Config.on("JumpCircle") && wasGround && !ground && p.getVelocity().y > 0)
             for (int i = 0; i < 40; i++) {
                 double a = i * Math.PI / 20;
-                ParticleBudget.add(mc.world, dust(.8f), true, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.8f), false, false, x + Math.cos(a), y + .05, z0 + Math.sin(a), 0, 0, 0);
             }
         wasGround = ground;
         boolean third = !mc.options.getPerspective().isFirstPerson();
         if (Config.on("Trail") && third && p.getVelocity().horizontalLengthSquared() > .002)
-            ParticleBudget.add(mc.world, dust(1.2f), true, false, x, y + .15, z0, 0, 0, 0);
+            ParticleBudget.add(mc.world, dust(1.2f), false, false, x, y + .15, z0, 0, 0, 0);
         if (Config.on("Halo") && third && p.age % 4 == 0)
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8;
-                ParticleBudget.add(mc.world, dust(.5f), true, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
+                ParticleBudget.add(mc.world, dust(.5f), false, false, x + Math.cos(a) * .45, y + p.getHeight() + .3, z0 + Math.sin(a) * .45, 0, 0, 0);
             }
     }
 }
