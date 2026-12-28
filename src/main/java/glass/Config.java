@@ -115,6 +115,7 @@ public final class Config {
 
     public static void load(Path file) {
         if (file == null || !Files.isRegularFile(file)) return;
+        resetLoadDefaults();
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(file)) {
             p.load(r);
@@ -166,6 +167,41 @@ public final class Config {
         } catch (IOException | IllegalArgumentException ex) {
             LOGGER.warn("Could not load NovaGlass configuration from {}", file, ex);
         }
+    }
+
+    /**
+     * Profiles may have been created by older releases and therefore omit newer keys.
+     * Reset mutable settings before applying a file so values from the previously
+     * loaded profile cannot leak into the next one.
+     */
+    private static void resetLoadDefaults() {
+        MODS.replaceAll((key, value) -> false);
+        for (String key : new String[]{"Watermark", "FPS", "Ping", "Coordinates", "Direction", "Speed",
+                "Clock", "Keystrokes", "CPS", "ArmorHUD", "PotionHUD", "TargetHUD", "GlassHotbar", "Crosshair",
+                "Zoom", "ToggleSprint", "HitParticles", "JumpCircle", "Halo", "GlassButtons", "TabList", "Snow",
+                "GlassChat", "Durability", "Memory", "Session", "Nether", "Death", "Totems", "SwingTune",
+                "HideHand", "Tree", "TotemSoul", "SkyFireflies", "SkyBirds"}) {
+            if (MODS.containsKey(key)) MODS.put(key, true);
+        }
+        color = 0;
+        alpha = 110;
+        totem = 1;
+        blade = 0;
+        applied = false;
+        off = false;
+        performanceMode = true;
+        OPT.clear();
+        sword = size = swordColor = sky = dust = time = 0;
+        hex = "FFFFFF";
+        lang = swing = 1;
+        sound = "Выкл";
+        invText = "Nova Glass";
+        Arrays.fill(cmds, "");
+        cmds[0] = "/spawn";
+        Arrays.fill(keys, 0);
+        POS.clear();
+        SCALE.clear();
+        for (float[] position : HELD_ITEM_POS) Arrays.fill(position, 0.0f);
     }
 
     private static float boundedFloat(Properties p, String key, float fallback, float min, float max) {
