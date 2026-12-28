@@ -39,7 +39,7 @@ public final class Fun {
     public static void snow(DrawContext c, int w, int h) {
         if (!Config.on("Snow")) return;
         double t = System.currentTimeMillis() % 1_000_000 / 1000.0;
-        for (int i = 0; i < 140; i++) {
+        for (int i = 0; i < 96; i++) {
             int x = Math.floorMod((int) (i * 137 + Math.sin(t + i) * 8), Math.max(1, w));
             int y = (int) ((i * 71 + t * (14 + i % 5 * 7)) % (h + 4));
             int size = i % 7 == 0 ? 2 : 1;
