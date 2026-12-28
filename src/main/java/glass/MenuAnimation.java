@@ -5,7 +5,8 @@ final class MenuAnimation {
     private MenuAnimation() { }
 
     static float approach(float current, float target, float speed, float deltaSeconds) {
-        if (!Float.isFinite(current) || !Float.isFinite(target)) return target;
+        if (!Float.isFinite(target)) return Float.isFinite(current) ? current : 0f;
+        if (!Float.isFinite(current)) return target;
         if (!Float.isFinite(speed) || speed <= 0f) return current;
         float delta = Float.isFinite(deltaSeconds)
                 ? Math.max(0.001f, Math.min(0.05f, deltaSeconds))
