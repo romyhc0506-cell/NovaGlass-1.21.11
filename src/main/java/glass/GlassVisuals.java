@@ -55,6 +55,7 @@ public class GlassVisuals implements ClientModInitializer {
                 @SuppressWarnings({"rawtypes", "unchecked"})
                 var feature = new NovaWingsFeatureRenderer(playerRenderer, context);
                 helper.register(feature);
+                helper.register(new MiniPetFeatureRenderer(playerRenderer));
             }
         });
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
