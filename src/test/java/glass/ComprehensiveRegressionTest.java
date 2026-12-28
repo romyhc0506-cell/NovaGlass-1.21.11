@@ -149,7 +149,7 @@ final class ComprehensiveRegressionTest {
         assertTrue(SkyEffectRules.shouldEmit(true, true, 1, 5, 4));
         assertTrue(SkyEffectRules.shouldEmit(true, true, -1, 5, 1));
         assertFalse(SkyEffectRules.shouldEmit(true, true, -1, 5, 0));
-        assertTrue(SkyEffectRules.shouldEmit(true, true, Integer.MAX_VALUE, 7, 1));
+        assertTrue(SkyEffectRules.shouldEmit(true, true, Integer.MAX_VALUE, 7, 5));
     }
 
     @Test
